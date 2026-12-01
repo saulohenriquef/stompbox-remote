@@ -565,6 +565,14 @@ textarea{width:100%;height:230px;font-family:ui-monospace,Menlo,Consolas,monospa
 #swingInfo{font-size:10.5px;margin:4px 0 0;color:#4cd97b}
 #swingInfo.err{color:var(--red)}
 #swingInfo:empty{display:none}
+/* v16.1 — a chave do reconhecimento de ritmo do AT/LOOPER, embaixo do swing */
+.ritmoLinha{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}
+.ritmoLinha .swingTit{flex:0 0 auto}
+.swingDir button.cur[data-ritmo="1"]{color:var(--textoForte);background:rgba(76,217,123,.2)}
+.swingDir button.cur[data-ritmo="0"]{color:var(--textoForte);background:rgba(255,255,255,.12)}
+#ritmoEstado{font-size:10px;color:var(--escala)}
+#ritmoEstado.mudado{color:#ffd23f}
+#ritmoEstado.gravado{color:#4cd97b}
 .padBloco{padding-bottom:10px;margin-bottom:9px;border-bottom:1px solid var(--line)}
 #padBtnInfo{font-size:11px;color:var(--dim);line-height:1.35;flex:1}
 
@@ -1082,7 +1090,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <p class="note" style="margin-top:8px">Mexer numa chave do pedal troca o modo de novo — as chaves físicas podem ficar diferentes do que aparece aqui. Precisa do firmware v37.</p>
   <p class="note" style="margin-top:6px">ONE PEDAL: ligado, os botões 1 a 4 do pedal escolhem o slot que o pedal 1 toca, em vez de trocar o timbre (no visor e no cartão, o número fica invertido). Aqui na página, dois toques num cartão também escolhem. No pedal, três toques rápidos no shift ligam e desligam. Vale no SB e no AT. Precisa do firmware v41.</p>
   <p class="note" style="margin-top:6px">LOOPER, AT COMUM E O SHIFT (firmware v45.5): o pedal GUARDA qual dos dois vale na posição AT — a chave no AT volta pro guardado. O botão SHIFT faz o papel do shift do pedal: com a chave no AT, tocar nele troca na hora (LOOPER ⇄ AT comum); fora do AT, ele arma, e a próxima ida da chave pro AT troca. A troca fica guardada no pedal (vale também pra alavanca, e depois de desligar). No looper você toca a levada nos botões do pedal; quando o LED verde acender (ele entendeu a repetição), segure o último toque e a máquina assume a volta. Qualquer botão de slot para. Daqui da página dá pra entrar, tocar (os ▶) e parar, mas não pra largar: isso é o hold no pedal. Com o firmware v45.4 (sem a memória) a chave no AT liga o looper e o SHIFT armado dá o AT comum; com o v45.0 a v45.3 a página faz igual, só a alavanca do pedal é que ainda é ao contrário. Os comandos são os de sempre ("CL" é o looper, "C10" o AT comum).</p>
-  <p class="note" style="margin-top:6px">AT E LOOPER (firmware v46; MUTE como tempo + hold na v49): a posição AT tem dois loopers — o AT, de uma camada, e o LOOPER, com camadas; o SHIFT troca entre os dois e o pedal guarda a escolha. Nos dois você toca a levada no pedal; quando o LED verde acender, segure o último toque e a máquina assume a volta. Com o firmware v50, se a levada tocada no AT ou no LOOPER for um dos ritmos do FR (<b>Vaneira, Samba, Forró ou Moda</b>, em qualquer timbre), o pedal reconhece sozinho e aplica os <b>acentos e o Swing</b> automaticamente. E desde a v49, um pedal em <b>00 MUTE</b> conta tempo em silêncio (vira um Tap Tempo ao vivo na tela sem mudar de modo) e serve de pedal de <b>hold</b> pra quem está tocando o PAD (tanto pra largar uma frase tocada só no PAD quanto pra lançar uma grade silenciosa e gravar camadas de PAD por cima). Com a volta tocando, o slot que está nela PARA tudo (aqui o ▶ dele vira ■) e os outros tocam por cima, como o pad. No LOOPER, o que você toca por cima vira uma CAMADA: quando o verde acender de novo, segure o último toque (ou um pedal MUTE livre), ou o shift por meio segundo, ou toque em GRAVAR CAMADA — até 3 camadas por cima da volta. O T+ e o T− mudam o andamento de tudo junto; o "Tnnn" não vale no looper.</p>
+  <p class="note" style="margin-top:6px">AT E LOOPER (firmware v46; MUTE como tempo + hold na v49): a posição AT tem dois loopers — o AT, de uma camada, e o LOOPER, com camadas; o SHIFT troca entre os dois e o pedal guarda a escolha. Nos dois você toca a levada no pedal; quando o LED verde acender, segure o último toque e a máquina assume a volta. Com o firmware v50, se a levada tocada no AT ou no LOOPER for um dos ritmos do FR (<b>Vaneira</b> e <b>Samba</b> num timbre de bumbo — CAJON B, BUMBO 24, 22, 20, 808 ou FSA; até o firmware v51.2, em qualquer timbre —, <b>Forró</b> só no triângulo, <b>Moda</b> com os blocos e <b>Moda B</b> com os blocos e um bumbo nos dois tempos), o pedal reconhece sozinho e aplica os <b>acentos e o Swing</b>; desde a v51.2, por cima da força que você tocou (o volume do smart e a dinâmica do pad ficam), e dá pra desligar no Andamento, em <b>Ritmo no AT/LOOPER</b>. E desde a v49, um pedal em <b>00 MUTE</b> conta tempo em silêncio (vira um Tap Tempo ao vivo na tela sem mudar de modo) e serve de pedal de <b>hold</b> pra quem está tocando o PAD (tanto pra largar uma frase tocada só no PAD quanto pra lançar uma grade silenciosa e gravar camadas de PAD por cima). Com a volta tocando, o slot que está nela PARA tudo (aqui o ▶ dele vira ■) e os outros tocam por cima, como o pad. No LOOPER, o que você toca por cima vira uma CAMADA: quando o verde acender de novo, segure o último toque (ou um pedal MUTE livre), ou o shift por meio segundo, ou toque em GRAVAR CAMADA — até 3 camadas por cima da volta. O T+ e o T− mudam o andamento de tudo junto; o "Tnnn" não vale no looper.</p>
 </section>
 
 <h2 data-rec="volumegeral">Volume geral</h2>
@@ -1143,6 +1151,14 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
         <button type="button" class="btn" id="apagarSwing" style="color:var(--red);border-color:var(--red);background:transparent">Zerar</button>
       </div>
     </div>
+    <div class="ritmoLinha" id="ritmoBox">
+      <span class="swingTit">Ritmo no AT/LOOPER</span>
+      <div class="swingDir" id="ritmoChave" role="radiogroup" aria-label="Reconhecimento de ritmo no AT e no LOOPER">
+        <button type="button" data-ritmo="1" role="radio" aria-checked="true" class="cur">Reconhece</button>
+        <button type="button" data-ritmo="0" role="radio" aria-checked="false">Desligado</button>
+      </div>
+      <span id="ritmoEstado">do código (ligado)</span>
+    </div>
     <p id="swingInfo"></p>
   </div>
 </section>
@@ -1185,7 +1201,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
       </select>
     </div>
     <button class="btn" id="secoesAbrir" style="width:100%">Ordem das seções</button>
-    <p class="note">StompBox Remote v16.0 GeminiCarbon · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51)</p>
+    <p class="note">StompBox Remote v16.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2)</p>
   </div>
 </details>
 
@@ -1901,9 +1917,13 @@ function disconnect(){
 // v14.0 — Swing (firmware v49: "SWING=nn C|G|M", "WS=", "WX=")
 const swing = { val: 0, dir: 1, estado: 'C', conhecido: false, drag: false };   // val: -50..+50; dir: -1 adiantar | +1 atrasar
 let gravarSwingTimer = null, apagarSwingTimer = null, padToggleTimer = null;
+// v16.1 — o reconhecimento de ritmo do AT/LOOPER (firmware v51.2: "RITMO=1|0 C|G|M", "WR1"/"WR0"/"WR?")
+const ritmo = { lig: true, estado: 'C', conhecido: false };
+let ritmoTimer = null;
 function textoSwingAssinado(v){ return v > 0 ? '+' + v + '%' : v < 0 ? '−' + Math.abs(v) + '%' : '0%'; }
 function zerarSwingConexao(){
   swing.val = 0; swing.dir = 1; swing.estado = 'C'; swing.conhecido = false; swing.drag = false;
+  ritmo.lig = true; ritmo.estado = 'C'; ritmo.conhecido = false; clearTimeout(ritmoTimer); ritmoTimer = null;   // v16.1
   clearTimeout(gravarSwingTimer); clearTimeout(apagarSwingTimer);
   gravarSwingTimer = apagarSwingTimer = null;
   renderSwing();
@@ -2003,6 +2023,13 @@ function handleLine(line){
     renderSwing();
     return;
   }
+  // v16.1 (firmware v51.2) — RITMO=1|0 C|G|M: o reconhecimento de ritmo do AT/LOOPER
+  if ((m = line.match(/^RITMO=([01])\s+([CGM])$/))){
+    clearTimeout(ritmoTimer); ritmoTimer = null;
+    ritmo.lig = m[1] === '1'; ritmo.estado = m[2]; ritmo.conhecido = true;
+    renderRitmo();
+    return;
+  }
   if ((m = line.match(/^WS=(\d+|ERRO)$/))){
     clearTimeout(gravarSwingTimer); gravarSwingTimer = null;
     const desc = swing.val === 0 ? '0% reto' : ((swing.val < 0 ? 'adiantar ' : 'atrasar ') + textoSwingAssinado(swing.val));
@@ -2013,8 +2040,9 @@ function handleLine(line){
       infoSwing('✓ Swing já estava gravado no pedal ' + horaAgora() + ' — nada mudou', false);
       avisoStatus('O swing já estava gravado igual no pedal — nada mudou', 'on', 4000);
     } else {
-      infoSwing('✓ Swing (' + desc + ') gravado no pedal ' + horaAgora() + ' — vale ao ligar', false);
-      avisoStatus('Swing (' + desc + ') gravado na flash do pedal', 'on', 4500);
+      const rit = ritmo.conhecido ? ' e o ritmo do AT/LOOPER ' + (ritmo.lig ? 'reconhecendo' : 'desligado') : '';   // v16.1
+      infoSwing('✓ Swing (' + desc + ')' + rit + ' gravado no pedal ' + horaAgora() + ' — vale ao ligar', false);
+      avisoStatus('Swing (' + desc + ')' + rit + ' gravado na flash do pedal', 'on', 4500);
     }
     return;
   }
@@ -3342,7 +3370,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v16.0';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v16.2';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -4353,6 +4381,7 @@ const OFF_SIGLA = { '00': 'SB', '01': 'MN', '10': 'AT', '11': 'FR' };
 
 let cenaFlashOffline = null;     // v13.0 — cena gravada por "CS" na StompBox simulada (vale ao religar a simulada)
 let swingFlashOffline = null;    // v14.0 — swing gravado por "WS" na StompBox simulada
+let ritmoFlashOffline = null;    // v16.1 — o liga/desliga do ritmo gravado pelo "WS" (null = nada gravado: ligado)
 let presetsFlashOffline = null;  // v16.0 — presets gravados por "PS"/"PD"/"PX" na StompBox simulada
 function offMontarCena(p){
   const vol = [];
@@ -4360,7 +4389,7 @@ function offMontarCena(p){
   const padReal = p.calibModo ? !!p.padAntesCalib : !!p.pad;
   return { slots: p.slots.slice(), metro: p.metro, metro2: p.metro2, modo: p.modo, looper: !!p.looper,
            atSalvo: p.atSalvo, one: p.one, pad: padReal, rota: p.rota, tapSom: !!p.tapSom,
-           nivel: p.nivel, antesMute: p.antesMute, swing: p.swing || 0,
+           nivel: p.nivel, antesMute: p.antesMute, swing: p.swing || 0, ritmo: p.ritmo !== false,
            bpm: (p.bpm >= 30 && p.bpm <= 300) ? p.bpm : 0, vol: vol };
 }
 function pedalFalsoNovo(){   // como o pedal ao ligar (se houver cena gravada por "CS", abre direto nela!)
@@ -4369,6 +4398,7 @@ function pedalFalsoNovo(){   // como o pedal ao ligar (se houver cena gravada po
   const base = { slots: [null, 0, 5, 12, 11], metro: 7, metro2: 13, looper: false, calibModo: false, calibPag: 0, atSalvo: 'LP',
                  modo: '00', rota: 0, tapSom: false, pad: false, padAntesCalib: false,
                  nivel: 16, antesMute: 16, swing: swIni, swingGravado: swingFlashOffline,
+                 ritmo: ritmoFlashOffline != null ? ritmoFlashOffline : true, ritmoGravado: ritmoFlashOffline, frDono: 0,
                  presets: preIni,
                  ajuste: {}, gravado: {}, bpm: 0, ultimoSlot: 1, one: 0, t0: Date.now(),
                  calib: offCalibPadrao(), calibGravado: {} };
@@ -4378,6 +4408,7 @@ function pedalFalsoNovo(){   // como o pedal ao ligar (se houver cena gravada po
     base.modo = c.modo; base.looper = c.looper; base.atSalvo = c.atSalvo;
     base.one = c.one; base.pad = c.pad; base.padAntesCalib = c.pad; base.rota = c.rota; base.tapSom = c.tapSom;
     base.nivel = c.nivel; base.antesMute = c.antesMute; base.swing = c.swing || 0;
+    if (c.ritmo != null) base.ritmo = !!c.ritmo;   // v16.1
     base.bpm = (c.modo === '10') ? 0 : c.bpm;
     for (let i = 0; i < c.vol.length && i < OFF_NUM; i++){
       if (c.vol[i] !== OFF_VOL[i]) base.ajuste[i] = c.vol[i];
@@ -4499,9 +4530,10 @@ function pedalFalsoResponde(p, bruto){
   if (c === 'K?') return offCatalogo(p);                        // v9.0 / v16.0
   if (c0 === 'Z') return offCalib(p, c);                        // v9.0 — antes do filtro de dígitos, como no firmware v42
   const offLinhaSwing = () => 'SWING=' + (p.swing || 0) + ' ' + (p.swingGravado == null ? ((p.swing || 0) === 0 ? 'C' : 'M') : ((p.swing || 0) === p.swingGravado ? 'G' : 'M'));
+  const offLinhaRitmo = () => 'RITMO=' + (p.ritmo !== false ? 1 : 0) + ' ' + (p.ritmoGravado == null ? (p.ritmo !== false ? 'C' : 'M') : ((p.ritmo !== false) === p.ritmoGravado ? 'G' : 'M'));   // v16.1
   if (c === 'E?') return [offLinhaModo(p), offLinhaT(1, p.slots[1]), offLinhaT(2, p.slots[2]), offLinhaT(3, p.slots[3]),
                           offLinhaT(4, p.slots[4]), offLinhaT(5, p.metro), offLinhaT(6, p.metro2), 'ONE=' + p.one, 'ATSALVO=' + p.atSalvo,
-                          'ZPAD=' + ((p.calibModo || p.pad) ? 1 : 0), offLinhaSwing()]
+                          'ZPAD=' + ((p.calibModo || p.pad) ? 1 : 0), offLinhaSwing(), offLinhaRitmo()]
                           .concat(p.modo === '10' ? offLinhasLoop() : ((p.modo === '01' || p.modo === '11') && p.bpm > 0 ? ['BPM=' + Math.round(p.bpm)] : []))
                           .concat(['BOOT=POWERON']);   // v14.0: ZPAD= e SWING= no E? (v49)
   if (c0 === 'T'){                                      // andamento: Tnnn, T+ e T−
@@ -4562,7 +4594,18 @@ function pedalFalsoResponde(p, bruto){
     p.nivel = n;
     return [offVolGeral(p)];
   }
-  if (c0 === 'D'){ if (c1 >= '1' && c1 <= '4') p.ultimoSlot = +c1; return []; }   // disparo: não responde (o visor e o LED já acompanham)
+  if (c0 === 'D'){                                      // disparo: não responde (o visor e o LED já acompanham)
+    if (c1 >= '1' && c1 <= '4'){
+      p.ultimoSlot = +c1;
+      // v16.1 — como o pedal: no FR (slots 1 e 2) e no MN (slot 1), com o andamento armado, a pisada larga e
+      // vira a dona; a dona de novo para tudo e ZERA o andamento (a "pisada de parada")
+      if ((p.modo === '11' && (c1 === '1' || c1 === '2')) || (p.modo === '01' && c1 === '1')){
+        if (p.frDono){ if (+c1 === p.frDono){ p.frDono = 0; p.bpm = 0; } }
+        else if (p.bpm > 0) p.frDono = +c1;
+      }
+    }
+    return [];
+  }
   if (c0 === 'O'){                                      // v8.0 — ONE PEDAL (v41): O0 desliga, O1–O4 liga no slot, O? pergunta
     if (c1 >= '0' && c1 <= '4') p.one = +c1;            // (o AT não toca aqui: a mentira nunca trava a troca)
     else if (c1 !== '?') return [];
@@ -4588,11 +4631,11 @@ function pedalFalsoResponde(p, bruto){
     if (c1 === '?') return [offLinhaModo(p)];
     if (p.calibModo && (c1 === 'L' || /^C[01][01]/.test(c))) return [offLinhaModo(p)];   // v10.0 — na calibração o modo não troca: responde o de agora
     if (c1 === 'G') return ['ERR CG'];                  // v11.0 — "CG": a mentira não toca a volta, então não há camada
-    if (c1 === 'L'){ const r = offAtSalvo(p, 'LP'), entra = !(p.modo === '10' && p.looper); p.modo = '10'; p.looper = true; p.bpm = 0;
+    if (c1 === 'L'){ const r = offAtSalvo(p, 'LP'), entra = !(p.modo === '10' && p.looper); p.modo = '10'; p.looper = true; p.bpm = 0; p.frDono = 0;
                      return r.concat([offLinhaModo(p)]).concat(entra ? offLinhasLoop() : []); }   // v10.0 — "CL": o AT com o looper (v10.2: e guarda; v11.0: a volta)
     if (!/^C[01][01]/.test(c)) return [];
     const novo = c.slice(1, 3), eMetro = b => b === '01' || b === '11';
-    if ((novo !== p.modo || p.looper) && !(eMetro(novo) && eMetro(p.modo))) p.bpm = 0;   // só entre MN e FR o andamento atravessa
+    if ((novo !== p.modo || p.looper) && !(eMetro(novo) && eMetro(p.modo))){ p.bpm = 0; p.frDono = 0; }   // só entre MN e FR o andamento atravessa
     const r = novo === '10' ? offAtSalvo(p, 'AT') : [];   // v10.2 — "C10" guarda o AT comum
     const entra = novo === '10' && (p.modo !== '10' || p.looper);   // v11.0 — entrou no AT (o looper de uma camada): a volta
     p.modo = novo; p.looper = false;
@@ -4625,6 +4668,8 @@ function pedalFalsoResponde(p, bruto){
   }
   if (c0 === 'W'){                                      // v14.1 — swing bidirecional -50..+50 (firmware v49.1)
     if (c === 'W?') return [offLinhaSwing()];
+    if (c === 'WR?') return [offLinhaRitmo()];                       // v16.1 (firmware v51.2)
+    if (c === 'WR0' || c === 'WR1'){ p.ritmo = c === 'WR1'; return [offLinhaRitmo()]; }
     if (c === 'W+' || c === 'W-'){
       p.swing = Math.max(-50, Math.min(50, (p.swing || 0) + (c1 === '+' ? 1 : -1)));
       return [offLinhaSwing()];
@@ -4634,7 +4679,10 @@ function pedalFalsoResponde(p, bruto){
       let mud = 0;
       if (v !== 0){ if (p.swingGravado !== v){ p.swingGravado = v; swingFlashOffline = v; mud = 1; } }
       else if (p.swingGravado != null){ p.swingGravado = null; swingFlashOffline = null; mud = 1; }
-      return ['WS=' + mud, offLinhaSwing()];
+      const r = p.ritmo !== false;                                     // v16.1 — o ritmo vai junto
+      if (!r){ if (p.ritmoGravado !== false){ p.ritmoGravado = false; ritmoFlashOffline = false; mud = 1; } }
+      else if (p.ritmoGravado != null){ p.ritmoGravado = null; ritmoFlashOffline = null; mud = 1; }
+      return ['WS=' + mud, offLinhaSwing(), offLinhaRitmo()];
     }
     if (c === 'WX'){
       const tinha = p.swingGravado != null ? 1 : 0;
@@ -4677,7 +4725,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v51.0';                         // a versão que a StompBox de mentira imita (aparece no splash)
+const OFF_FIRMWARE = 'v51.3';                         // a versão que a StompBox de mentira imita (aparece no splash)
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
@@ -5886,6 +5934,27 @@ function renderSwing(){
   document.querySelectorAll('[data-sw],[data-sw-pre],[data-sw-dir]').forEach(b => { b.disabled = !ok; });
   $('#gravarSwing').disabled = !ok;
   $('#apagarSwing').disabled = !ok;
+  renderRitmo();   // v16.1
+}
+// v16.1 — a chave do reconhecimento de ritmo: precisa do firmware v51.2 (o que responde "RITMO=")
+function renderRitmo(){
+  const box = $('#ritmoBox'); if (!box) return;
+  const ok = !!rx && (offline.ativo || ritmo.conhecido || (versaoPedal != null && versaoPedal >= 51.2));
+  document.querySelectorAll('[data-ritmo]').forEach(b => {
+    const ativo = (b.dataset.ritmo === '1') === ritmo.lig;
+    b.classList.toggle('cur', ativo);
+    b.setAttribute('aria-checked', ativo ? 'true' : 'false');
+    b.disabled = !ok;
+  });
+  const est = $('#ritmoEstado');
+  if (est){
+    est.className = ritmo.estado === 'G' ? 'gravado' : ritmo.estado === 'M' ? 'mudado' : '';
+    est.textContent = !rx ? 'acento e swing do ritmo reconhecido'
+      : !ok ? 'precisa do firmware v51.2'
+      : ritmo.estado === 'G' ? 'gravado no pedal'
+      : ritmo.estado === 'M' ? 'mudado, não gravado'
+      : 'do código (ligado)';
+  }
 }
 function enviarSwingAssinado(v){
   if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
@@ -5944,7 +6013,8 @@ document.querySelectorAll('[data-sw-pre]').forEach(b => {
 $('#gravarSwing').onclick = () => {
   if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
   const desc = swing.val === 0 ? '0% (reto)' : ((swing.val < 0 ? 'adiantar ' : 'atrasar ') + textoSwingAssinado(swing.val));
-  if (!confirm('Gravar o swing atual (' + desc + ') na flash do pedal?\n\nEle passa a valer ao ligar, nos ritmos do modo FR. O som corta por um instante — use entre músicas.')) return;
+  const rit = ritmo.conhecido ? ' e o ritmo do AT/LOOPER (' + (ritmo.lig ? 'reconhece' : 'desligado') + ')' : '';   // v16.1
+  if (!confirm('Gravar o swing atual (' + desc + ')' + rit + ' na flash do pedal?\n\nPassa a valer ao ligar. O som corta por um instante — use entre músicas.')) return;
   infoSwing('', false);
   send('WS');
   avisoStatus('Gravando o swing no pedal…', 'busy', 3000);
@@ -5956,7 +6026,7 @@ $('#gravarSwing').onclick = () => {
 };
 $('#apagarSwing').onclick = () => {
   if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
-  if (!confirm('Apagar o swing gravado na flash e voltar a 0% (reto) na hora?\n\nO som corta por um instante — use entre músicas.')) return;
+  if (!confirm('Apagar o swing gravado na flash e voltar a 0% (reto) na hora?\n\nO ritmo do AT/LOOPER gravado fica como está. O som corta por um instante — use entre músicas.')) return;
   infoSwing('', false);
   send('WX');
   avisoStatus('Zerando o swing na flash…', 'busy', 3000);
@@ -5966,6 +6036,21 @@ $('#apagarSwing').onclick = () => {
     infoSwing('✕ O pedal não respondeu ' + horaAgora() + ' — precisa do firmware v49', true);
   }, 2500);
 };
+
+// v16.1 — a chave do reconhecimento de ritmo do AT/LOOPER (vale na hora; o "Gravar" do swing guarda junto)
+document.querySelectorAll('[data-ritmo]').forEach(b => {
+  b.onclick = () => {
+    if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
+    const lig = b.dataset.ritmo === '1';
+    infoSwing('', false);
+    send(lig ? 'WR1' : 'WR0');
+    clearTimeout(ritmoTimer);
+    ritmoTimer = setTimeout(() => {
+      ritmoTimer = null;
+      infoSwing('✕ O pedal não respondeu ' + horaAgora() + ' — a chave do ritmo precisa do firmware v51.2', true);
+    }, 1500);
+  };
+});
 
 $('#calibLer').onclick = () => { if (calibPronta()) send('Z?'); };
 $('#calibMonitor').onclick = () => { if (calibPronta()) send(calib.monitor ? 'ZM0' : 'ZM1'); };
