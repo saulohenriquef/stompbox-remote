@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v16.7 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper"
+ STOMPBOX REMOTE — v16.8 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -237,6 +237,10 @@
            enviado, catálogo salvo…) somem sozinhos e a barra volta ao
            estado da conexão.
 
+ v16.8 (03/12/2026 16:41) — A CHAVE DE 3 MOSTRA LP (casada com o firmware v51.5):
+        Feita sobre a v16.7. A posição AT da chave de 3 posições agora diz "LP" quando a StompBox
+        está no looper, como a posição de baixo diz MN ou FR. Fora do AT, mostra o que o pedal
+        guarda pra essa posição.
  v16.7 (03/12/2026 16:37) — O BOTÃO DE PRENDER DESENHADO NO GABINETE (casada com o firmware v51.5):
         Feita sobre a v16.6. O botãozinho de texto "prender" / "soltar" saiu. No lugar dele, um
         botão desenhado no gabinete como o de ligar (aro de metal, anel de LED e tampa que afunda
@@ -2704,7 +2708,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     </div>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Ordem das seções</button>
-    <p class="note versaoNota">StompBox Remote v16.7 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2)</p>
+    <p class="note versaoNota">StompBox Remote v16.8 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2)</p>
   </div>
 </details>
 
@@ -3611,7 +3615,7 @@ function handleLine(line){
   // v11.0 — "Tnnn" no looper (com o firmware v46, também no AT)
   if ((m = line.match(/^ERR\s+Tnnn\s+no\s+(LP|AT)\b/))){ avisoStatus(line + ' — no ' + (m[1] === 'LP' ? 'LOOPER' : 'AT') + ' o andamento sai do que você toca; com a volta tocando, use T+ e T−', 'err', 5000); return; }
   // v10.2 — "ATSALVO=LP" / "ATSALVO=AT" (firmware v45.5): a escolha guardada da posição AT (no E? e a cada troca)
-  if ((m = line.match(/^ATSALVO=(LP|AT)$/))){ atSalvo = m[1]; renderLooper(); return; }
+  if ((m = line.match(/^ATSALVO=(LP|AT)$/))){ atSalvo = m[1]; renderModo(); return; }   // v16.8: renderModo repinta a chave e chama o renderLooper
   // C01 FR (v37) — o modo da StompBox: a cada troca, no E? e no C?
   if ((m = line.match(/^C([01])([01])(\s|$)/))){
     modoPedal = m[1] + m[2];
@@ -4109,6 +4113,8 @@ function renderModo(){
   $('#modoNome').textContent = m ? (noLooper ? 'LP · Looper' : (bits === '10' && pedalV46()) ? 'AT · Looper de uma camada' : m[0] + ' · ' + m[1]) + (modoPedido ? ' — aguardando o pedal…' : (modoExtra && (bits === '01' || bits === '11') ? ' · ' + modoExtra : '')) : '—';   // v4.5: + o estado
   // v4.5 — a posição da chave de 3 mostra só o que a chave de 2 escolhe
   const bMet = tri.querySelector('button[data-pos="MET"]'); if (bMet) bMet.textContent = duoMetro ? 'FR' : 'MN';
+  // v16.8 — a posição AT mostra LP no looper; fora dela, o que o pedal guarda pra ela
+  const bAt = tri.querySelector('button[data-pos="AT"]'); if (bAt) bAt.textContent = (bits === '10' ? noLooper : atSalvo === 'LP') ? 'LP' : 'AT';
   renderOne();   // v8.0
   renderLooper();   // v10.0
 }
@@ -4893,7 +4899,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v16.7';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v16.8';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
