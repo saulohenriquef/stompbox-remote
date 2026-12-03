@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v16.3 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper"
+ STOMPBOX REMOTE — v16.7 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -237,6 +237,36 @@
            enviado, catálogo salvo…) somem sozinhos e a barra volta ao
            estado da conexão.
 
+ v16.7 (03/12/2026 16:37) — O BOTÃO DE PRENDER DESENHADO NO GABINETE (casada com o firmware v51.5):
+        Feita sobre a v16.6. O botãozinho de texto "prender" / "soltar" saiu. No lugar dele, um
+        botão desenhado no gabinete como o de ligar (aro de metal, anel de LED e tampa que afunda
+        no toque), menor, embaixo do OLED, dentro do disco. Solto: anel apagado e cadeado aberto.
+        Preso: anel verde aceso e cadeado fechado. A escolha continua guardada.
+ v16.6 (03/12/2026 16:33) — O BOTÃO DE PRENDER VAI PRO GABINETE (casada com o firmware v51.5):
+        Feita sobre a v16.5. O botão largo de prender saiu (ele criava espaço vertical) e virou um
+        botãozinho "prender" / "soltar" no próprio gabinete da StompBox simulada, embaixo, entre o
+        botão de ligar e a trava da direita. Preso, ele vai junto pra faixa de baixo e solta de lá.
+        A escolha continua guardada.
+        - Conferido no Chromium: prende, solta, volta ao recarregar; fotos do gabinete solto e preso.
+        - sw.js: só o número.
+ v16.5 (03/12/2026 16:30) — PRENDER O SIMULADOR VIRA UM BOTÃO NA SEÇÃO DELE (casada com o firmware v51.5):
+        Feita sobre a v16.4. O "prender a StompBox simulada embaixo" saiu do Console e ajustes e
+        virou um botão na seção "Simulação do Pedal", logo acima do gabinete: "Prender a StompBox
+        simulada embaixo" / "Soltar a StompBox simulada". A escolha continua guardada.
+        - Conferido no Chromium: o botão prende, solta e a escolha volta ao recarregar.
+        - sw.js: só o número.
+ v16.4 (03/12/2026 16:25) — OS 3 BOTÕES DA ROTA DO MN, OCULTAR AS INSTRUÇÕES E PRENDER O SIMULADOR (casada com o firmware v51.5):
+        Feita sobre a v16.3. Só a página mudou: o firmware não ganhou comando novo.
+        1) MN: além do − e do +, os botões MUDO, LR e L. A página sabe a rota pela linha do modo
+           ("C01 MN CLICK LR") e manda S+ (um passo à frente) ou S- (dois passos à frente = um pra
+           trás). A rota atual fica acesa em verde.
+        2) Console e ajustes: "Ocultar as instruções da página" esconde os textos de ajuda (o da
+           versão fica). "Prender a StompBox simulada embaixo também com o pedal conectado" deixa o
+           gabinete preso embaixo da tela como no modo offline. As duas ficam guardadas no navegador.
+        - Testado no Chromium (Playwright), poucas conferências, a pedido: os botões da rota com a
+          StompBox simulada, as duas opções e o teste da v16.3 inteiro.
+        - NÃO FOI TESTADO com o pedal de verdade.
+        - sw.js: só o número.
  v16.3 (01/12/2026 18:03) — O CLICK BT SAI DO MN (casada com o firmware v51.4):
         Feita sobre a v16.2. No firmware v51.4 a página Tap Tempo conversa com o pedal no MN e
         no FR em qualquer rota do click, então o CLICK BT saiu. Nenhum controle desta página mudou.
@@ -2132,6 +2162,15 @@ button.tapSub svg{width:17px;height:17px;flex:none}
 .slotFire button.func.tapStart{letter-spacing:0}   /* v10.0 — "TAP/Start" (FR com dois slots): 9 letras no botão de 20 px */
 button.tapSub[aria-pressed="true"]{color:var(--green);border-color:var(--green)}
 button.tapSub[hidden]{display:none}
+/* v16.4 — as 3 rotas do click do MN, além do − e do + */
+.rotaMN{display:inline-flex;gap:4px}
+.rotaMN[hidden]{display:none}
+.nudge .rotaMN button,.modoMM .rotaMN button{width:auto;padding:0 8px;font-size:11px;font-weight:700;letter-spacing:.03em}
+.rotaMN button[aria-pressed="true"]{color:var(--green);border-color:var(--green)}
+.nudge.desligado .rotaMN button{opacity:1;pointer-events:auto}
+/* v16.4 — Console e ajustes: ocultar as instruções (os textos de ajuda da página) */
+body.semInstrucoes .note:not([id]):not(.versaoNota),body.semInstrucoes #simNota,body.semInstrucoes #simDocaNota{display:none!important}
+.opcaoLinha{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
 .nudge.desligado button.tapSub{opacity:1;pointer-events:auto}
 /* v4.6 — no FR o slot 1 é o "Metrônomo": o nome inteiro cabe sem a bolinha do canto */
 .slots .slot.metro::after{display:none}
@@ -2178,6 +2217,19 @@ button.tapSub[hidden]{display:none}
    faixa fixa do tamanho da coluna da página, com 24% da altura da tela */
 .simDoca{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:7px 9px calc(7px + env(safe-area-inset-bottom,0px));background:rgba(13,17,21,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(70,81,93,.45);box-shadow:0 -8px 22px rgba(0,0,0,.35)}
 .simDoca[hidden]{display:none}
+/* v16.7 — o botão de prender, desenhado no gabinete como o de ligar, menor, embaixo do OLED.
+   Preso: o anel acende verde e o cadeado fecha. Por cima, um botão transparente. */
+.pedalSim .prendeOn{opacity:0;transition:opacity .12s ease}
+.pedalSim .prendeOff{transition:opacity .12s ease}
+.pedalSim.simPreso .prendeOn{opacity:1}
+.pedalSim.simPreso .prendeOff{opacity:0}
+.pedalSim #pdPrendeTampa{transition:transform .06s ease}
+.pedalSim.prendeApertado #pdPrendeTampa{transform:translateY(.6px)}
+.pedalSim #pdPrendeSombra{opacity:0}
+.pedalSim.prendeApertado #pdPrendeSombra{opacity:.18}
+.pedalSim .botaoPrender,.pedalSim .botaoPrender:active{position:absolute;left:49.6552%;top:46.8647%;width:max(4%,36px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:3;border:0;border-radius:50%;background:transparent;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pedalSim .botaoPrender:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.pedalSim .prendeOn,.pedalSim .prendeOff,.pedalSim #pdPrendeTampa{transition:none}}
 .simDoca .pedalSim{width:min(100%,702px,calc(24vh * 870 / 606));margin:0 auto}
 #simDocaNota{margin:0}
 /* v6.2 — o LED nas cores da abertura do boot: data-led = os pinos acesos
@@ -2352,6 +2404,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <button data-nudge="-" aria-label="Timbre anterior">–</button>
   <span id="nudgeLabel">anterior / próximo no slot ativo</span>
   <button class="tapSub" data-sub="tap" hidden aria-label="Alternar TAP SOM / TAP MUDO">TAP</button>
+  <span class="rotaMN" hidden><button data-rota="0" aria-label="Rota do click: MUDO">MUDO</button><button data-rota="1" aria-label="Rota do click: CLICK LR">LR</button><button data-rota="2" aria-label="Rota do click: CLICK L">L</button></span>
   <button data-nudge="+" aria-label="Próximo timbre">+</button>
 </div>
 
@@ -2448,6 +2501,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <path d="M856 640H932" stroke="#1a181e" stroke-width="3"/><path d="M856 642H932" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
 <path d="M856 654H932" stroke="#1a181e" stroke-width="3"/><path d="M856 656H932" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
 <path d="M856 668H932" stroke="#1a181e" stroke-width="3"/><path d="M856 670H932" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+<g id="pdPrende"><circle cx="600" cy="369" r="15.4" fill="#000" opacity=".55" filter="url(#pdLigaGlowP)"/><circle cx="600" cy="368" r="15" fill="url(#pdLigaAro)" stroke="#202328" stroke-width=".8"/><circle cx="600" cy="368" r="13.7" fill="url(#pdLigaAro2)"/><g class="prendeOff"><circle cx="600" cy="368" r="12" fill="none" stroke="#1b1a1f" stroke-width="2.4"/><circle cx="600" cy="368" r="11.4" fill="none" stroke="#4a4752" stroke-width=".4" opacity=".8"/></g><g class="prendeOn"><circle cx="600" cy="368" r="12.7" fill="none" stroke="#45d483" stroke-width="7.2" opacity=".9" filter="url(#pdLigaGlow)"/><circle cx="600" cy="368" r="12" fill="none" stroke="#a8f5c8" stroke-width="2.4"/><circle cx="600" cy="368" r="12" fill="none" stroke="#fff" stroke-width=".9" opacity=".6"/></g><g id="pdPrendeTampa"><circle cx="600" cy="368" r="9.9" fill="url(#pdLigaTampaG)" stroke="#2a2e34" stroke-width=".6"/><circle id="pdPrendeSombra" cx="600" cy="368" r="9.9" fill="#000"/><g class="prendeOff"><path d="M596.4 367.6V364.2A3.6 3.6 0 0 1 603.6 364.2" fill="none" stroke="#3d424a" stroke-width="1.6" stroke-linecap="round"/><g fill="#3d424a"><rect x="594.6" y="367.4" width="10.8" height="7.6" rx="1.2"/></g></g><g class="prendeOn"><path d="M596.4 367.6V365.2A3.6 3.6 0 0 1 603.6 365.2V367.6" fill="none" stroke="#45d483" stroke-width="3.6" opacity=".8" filter="url(#pdLigaGlowP)"/><path d="M596.4 367.6V365.2A3.6 3.6 0 0 1 603.6 365.2V367.6" fill="none" stroke="#1f8a50" stroke-width="1.6" stroke-linecap="round"/><g fill="#1f8a50"><rect x="594.6" y="367.4" width="10.8" height="7.6" rx="1.2"/></g></g><ellipse cx="596.6" cy="364.6" rx="4.4" ry="2.1" fill="#fff" opacity=".28"/></g></g>
 </svg>
     <div class="modulo" id="moduloVisor" role="button" tabindex="0" aria-pressed="false" aria-label="Visor da StompBox: toque para ampliar">
 <svg viewBox="496 200 208 133" aria-hidden="true">
@@ -2463,9 +2517,10 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     </div>
     <span class="offlineSelo" id="offlineSelo" hidden>MODO OFFLINE</span>
     <button type="button" class="botaoLiga" id="btnLiga" aria-pressed="false" aria-label="Ligar a StompBox simulada (modo offline)" title="Ligar a StompBox simulada (modo offline)"></button>
+    <button type="button" class="botaoPrender" id="simPrenderBtn" aria-pressed="false"></button>
   </div>
   <p class="note" id="offlineInfo" hidden>A página está fazendo o papel da StompBox: cada comando aparece no visor como se ela estivesse conectada. Nada vai pro pedal e não sai som. Pra desligar, toque de novo no botão de ligar; conectar a StompBox também desliga.</p>
-  <p class="note" id="simNota">O botão redondo embaixo, no meio do gabinete, liga a StompBox simulada (modo offline), sem o pedal. Toque no visor para ampliar; toque de novo para voltar. Ele é desenhado com o que o pedal manda pelo Bluetooth, com as mesmas letras e posições do firmware. Taps no pé, o passo do smart e a contagem do MUTE ficam só no pedal.</p>
+  <p class="note" id="simNota">O botão redondo embaixo, no meio do gabinete, liga a StompBox simulada (modo offline), sem o pedal. O botão pequeno embaixo do visor prende o gabinete embaixo da tela (anel verde) e solta. Toque no visor para ampliar; toque de novo para voltar. Ele é desenhado com o que o pedal manda pelo Bluetooth, com as mesmas letras e posições do firmware. Taps no pé, o passo do smart e a contagem do MUTE ficam só no pedal.</p>
 </section>
 
 <h2 data-rec="modo">Modo da StompBox</h2>
@@ -2504,6 +2559,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     </div>
     <div class="modoMM">
       <button class="tapSub" data-sub="tap" hidden aria-label="Alternar TAP SOM / TAP MUDO">TAP</button>
+      <span class="rotaMN" hidden><button data-rota="0" aria-label="Rota do click: MUDO">MUDO</button><button data-rota="1" aria-label="Rota do click: CLICK LR">LR</button><button data-rota="2" aria-label="Rota do click: CLICK L">L</button></span>
       <button data-nudge="-" aria-label="Anterior">–</button>
       <button data-nudge="+" aria-label="Próximo">+</button>
     </div>
@@ -2646,8 +2702,9 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
         <option value="\r\n">CR+LF (\r\n)</option>
       </select>
     </div>
+    <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Ordem das seções</button>
-    <p class="note">StompBox Remote v16.3 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2)</p>
+    <p class="note versaoNota">StompBox Remote v16.7 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2)</p>
   </div>
 </details>
 
@@ -3830,6 +3887,26 @@ function renderMaisMenos(){
   });
   // v4.7 — no FR o balão do modo só tem o TAP: o − e o + repetiam os de cima
   document.querySelectorAll('.modoMM [data-nudge]').forEach(b => { b.hidden = fr; });
+  // v16.4 — no MN, as 3 rotas do click; a acesa é a que o pedal disse na linha do modo
+  const mn = modoPedal === '01', r = rotaAtualMN();
+  document.querySelectorAll('.rotaMN').forEach(g => { g.hidden = !mn; });
+  document.querySelectorAll('.rotaMN button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.rota === r ? 'true' : 'false'));
+}
+/* v16.4 — A ROTA DO MN POR BOTÃO, SEM COMANDO NOVO NO FIRMWARE: a página sabe a
+   rota pela linha do modo ("C01 MN CLICK LR") e manda S+ (um passo) ou S- (dois
+   passos pra frente = um pra trás). O ciclo é MUDO → CLICK LR → CLICK L. */
+function rotaAtualMN(){
+  if (/CLICK LR/.test(modoExtra)) return 1;
+  if (/CLICK L\b/.test(modoExtra)) return 2;
+  if (/MUDO/.test(modoExtra)) return 0;
+  return -1;
+}
+function escolherRotaMN(alvo){
+  const atual = rotaAtualMN();
+  if (atual < 0){ avisoStatus('Rota atual desconhecida — use o − e o +', 'err', 4000); return; }
+  const d = (alvo - atual + 3) % 3;
+  if (d === 1) pedirSubmodo('+');
+  else if (d === 2) pedirSubmodo('-');
 }
 /* v4.6 — O SUBMODO TEM COMANDO PRÓPRIO (firmware v39.1): "S+" / "S-". No MN
    anda na rota do click, no FR alterna o TAP. O pedal responde a linha do
@@ -4816,7 +4893,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v16.3';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v16.7';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -4928,6 +5005,7 @@ document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => {   // 
   send(String(s) + b.dataset.nudge);                                 // no FR, o 1 = timbre do metrônomo
 });
 document.querySelectorAll('.tapSub').forEach(b => b.onclick = () => pedirSubmodo('+'));   // v4.6 — TAP SOM / MUDO
+document.querySelectorAll('.rotaMN button').forEach(b => b.onclick = () => escolherRotaMN(+b.dataset.rota));   // v16.4
 document.querySelectorAll('[data-bpm]').forEach(b => b.onclick = () => send('T' + b.dataset.bpm));
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => send('M' + b.dataset.m));
 // v3.15 — os passos viraram conta feita aqui, e o valor vai absoluto
@@ -6260,7 +6338,7 @@ function renderOffline(){
   }
   $('#offlineSelo').hidden = !offline.ativo;
   $('#offlineInfo').hidden = !offline.ativo;
-  prenderGabinete(offline.ativo);   // v6.3
+  prenderGabinete(offline.ativo || simPreso);   // v6.3 (v16.4: ou preso pela opção)
   renderBarraStatus();
 }
 /* v6.3 — LIGADA, A STOMPBOX SIMULADA FICA PRESA EMBAIXO DA TELA. Só o
@@ -6285,6 +6363,24 @@ function prenderGabinete(sim){
 }
 window.addEventListener('resize', folgaDaDoca);
 if (window.ResizeObserver && $('#simDoca')) new ResizeObserver(folgaDaDoca).observe($('#simDoca'));
+/* v16.4 — OPÇÕES NO CONSOLE E AJUSTES: ocultar as instruções; prender a StompBox
+   simulada embaixo também com o pedal de verdade (ela espelha o pedal). */
+var simPreso = false;
+(function(){
+  const ler = k => { try { return localStorage.getItem(k) === '1'; } catch(e){ return false; } };
+  const gravarOp = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch(e){} };
+  const ci = $('#optSemInstr'), bp = $('#simPrenderBtn');   // v16.5: o prender virou botão na seção do simulador
+  simPreso = ler('sbRemote.simPreso');
+  const semInstr = ler('sbRemote.semInstrucoes');
+  document.body.classList.toggle('semInstrucoes', semInstr);
+  if (ci){ ci.checked = semInstr; ci.onchange = () => { document.body.classList.toggle('semInstrucoes', ci.checked); gravarOp('sbRemote.semInstrucoes', ci.checked); }; }
+  const pintar = () => { bp.setAttribute('aria-pressed', simPreso ? 'true' : 'false'); const pe = document.querySelector('.pedalSim'); if (pe) pe.classList.toggle('simPreso', simPreso); bp.setAttribute('aria-label', simPreso ? 'Soltar a StompBox simulada' : 'Prender a StompBox simulada embaixo da tela'); bp.title = bp.getAttribute('aria-label'); };
+  if (bp){ const pe = document.querySelector('.pedalSim'), solta = () => { if (pe) pe.classList.remove('prendeApertado'); };
+    bp.addEventListener('pointerdown', () => { if (pe) pe.classList.add('prendeApertado'); });
+    ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(ev => bp.addEventListener(ev, solta)); }
+  if (bp){ pintar(); bp.onclick = () => { simPreso = !simPreso; gravarOp('sbRemote.simPreso', simPreso); prenderGabinete(offline.ativo || simPreso); pintar(); }; }
+  if (simPreso) prenderGabinete(true);
+})();
 function ligarOffline(){
   if (offline.ativo) return;
   if (rx){ avisoStatus('Desconecte a StompBox para ligar a simulada', 'err', 4000); return; }
