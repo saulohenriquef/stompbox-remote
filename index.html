@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v16.8 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper"
+ STOMPBOX REMOTE — v17.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -237,6 +237,54 @@
            enviado, catálogo salvo…) somem sozinhos e a barra volta ao
            estado da conexão.
 
+ v17.0 (04/12/2026 18:23) — OS NÚMEROS DO VISOR DO PEDAL E A ORDEM NOVA DOS TIMBRES (casada com o firmware v52.0):
+        Feita sobre a v16.8. O firmware v52.0 deu a cada timbre uma IDENTIDADE fixa (o número de
+        sempre, o da v51.5, que nunca mais muda: timbre novo entra no fim) e passou a mostrar os
+        timbres numa ordem nova (o Cajon, os bumbos do grave pro agudo, as caixas, os blocos, as
+        platinelas, os pratos, os triângulos, os efeitos, os mix e o smart). No Bluetooth ele fala pelo
+        número do VISOR, a posição na ordem nova.
+        1) A PÁGINA GUARDA TUDO PELA IDENTIDADE, como sempre guardou: favoritos, categorias, a ordem
+           personalizada, Meus presets e os presets do pedal, a cena, os volumes da mesa, o repertório
+           e o catálogo. Nada do que está guardado no celular precisa de conversão, e cada som continua
+           no lugar dele.
+        2) A CONVERSÃO FICA SÓ NA CONVERSA COM O PEDAL: no que sai (1nn a 4nn, Ann, Vnn?, Vnn= e os
+           slots do PSnn) a identidade vira a posição; no que chega (Tn=, VOL nn, Ann, KN/KC/KS e os
+           slots do KQ e do PQ) a posição vira a identidade. O console mostra a conversa como ela é, e o
+           que você digita nele vai do jeito que foi digitado: use o número do visor.
+        3) A TELA MOSTRA O NÚMERO DO VISOR DO PEDAL em todo lugar: os cartões dos slots, a grade, os
+           favoritos, os presets, a cena, o volume, o sampler, o visor simulado e os editores (nomes,
+           categorias, favoritos, ordem personalizada e Meus presets).
+        4) A ORDEM "ÍNDICE" DA GRADE É A DO VISOR DO PEDAL. O editor de nomes do catálogo também lista
+           nessa ordem (cada linha é um número do visor); ao salvar, a página guarda pela identidade. Uma
+           linha apagada dos timbres do pedal fica com o nome de antes.
+        5) DE ONDE VEM A ORDEM: das linhas "KO" do catálogo (o botão "Ler versão e catálogo do pedal");
+           sem elas, a do firmware v52.0, que vem embutida. Com firmware anterior à v52 a ordem é a de
+           sempre (posição = identidade): com a v51.5 a v17.0 funciona igual à v16.8.
+        6) A CONEXÃO PERGUNTA A VERSÃO ("VER?", uma linha só) antes do estado ("E?"), porque os números
+           do pedal dependem dela: depois de gravar outro firmware, a página já conversa certo. O
+           catálogo ("K?") e a calibração ("Z?") continuam só nos botões deles.
+        7) A STOMPBOX SIMULADA IMITA A v52.0: responde VER=52.0, manda as linhas KO no K? e os timbres na
+           ordem do visor, conversa pelos números do visor, o + e o - andam pela ordem nova e o "136"
+           (um número além do último timbre) é ignorado, sem virar MUTE.
+        - Testado no Chromium (Playwright): 58 conferências, sem erro no console. Com a StompBox
+          simulada (v52.0): a grade 01 B Cajon, 02 Bumbo 808, 03 Bumbo 24 ... 35 Triângulo S; o E?
+          com "T2=25 CARRILL" guardado como 06 (a identidade); tocar no 02 manda 102; o console vai
+          cru ("103" = BB 24); o 1+ e o 1- pela ordem nova, com o MUTE depois do 35; o 136 ignorado;
+          A05 sai A02, V05? sai V02? e V14=180 sai V24=180; o P? (PQ01 01 19 23 24) guardado como
+          1, 7, 15, 14; o PS05 das identidades 05 03 02 01 sai PS05 02040301; o K? com as 6 linhas
+          KO e os nomes guardados pela identidade; o visor, os editores (nomes, categorias,
+          favoritos, ordem personalizada e Meus presets) e a ordem alfabética. Numa CONEXÃO DE
+          VERDADE (Web Bluetooth de mentira): o celular lembrando a v51.5 e o pedal já na v52.0 — a
+          conexão manda VER?, E? e M? e entende o estado certo de primeira; o botão lê o catálogo e
+          guarda a ordem; recarregada, a grade sem conexão segue a ordem do pedal. E um pedal v51.5
+          com o celular lembrando a v52.0: tudo como na v16.8.
+        - Confronto com o firmware v52.0 na bancada do PC: os 21 comandos da conversa da simulada
+          (E?, M?, 102, 103, 1+, 136, 199, 135, 1+, 1+, 1-, 1-, 224, A02, V02?, V24=180, P?, P01, PS05,
+          P? e K?) com as mesmas respostas, linha por linha.
+        - Regressão: as conferências da v16.2 e da v16.3 passam (fora o número da versão); a suíte
+          grande da v11.3, com a simulada na ordem de sempre: 213 de 222 — as 9 que mudaram são de
+          propósito (a versão da simulada, o rodapé e a conexão que agora pergunta a versão).
+        - sw.js: só o número.
  v16.8 (03/12/2026 16:41) — A CHAVE DE 3 MOSTRA LP (casada com o firmware v51.5):
         Feita sobre a v16.7. A posição AT da chave de 3 posições agora diz "LP" quando a StompBox
         está no looper, como a posição de baixo diz MN ou FR. Fora do AT, mostra o que o pedal
@@ -2708,7 +2756,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     </div>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Ordem das seções</button>
-    <p class="note versaoNota">StompBox Remote v16.8 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2)</p>
+    <p class="note versaoNota">StompBox Remote v17.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52)</p>
   </div>
 </details>
 
@@ -3004,6 +3052,92 @@ const TIMBRE_MUTE_N = 0;       // v3.15 — o número do MUTE na tela e no BLE
 
 const $ = s => document.querySelector(s);
 const pad = (n,w) => String(n).padStart(w,'0');
+/* v17.0 (firmware v52.0) — A IDENTIDADE E A POSIÇÃO DOS TIMBRES.
+   A página guarda tudo pela IDENTIDADE do timbre: o número de sempre (o da v51.5), que no firmware v52.0
+   nunca muda (timbre novo entra no fim). Favoritos, categorias, a ordem personalizada, Meus presets, a cena,
+   os volumes e o catálogo seguem como estavam: TIMBRES[i], OLED_NOMES[i], state.slots[s].n... são todos
+   pela identidade. O firmware v52.0 mostra os timbres noutra ordem (a ORDEM_EXIBICAO dele) e conversa pelo
+   número do VISOR (a posição). A conversão fica só na borda: o send() troca a identidade pela posição nos
+   comandos com timbre; o handleLine() troca a posição pela identidade nas respostas. O console manda o que
+   foi digitado, sem trocar. Na tela, o número mostrado é sempre o do visor do pedal (numVisor).
+   A ordem vem das linhas "KO" do catálogo (K?); sem elas, a do firmware v52.0, embutida (ORDEM_V52).
+   Firmware anterior à v52: posição = identidade, e nada muda. */
+const VERSAO_ORDEM_NOVA = 52;
+const ORDEM_V52 = [0, 4, 1, 2, 3, 20, 16, 22, 21, 23, 24, 9, 11, 12, 7, 8, 10, 15, 6, 19, 17, 18, 14, 13, 5,
+                   25, 28, 27, 26, 29, 32, 31, 30, 33, 34];   // posição -> identidade (0-based): a ORDEM_EXIBICAO da v52.0
+let ordemPedal = [], posicaoDe = [];   // posição -> identidade e identidade -> posição (0-based); vazias = a identidade
+let ordemAoVivo = null;                // a ordem que o pedal conectado mandou nas linhas KO (vale até a conexão cair)
+function ordemValida(o){               // uma permutação de 0..n-1
+  if (!Array.isArray(o) || !o.length) return false;
+  const visto = new Array(o.length).fill(false);
+  return o.every(x => Number.isInteger(x) && x >= 0 && x < o.length && !visto[x] && (visto[x] = true));
+}
+function ordemComTodos(base, n){       // a base (o que couber em n) e, no fim, as identidades que faltarem
+  const usado = new Array(n).fill(false), o = [];
+  (base || []).forEach(i => { if (Number.isInteger(i) && i >= 0 && i < n && !usado[i]){ usado[i] = true; o.push(i); } });
+  for (let i = 0; i < n; i++) if (!usado[i]) o.push(i);
+  return o;
+}
+function versaoDaOrdem(){              // a versão desta conexão; sem ela, a da última leitura
+  if (versaoPedal != null) return versaoPedal;
+  let txt = '';
+  try { txt = localStorage.getItem(CHAVE_VERSAO_PEDAL) || ''; } catch(e){}
+  if (!txt && catPedal && catPedal.ver) txt = String(catPedal.ver);
+  return parseFloat(txt) || 0;
+}
+// a ordem da StompBox simulada (ela imita a v52.0): a do último catálogo lido de uma v52, senão a embutida
+function ordemFalsa(){
+  return (catPedal && ordemValida(catPedal.ordem) && catPedal.ordem.length === OFF_NUM) ? catPedal.ordem.slice() : ordemComTodos(ORDEM_V52, OFF_NUM);
+}
+const offOrdem = p => (p && ordemValida(p.ordem) && p.ordem.length === OFF_NUM) ? p.ordem : ordemComTodos(ORDEM_V52, OFF_NUM);
+function ordemQueVale(){
+  if (offline.ativo && offline.pedal) return offOrdem(offline.pedal).slice();   // a simulada sabe a dela
+  if (ordemValida(ordemAoVivo)) return ordemAoVivo.slice();                       // as linhas KO desta conexão
+  const n = OLED_NOMES.length;
+  if (!(versaoDaOrdem() >= VERSAO_ORDEM_NOVA)) return ordemComTodos([], n);       // antes da v52: a identidade
+  if (catPedal && ordemValida(catPedal.ordem) && catPedal.ordem.length === catPedal.n) return catPedal.ordem.slice();
+  return ordemComTodos(ORDEM_V52, n);
+}
+function recalcularOrdem(){            // true = mudou (quem chama redesenha)
+  const o = ordemQueVale();
+  if (o.length === ordemPedal.length && o.every((x, k) => x === ordemPedal[k])) return false;
+  ordemPedal = o; posicaoDe = [];
+  o.forEach((id, pos) => { posicaoDe[id] = pos; });
+  return true;
+}
+// tudo o que mostra número de timbre
+function renderDaOrdem(){ renderSlots(); renderGrid(); renderFavoritos(); renderPresets(); renderCena(); renderVpt(); renderOne(); renderFireAmostra(); agendarVisor(); }
+const numVisor   = n => (n >= 1 && n <= ordemPedal.length) ? posicaoDe[n - 1] + 1 : n;   // identidade (1..; 0 = MUTE) -> número do visor
+const idDoVisor = n => (n >= 1 && n <= ordemPedal.length) ? ordemPedal[n - 1] + 1 : n;  // número do visor -> identidade
+// as identidades de 0 a total-1 na ordem do visor do pedal (as que passam da lista do pedal vão no fim)
+function ordemPorPosicao(total){
+  const o = ordemPedal.filter(i => i < total);
+  for (let i = ordemPedal.length; i < total; i++) o.push(i);
+  return o;
+}
+// os números de timbre de um COMANDO pro pedal (f troca um número: numVisor na ida, idDoVisor na simulada)
+function trocarNumerosDoComando(cmd, f){
+  const t = n => pad((n >= 1 && n <= 98) ? f(n) : n, 2);
+  let m;
+  if ((m = cmd.match(/^([1-4])(\d\d)$/))) return m[1] + t(+m[2]);                     // 1nn a 4nn (00 = MUTE e 99 = o próximo ficam)
+  if ((m = cmd.match(/^A(\d{1,2})$/))) return 'A' + t(+m[1]);                          // Ann (sampler)
+  if ((m = cmd.match(/^V(\d{1,2})(\?|=\d{1,4})$/))) return 'V' + t(+m[1]) + m[2];       // Vnn? e Vnn=vvv
+  if ((m = cmd.match(/^(PS\d{1,2}[\s=:]*)(\d{8})([\s:]+.*)$/)))                         // PSnn s1s2s3s4 NOME
+    return m[1] + [0, 2, 4, 6].map(k => t(+m[2].slice(k, k + 2))).join('') + m[3];
+  return cmd;
+}
+// os números de timbre de uma LINHA do pedal (f: idDoVisor na volta; numVisor na saída da simulada)
+function trocarNumerosDaLinha(line, f){
+  const t = s => { const n = +s; return (n >= 1 && n <= 98) ? pad(f(n), 2) : s; };
+  let m;
+  if ((m = line.match(/^(T[1-6]\s*=\s*)(\d+)(.*)$/))) return m[1] + t(m[2]) + m[3];     // Tn=nn CURTO
+  if ((m = line.match(/^(VOL\s+)(\d+)(\s.*)$/))) return m[1] + t(m[2]) + m[3];         // VOL nn CURTO=vvv (o GERAL fica)
+  if ((m = line.match(/^A(\d+)(\s.*)?$/))) return 'A' + t(m[1]) + (m[2] || '');        // Ann CURTO
+  if ((m = line.match(/^K([NCS])(\d+)(\s.*)?$/))) return 'K' + m[1] + t(m[2]) + (m[3] || '');   // KN, KC, KS
+  if ((m = line.match(/^([KP]Q\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)$/)))                 // KQ/PQ: os 4 slots
+    return m[1] + ' ' + [m[2], m[3], m[4], m[5]].map(t).join(' ');
+  return line;
+}
 const term = () => ($('#term').value || '').replace('\\n','\n').replace('\\r','\r');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -3054,7 +3188,7 @@ function sanitizeCustomOrder(){
   CUSTOM_ORDER = CUSTOM_ORDER.filter(i => ehCategoria(i) ||
     (Number.isInteger(i) && i >= 0 && i < TIMBRES.length && !vistos.has(i) && vistos.add(i)))
     .map(i => ehCategoria(i) ? { c: i.c.slice(0, 24) } : i);
-  for (let i = 0; i < TIMBRES.length; i++) if (!vistos.has(i)) CUSTOM_ORDER.push(i);
+  ordemPorPosicao(TIMBRES.length).forEach(i => { if (!vistos.has(i)) CUSTOM_ORDER.push(i); });   // v17.0: os que faltam, na ordem do visor
 }
 function ordemExibicao(){
   if (SORT_MODE === 'categoria') return ordemPorCategoria().filter(i => !ehCategoria(i));   // v4.4
@@ -3065,7 +3199,7 @@ function ordemExibicao(){
     sanitizeCustomOrder();
     return CUSTOM_ORDER.filter(i => !ehCategoria(i));   // só os timbres (v4.0)
   }
-  return TIMBRES.map((_, i) => i);
+  return ordemPorPosicao(TIMBRES.length);   // v17.0: a ordem do visor do pedal
 }
 // v4.0 — a ordem da GRADE: com a personalizada, vêm junto as categorias
 function ordemDaGrade(){
@@ -3173,11 +3307,11 @@ function atualizarOpcoesCats(){
 }
 function renderCatsTimbres(){
   const wrap = $('#catsTimbres'); wrap.innerHTML = '';
-  TIMBRES.forEach((nome, i) => {
+  ordemPorPosicao(TIMBRES.length).forEach(i => { const nome = TIMBRES[i];   // v17.0: na ordem do visor
     const row = document.createElement('div');
     row.className = 'orderRow';
     row.innerHTML = '<span class="num mono"></span><span class="nome"></span><select></select>';
-    row.querySelector('.num').textContent = pad(i + 1, 2);
+    row.querySelector('.num').textContent = pad(numVisor(i + 1), 2);   // v17.0
     row.querySelector('.nome').textContent = nome;
     const sel = row.querySelector('select'); sel.dataset.nome = nome;
     sel.setAttribute('aria-label', 'Categoria de ' + nome);
@@ -3367,7 +3501,10 @@ async function abrirGatt(){
   keepAwake();
   /* v3.14 — pede o estado completo (T1..T5, BOOT=) DEPOIS de assinar: o
      pacote que o pedal manda no instante da conexão pode se perder.
-     Firmware anterior à v33 ignora. */
+     Firmware anterior à v33 ignora.
+     v17.0 — antes, a versão ("VER?"): no firmware v52.0 os números dependem da ordem dele. */
+  ordemAoVivo = null;
+  send('VER?');
   send('E?');
   setTimeout(() => send('M?'), 600);
   zerarCalibConexao();   // v9.0 — o monitor de batidas não atravessa conexões
@@ -3376,6 +3513,7 @@ async function abrirGatt(){
 
 function onDrop(){
   rx = tx = null; releaseWake();
+  ordemAoVivo = null; if (recalcularOrdem()) renderDaOrdem();   // v17.0 — as linhas KO eram desta conexão
   zerarCalibConexao();   // v9.0
   zerarSwingConexao();   // v14.0
   zerarLooperConexao();  // v10.0
@@ -3443,7 +3581,7 @@ function zerarLooperConexao(){
 
 /* ---------- envio ---------- */
 let queue = Promise.resolve();
-function send(cmd){
+function send(cmd, cru){   // v17.0 — cru: o console (vai como foi digitado, sem trocar a identidade pela posição)
   /* v9.0 — "Z" COM NÚMERO SÓ VAI PRA FIRMWARE v42 OU MAIS NOVO. No antigo não
      existe o ramo do Z, e o filtro de dígitos lê "ZTR=2300" como "230" (pedal
      2, timbre 30) e "ZAX=3000" como "300" (slot 3 em MUTE). Vale também pro
@@ -3454,11 +3592,12 @@ function send(cmd){
   }
   visorComando(cmd);   // v5.0 — LARGADA / PISAR e os avisos de volume, pro visor simulado
   queue = queue.then(async () => {
-    if (!rx) { log('sem conexão: ' + cmd, 'er'); return; }
-    const data = enc.encode(cmd + term());
+    const fio = cru ? cmd : trocarNumerosDoComando(cmd, numVisor);   // v17.0 — a identidade vira o número do visor do pedal
+    if (!rx) { log('sem conexão: ' + fio, 'er'); return; }
+    const data = enc.encode(fio + term());
     if (rx.properties.writeWithoutResponse) await rx.writeValueWithoutResponse(data);
     else await rx.writeValue(data);
-    log('→ ' + cmd, 'tx');
+    log('→ ' + fio, 'tx');
   }).catch(err => log('ERRO ao enviar ' + cmd + ': ' + (err.message||err), 'er'));
   return queue;
 }
@@ -3471,6 +3610,7 @@ function onNotify(ev){
 
 function handleLine(line){
   if (!(catRecebendo && /^K/.test(line))) log('← ' + line, 'rx');   // v9.0: o catálogo vira uma linha só no log
+  line = trocarNumerosDaLinha(line, idDoVisor);   // v17.0 — o número do visor do pedal vira a identidade (o log fica como chegou)
   conferirEsperas(line);   // v3.15 — o carregamento da cena espera respostas
   visorLinha(line);        // v5.0 — BPM, avisos e trocas de modo pro visor simulado
   let m;
@@ -3787,7 +3927,7 @@ function renderSlots(){
     b.classList.toggle('pend', !!p);
     const mudo = !p && d.n === TIMBRE_MUTE_N;   // v3.15
     b.classList.toggle('mudo', mudo);
-    b.querySelector('.num').textContent = p ? pad(p.n, 2) : (d.n != null ? pad(d.n, 2) : '--');
+    b.querySelector('.num').textContent = p ? pad(numVisor(p.n), 2) : (d.n != null ? pad(numVisor(d.n), 2) : '--');   // v17.0: o número do visor
     b.querySelector('.nm').textContent = p ? 'aguardando o pedal…'
       : mudo ? 'MUTE'
       : (d.nm || (d.n ? (TIMBRES[d.n-1] || '') : 'sem leitura'));
@@ -3844,13 +3984,13 @@ function renderSlots(){
     metro.innerHTML = '<b>FR</b>1 · <span class="num mono"></span><span class="nm"></span> &nbsp;·&nbsp; 2 · <span class="num mono"></span><span class="nm"></span>';
     const nums = metro.querySelectorAll('.num'), nms = metro.querySelectorAll('.nm');
     [d5, d6].forEach((d, i) => {
-      nums[i].textContent = d.n ? pad(d.n, 2) : '--';
+      nums[i].textContent = d.n ? pad(numVisor(d.n), 2) : '--';
       nms[i].textContent = d.nm || (d.n ? (TIMBRES[d.n-1] || '') : '');
     });
   } else if (d5 && modoPedal !== '11'){   // v4.6 — no FR ele já é o slot 1
     metro.style.display = 'block';
     metro.innerHTML = '<b>Metrônomo</b><span class="num mono"></span><span class="nm"></span> — no FR, é o slot 1';
-    metro.querySelector('.num').textContent = d5.n ? pad(d5.n, 2) : '--';
+    metro.querySelector('.num').textContent = d5.n ? pad(numVisor(d5.n), 2) : '--';
     metro.querySelector('.nm').textContent = d5.nm || (d5.n ? (TIMBRES[d5.n-1] || '') : '');
   } else {
     metro.style.display = 'none';
@@ -3934,7 +4074,7 @@ function criarBotaoTimbre(i){
     // v3.17 — no sampler, o balão é só um "botão de som": sem marca de slot
     b.className = 'tim';
     b.innerHTML = '<span class="n mono"></span><span class="t"></span>';
-    b.querySelector('.n').textContent = pad(n, 2);
+    b.querySelector('.n').textContent = pad(numVisor(n), 2);   // v17.0: o número do visor
     b.querySelector('.t').textContent = nome;
     b.onclick = () => tocarAmostra(n, b);   // sem atraso: toque rápido dispara na hora
     ligarSegurar(b, n);                        // v3.18 — segurando, abre o fader (e pode disparar ao soltar)
@@ -3945,7 +4085,7 @@ function criarBotaoTimbre(i){
   b.className = 'tim' + (ativo != null && dadosDoSlot(ativo).n === n ? ' cur' : '')
                       + (pedido && pedido.n === n ? ' pend' : '');
   b.innerHTML = '<span class="n mono"></span><span class="t"></span>';
-  b.querySelector('.n').textContent = pad(n, 2);
+  b.querySelector('.n').textContent = pad(numVisor(n), 2);   // v17.0: o número do visor
   b.querySelector('.t').textContent = nome;
   const outros = [1,2,3,4].filter(s => s !== ativo && slotVale(s) && dadosDoSlot(s).n === n);   // v10.0: dadosDoSlot (no FR, o T5 e o T6)
   if (outros.length){
@@ -3988,7 +4128,7 @@ function ligarSegurar(b, n){
 function abrirVolumeTimbre(n){
   if (n === TIMBRE_MUTE_N) return;
   volJanela.n = n; volJanela.vol = null;
-  $('#volTitulo').textContent = pad(n, 2) + ' ' + nomeDoNumero(n);
+  $('#volTitulo').textContent = pad(numVisor(n), 2) + ' ' + nomeDoNumero(n);
   const f = $('#volFader'); f.disabled = true;
   $('#volNow').textContent = '—';
   $('#volNota').textContent = rx ? 'Lendo o volume no pedal…' : 'Sem conexão — conecte o pedal';
@@ -4275,7 +4415,7 @@ function renderOne(){
   if (pend) info = 'ONE PEDAL — aguardando o pedal…';
   else if (!v.ativo) info = 'Desligado — os botões 1 a 4 do pedal trocam o timbre de cada slot';
   else {
-    const d = state.slots[v.slot] || {}, nome = d.n != null ? pad(d.n, 2) + ' ' + nomeDoNumero(d.n) : 'sem leitura';
+    const d = state.slots[v.slot] || {}, nome = d.n != null ? pad(numVisor(d.n), 2) + ' ' + nomeDoNumero(d.n) : 'sem leitura';
     info = valeAqui ? 'Ligado — o pedal 1 toca o slot ' + v.slot + ' (' + SLOT_NAMES[v.slot] + '): ' + nome
                     : 'Ligado, guardado — vale no SB e no AT (slot ' + v.slot + ', ' + SLOT_NAMES[v.slot] + ')';
   }
@@ -4292,7 +4432,7 @@ function renderFireAmostra(){
   if (!fa) return;
   fa.disabled = ultimaAmostra == null;
   fa.setAttribute('aria-label', ultimaAmostra == null ? 'Último sample (nenhum ainda)'
-    : 'Tocar de novo ' + pad(ultimaAmostra, 2) + ' ' + nomeDoNumero(ultimaAmostra));
+    : 'Tocar de novo ' + pad(numVisor(ultimaAmostra), 2) + ' ' + nomeDoNumero(ultimaAmostra));
 }
 function tocarAmostra(n, botao){
   if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
@@ -4345,7 +4485,7 @@ function expirarPendente(s){
   if (!p) return;
   delete pendentes[s];
   renderSlots(); renderGrid();
-  avisoStatus(nomeDoSlot(s) + ': o pedal não trocou pro ' + pad(p.n, 2) +
+  avisoStatus(nomeDoSlot(s) + ': o pedal não trocou pro ' + pad(numVisor(p.n), 2) +
               ' — neste modo ele não aceita troca nesse slot', 'err', 5000);
 }
 function limparPendentes(){
@@ -4497,7 +4637,7 @@ function renderVpt(){
       : vpt.timbre === TIMBRE_MUTE_N       ? nomeSlot + ' está em MUTE — sem volume pra ajustar'
       : vpt.timbre == null                 ? nomeSlot + ' sem leitura — conecte e espere o cartão'
       : vpt.semResposta                    ? 'Sem resposta — o volume por timbre precisa do firmware v34'
-      :                                      'Lendo o volume do ' + pad(vpt.timbre, 2) + '…';
+      :                                      'Lendo o volume do ' + pad(numVisor(vpt.timbre), 2) + '…';
   } else {
     f.disabled = false;
     if (!vpt.drag) f.value = vpt.vol;
@@ -4505,7 +4645,7 @@ function renderVpt(){
     const lbl = $('#vLabel');
     lbl.textContent = '';
     const bEl = document.createElement('b');
-    bEl.textContent = pad(vpt.timbre || 0, 2) + ' ' + (vpt.nome || '');
+    bEl.textContent = pad(numVisor(vpt.timbre || 0), 2) + ' ' + (vpt.nome || '');
     lbl.appendChild(bEl);
     lbl.appendChild(document.createTextNode(' no slot ' + (SLOT_NAMES[vpt.slot] || vpt.slot)));
   }
@@ -4835,7 +4975,7 @@ async function carregarCena(){
     const ok = await comandoConfirmado('V' + pad(n, 2) + '=' + v, l => {
       const m = l.match(/^VOL\s+(\d+)\s.*=\s*(\d+)\s*$/i); return !!m && +m[1] === n;
     });
-    if (!ok) falhas.push('volume do ' + pad(n, 2));
+    if (!ok) falhas.push('volume do ' + pad(numVisor(n), 2));
   }
   // 2) volume geral
   if (c.geral && !mudo){
@@ -4873,14 +5013,14 @@ function renderCena(){
   } else {
     const q = new Date(cenaSalva.quando);
     const quando = isNaN(q) ? '' : q.toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
-    const slots = [1,2,3,4].map(s => cenaSalva.slots[s] == null ? '--' : pad(cenaSalva.slots[s], 2)).join(' · ');
+    const slots = [1,2,3,4].map(s => cenaSalva.slots[s] == null ? '--' : pad(numVisor(cenaSalva.slots[s]), 2)).join(' · ');
     const nv = Object.keys(cenaSalva.volumes).length;
     r.textContent = 'Salva ' + (quando ? 'em ' + quando + ' ' : '') + '— slots ' + slots + ' · ' +
                     nv + (nv === 1 ? ' volume' : ' volumes') + (cenaSalva.geral ? ' · geral ' + cenaSalva.geral + '/16' : '');
   }
   const ks = Object.keys(mesaVolumes);
   $('#cenaMesa').textContent = ks.length
-    ? 'Volumes mudados pela página: ' + ks.map(n => pad(n, 2) + '=' + mesaVolumes[n]).join(' · ')
+    ? 'Volumes mudados pela página: ' + ks.map(n => pad(numVisor(+n), 2) + '=' + mesaVolumes[n]).join(' · ')
     : 'Nenhum volume de timbre mudado pela página.';
   $('#cenaSalvar').disabled = carregandoCena;
   $('#cenaCarregar').disabled = carregandoCena || !cenaSalva;
@@ -4899,7 +5039,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v16.8';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v17.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -5042,7 +5182,7 @@ vF.addEventListener('arrastofim', () => { vpt.drag = false; });   // quem redese
 vF.addEventListener('input', () => { $('#vNow').textContent = vF.value; });
 vF.addEventListener('change', () => { vpt.drag = false; definirVolume(+vF.value); });   // v3.15
 
-$('#cmdSend').onclick = () => { const v = $('#cmd').value.trim(); if (v){ send(v); $('#cmd').value = ''; } };
+$('#cmdSend').onclick = () => { const v = $('#cmd').value.trim(); if (v){ send(v, true); $('#cmd').value = ''; } };   // v17.0: cru
 $('#cmd').addEventListener('keydown', e => { if (e.key === 'Enter') $('#cmdSend').click(); });
 $('#term').onchange = () => localStorage.setItem('sb_term', $('#term').value);
 
@@ -5059,9 +5199,9 @@ function renderCatNums(){
 }
 $('#catText').addEventListener('input', renderCatNums);
 $('#catText').addEventListener('scroll', () => { $('#catNums').scrollTop = $('#catText').scrollTop; });
-$('#editCat').onclick = () => { $('#catText').value = TIMBRES.join('\n'); renderCatNums(); dlg.showModal(); };
+$('#editCat').onclick = () => { $('#catText').value = ordemPorPosicao(TIMBRES.length).map(i => TIMBRES[i]).join('\n'); renderCatNums(); dlg.showModal(); };   // v17.0: na ordem do visor
 $('#catCancel').onclick = () => dlg.close();
-$('#catReset').onclick = () => { $('#catText').value = CAT_PADRAO.join('\n'); renderCatNums(); };
+$('#catReset').onclick = () => { $('#catText').value = ordemPorPosicao(CAT_PADRAO.length).map(i => CAT_PADRAO[i]).join('\n'); renderCatNums(); };   // v17.0
 $('#catCopy').onclick = async () => {
   try { await navigator.clipboard.writeText($('#catText').value); avisoStatus('Catálogo copiado'); }
   catch(e){ $('#catText').select(); }
@@ -5069,10 +5209,18 @@ $('#catCopy').onclick = async () => {
 $('#catSave').onclick = () => {
   const lista = $('#catText').value.split('\n').map(s => s.trim()).filter(Boolean);
   if (!lista.length) return;
-  saveCat(lista); dlg.close();
+  saveCat(listaDaOrdemDoVisor(lista)); dlg.close();   // v17.0: o texto vem na ordem do visor; guarda pela identidade
   avisoStatus(lista.length + ' timbres no catálogo');
 };
 
+// v17.0 — o texto do catálogo vem na ordem do visor do pedal: cada linha volta pra identidade dela. Os timbres
+// do pedal não somem (linha apagada = o nome de antes); os de depois da lista do pedal podem sair.
+function listaDaOrdemDoVisor(lista){
+  const ids = ordemPorPosicao(Math.max(lista.length, TIMBRES.length)), out = TIMBRES.slice();
+  lista.forEach((nome, k) => { out[ids[k]] = nome; });
+  const total = Math.max(lista.length, ordemPedal.length);
+  return Array.from({ length: total }, (_, i) => out[i] || CAT_PADRAO[i] || ('Timbre ' + pad(i + 1, 2)));
+}
 /* ---------- ordenar timbres ---------- */
 document.querySelectorAll('#sortBar [data-sort]').forEach(b => {
   b.onclick = () => { SORT_MODE = b.dataset.sort; saveSortMode(); renderSortBar(); renderGrid(); };
@@ -5108,7 +5256,7 @@ function renderOrderList(){
     row.innerHTML = '<span class="num mono"></span><span class="nome"></span>' +
       '<button data-dir="up" aria-label="Mover para cima">▲</button>' +
       '<button data-dir="down" aria-label="Mover para baixo">▼</button>';
-    row.querySelector('.num').textContent = pad(i + 1, 2);
+    row.querySelector('.num').textContent = pad(numVisor(i + 1), 2);   // v17.0
     row.querySelector('.nome').textContent = TIMBRES[i];
     const up = row.querySelector('[data-dir="up"]'), down = row.querySelector('[data-dir="down"]');
     up.disabled = (pos === 0);
@@ -5131,7 +5279,7 @@ function abrirEditorOrdem(){
 }
 $('#editOrder').onclick = abrirEditorOrdem;
 $('#orderCancel').onclick = () => orderDlg.close();
-$('#orderReset').onclick = () => { ordemTrabalho = TIMBRES.map((_, i) => i); ordemMarcada = -1; renderOrderList(); };
+$('#orderReset').onclick = () => { ordemTrabalho = ordemPorPosicao(TIMBRES.length); ordemMarcada = -1; renderOrderList(); };
 $('#orderCat').onclick = () => {   // v4.0 — categoria nova acima do timbre marcado (ou no topo)
   const pos = ordemMarcada >= 0 ? ordemMarcada : 0;
   ordemTrabalho.splice(pos, 0, { c: '' });
@@ -5154,11 +5302,11 @@ let favTrabalho = new Set();
 function renderFavEditGrid(){
   const wrap = $('#favEditGrid');
   wrap.innerHTML = '';
-  TIMBRES.forEach((nome, i) => {
+  ordemPorPosicao(TIMBRES.length).forEach(i => { const nome = TIMBRES[i];   // v17.0: na ordem do visor
     const b = document.createElement('button');
     b.className = 'tim' + (favTrabalho.has(i) ? ' chosen' : '');
     b.innerHTML = '<span class="n mono"></span><span class="t"></span>';
-    b.querySelector('.n').textContent = pad(i + 1, 2);
+    b.querySelector('.n').textContent = pad(numVisor(i + 1), 2);   // v17.0
     b.querySelector('.t').textContent = nome;
     b.onclick = () => {
       if (favTrabalho.has(i)) favTrabalho.delete(i);
@@ -5454,9 +5602,9 @@ class TelaOled {
 /* ----- as telas, na ordem do firmware ----- */
 const oledPad = n => String(n).padStart(2, '0');
 function oledTextoQueCabe(t, idx, larguraMax){   // textoTimbreQueCabe()
-  const s = oledPad(idx + 1) + ' ' + OLED_NOMES[idx];
+  const s = oledPad(numVisor(idx + 1)) + ' ' + OLED_NOMES[idx];   // v17.0: o número do visor (a posição)
   if (t.limites(s, 0, 0).w <= larguraMax) return s;
-  return oledPad(idx + 1) + ' ' + OLED_CURTOS[idx];
+  return oledPad(numVisor(idx + 1)) + ' ' + OLED_CURTOS[idx];
 }
 // O passo do smart: a página não vê os toques, então mostra o 1º (o da escolha do timbre).
 function oledLarguraPasso(idx){ const r = OLED_SMART[idx]; return r ? r[0].length * 6 : 0; }
@@ -5925,7 +6073,7 @@ function offMontarCena(p){
 function pedalFalsoNovo(){   // como o pedal ao ligar (se houver cena gravada por "CS", abre direto nela!)
   const swIni = swingFlashOffline != null ? swingFlashOffline : 0;
   const preIni = (presetsFlashOffline || PRESETS_FABRICA_PADRAO).map(x => ({ nome: x.nome, slots: x.slots.slice() }));
-  const base = { slots: [null, 0, 5, 12, 11], metro: 7, metro2: 13, looper: false, calibModo: false, calibPag: 0, atSalvo: 'LP',
+  const base = { slots: [null, 0, 5, 12, 11], ordem: ordemFalsa(), metro: 7, metro2: 13, looper: false, calibModo: false, calibPag: 0, atSalvo: 'LP',
                  modo: '00', rota: 0, tapSom: false, pad: false, padAntesCalib: false,
                  nivel: 16, antesMute: 16, swing: swIni, swingGravado: swingFlashOffline,
                  ritmo: ritmoFlashOffline != null ? ritmoFlashOffline : true, ritmoGravado: ritmoFlashOffline, frDono: 0,
@@ -5995,12 +6143,16 @@ function offCalib(p, c){        // os "Z" (processarCalibracaoBLE do firmware). 
 function offCatalogo(p){
   const listaPre = (p && p.presets) ? p.presets : PRESETS_FABRICA_PADRAO;
   const linhas = ['K=' + OFF_NUM + ' ' + listaPre.length];
-  for (let i = 0; i < OFF_NUM; i++){
+  // v17.0 — como o firmware v52.0: as linhas KO (a identidade de cada posição) e os timbres na ordem do visor.
+  // Os números saem pela identidade: a borda do pedalFalsoResponde troca pela posição.
+  const o = offOrdem(p);
+  for (let k = 0; k < o.length; k += 6) linhas.push('KO' + pad(k + 1, 2) + o.slice(k, k + 6).map(i => ' ' + pad(i + 1, 2)).join(''));
+  o.forEach(i => {
     const nome = OLED_NOMES[i] || ('TIMBRE ' + (i + 1));
     const tipo = (catPedal && catPedal.tipo && catPedal.tipo[i]) || (OLED_SMART[i] ? 'S' : (nome.includes('+') ? 'M' : '-'));
     linhas.push('KN' + pad(i + 1, 2) + ' ' + nome);
     linhas.push('KC' + pad(i + 1, 2) + ' ' + (OFF_VOL[i] || 256) + ' ' + tipo + ' ' + (OLED_CURTOS[i] || nome));
-  }
+  });
   Object.keys(OLED_SMART).forEach(k => linhas.push('KS' + pad(+k + 1, 2) + ' ' + OLED_SMART[k].join(' ')));
   listaPre.forEach((pr, i) => {
     linhas.push('KP' + pad(i + 1, 2) + ' ' + pr.nome);
@@ -6030,7 +6182,10 @@ function offLinhaModo(p){
 }
 // troca de timbre (absoluta ou +1/−1), com as regras de cada modo do firmware
 function offTrocarTimbre(p, slot, delta, abs){
-  const prox = i => (i + 1) % (OFF_NUM + 1), ant = i => (i + OFF_NUM) % (OFF_NUM + 1);
+  // v17.0 — como o firmware v52.0: o seguinte e o anterior pela ordem do visor; o MUTE no fim da volta
+  const o = offOrdem(p), pos = i => o.indexOf(i);
+  const prox = i => i === OFF_MUTE ? o[0] : (pos(i) + 1 >= OFF_NUM ? OFF_MUTE : o[pos(i) + 1]);
+  const ant = i => i === OFF_MUTE ? o[OFF_NUM - 1] : (pos(i) <= 0 ? OFF_MUTE : o[pos(i) - 1]);
   if (p.modo === '01') return [];                       // MN: não há timbre — o pedal descarta
   if (p.modo === '11'){                                 // FR: o 1 (T5) e, v10.0, o 2 (T6) — sem MUTE
     if (slot !== 1 && slot !== 2) return [];
@@ -6050,7 +6205,15 @@ function offAtSalvo(p, v){ if (p.atSalvo === v) return []; p.atSalvo = v; return
 // v11.0 — como o firmware v46: na posição AT (o AT e o LOOPER) a linha da volta. A mentira não toca a volta
 // (o hold não existe pela página), então é sempre a de quem está ouvindo, sem o verde.
 const offLinhasLoop = () => ['LOOP=OUVE C0 S0000 V0', 'LPR=-'];
+// v17.0 — a StompBox simulada imita o firmware v52.0: conversa pelo número do VISOR (a posição) e por dentro
+// pensa pela identidade, como o firmware. A conversão fica aqui, na borda, como na página.
 function pedalFalsoResponde(p, bruto){
+  const o = offOrdem(p), pos = [];
+  o.forEach((id, k) => { pos[id] = k; });
+  const paraId = n => (n >= 1 && n <= o.length) ? o[n - 1] + 1 : n, paraPos = n => (n >= 1 && n <= o.length) ? pos[n - 1] + 1 : n;
+  return pedalFalsoRespondeId(p, trocarNumerosDoComando(String(bruto).trim().toUpperCase(), paraId)).map(l => trocarNumerosDaLinha(l, paraPos));
+}
+function pedalFalsoRespondeId(p, bruto){
   const c = String(bruto).trim().toUpperCase(), c0 = c[0] || '', c1 = c[1] || '';
   const metro = p.modo === '01' || p.modo === '11', comTap = p.modo !== '00';
   let m;
@@ -6239,6 +6402,7 @@ function pedalFalsoResponde(p, bruto){
   const slot = +m[1], nn = +m[2];
   p.ultimoSlot = slot;
   if (nn === 99) return offTrocarTimbre(p, slot, 1, null);
+  if (nn > OFF_NUM) return [];                        // v17.0 — como o firmware v52.0: fora da lista, ignorado (o "136" não vira MUTE)
   return offTrocarTimbre(p, slot, 0, nn === 0 ? OFF_MUTE : nn - 1);
 }
 // as respostas chegam um instante depois, como pelo Bluetooth, e em ordem
@@ -6255,7 +6419,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v51.4';                         // a versão que a StompBox de mentira imita (aparece no splash)
+const OFF_FIRMWARE = 'v52.0';                         // a versão que a StompBox de mentira imita (aparece no splash)
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
@@ -6398,6 +6562,7 @@ function ligarOffline(){
                        one: { conhecido: one.conhecido, ativo: one.ativo, slot: one.slot } };   // v8.0 / v16.0
   offline.pedal = pedalFalsoNovo();
   offline.ativo = true; offline.fase = 'splash'; offline.t0 = performance.now();
+  ordemAoVivo = null; if (recalcularOrdem()) renderDaOrdem();   // v17.0 — a ordem da simulada (v52.0)
   log('— modo offline: a StompBox simulada está ligando —');
   renderOffline(); offStatus();
   offQuadroSplash();                                  // o primeiro quadro na hora, como o setup()
@@ -6414,6 +6579,9 @@ function desligarOffline(paraConectar){
   clearTimeout(one.timer); one.timer = null; one.pedido = null;   // v8.0
   modoLooper = false; lp.pedido = false; lp.armado = false; clearTimeout(lp.timer); lp.timer = null; atSalvo = null; loop = null;   // v10.0 — o looper era da mentira
   clearTimeout(verTimer); verTimer = null; versaoPedal = null; versaoPedalTxt = ''; catRecebendo = null;   // v9.0
+  ordemAoVivo = null;                                // v17.0 — a ordem volta à do pedal de verdade; um catálogo lido
+  try { const c = JSON.parse(localStorage.getItem(CHAVE_CAT_PEDAL) || 'null'); catPedal = catalogoValido(c) ? c : null; } catch(e){ catPedal = null; }   // da simulada era só dela
+  recalcularOrdem();
   zerarCalibConexao(); calib.val = {}; calib.padrao = {}; calib.estado = {};   // v9.0 — os números eram da mentira
   zerarSwingConexao();   // v14.0
   const g = offline.guardado; offline.guardado = null;   // a página volta ao que mostrava antes
@@ -6428,6 +6596,7 @@ function desligarOffline(paraConectar){
   loadCena(); renderCena();                           // a cena de antes (no offline ela não foi gravada)
   renderOffline();
   renderModo(); renderSlots(); renderGrid(); renderMaster(); renderTempo(); renderPresets(); recolherNoMN();
+  renderFavoritos(); renderVpt(); renderOne(); renderFireAmostra();   // v17.0 — os números do visor
   agendarVisor();
   renderCatalogoPedal(); renderCalib();   // v9.0
   if (!paraConectar){ setStatus('Desconectado'); log('— modo offline desligado —'); }
@@ -6784,7 +6953,7 @@ function renderPresets(){
     const ativo = igualAosSlots(p);
     b.className = ativo ? 'cur' : '';
     b.innerHTML = '<span class="n mono"></span><span class="t"></span><span class="ed" role="button" tabindex="0" aria-label="Editar preset" title="Editar ou excluir">✎</span>';
-    b.querySelector('.n').textContent = pad(i + 1, 2) + ' · ' + p.slots.map(n => pad(n, 2)).join('·');
+    b.querySelector('.n').textContent = pad(i + 1, 2) + ' · ' + p.slots.map(n => pad(numVisor(n), 2)).join('·');   // v17.0: os números do visor
     b.querySelector('.t').textContent = p.nome;
     b.onclick = e => {
       if (e.target.closest('.ed')) abrirMeuPreset(i);
@@ -6888,9 +7057,9 @@ function linhaDosPresets(line){
 
 function opcoesDeTimbre(sel, atual){
   sel.innerHTML = '';
-  const add = (n, nome) => { const o = document.createElement('option'); o.value = n; o.textContent = pad(n, 2) + ' ' + nome; sel.appendChild(o); };
+  const add = (n, nome) => { const o = document.createElement('option'); o.value = n; o.textContent = pad(numVisor(n), 2) + ' ' + nome; sel.appendChild(o); };   // v17.0: o valor é a identidade; o texto, o número do visor
   add(TIMBRE_MUTE_N, 'MUTE');
-  TIMBRES.forEach((nome, i) => add(i + 1, nome));
+  ordemPorPosicao(TIMBRES.length).forEach(i => add(i + 1, TIMBRES[i]));   // v17.0: na ordem do visor
   if (atual > TIMBRES.length) add(atual, 'Timbre ' + pad(atual, 2));   // fora do catálogo: mantém
   sel.value = String(atual);
 }
@@ -7040,7 +7209,7 @@ $('#resetPresetsFabrica').onclick = async () => {
    Tudo o que a cena guardou, em texto, pronto pra copiar. Cada volume sai
    com a posição dele na tabela VOLUME_TIMBRE do firmware (o índice é o
    número do timbre menos 1). */
-function nomeDoNumero(n){ return n === TIMBRE_MUTE_N ? 'MUTE' : (TIMBRES[n - 1] || ('Timbre ' + pad(n, 2))); }
+function nomeDoNumero(n){ return n === TIMBRE_MUTE_N ? 'MUTE' : (TIMBRES[n - 1] || ('Timbre ' + pad(numVisor(n), 2))); }   // n: a identidade
 function textoDaCena(c){
   const linhas = [];
   const q = new Date(c.quando);
@@ -7049,7 +7218,7 @@ function textoDaCena(c){
   linhas.push('SLOTS');
   [1,2,3,4].forEach(s => {
     const n = c.slots[s];
-    linhas.push('  ' + (SLOT_NAMES[s] || 'Slot ' + s).padEnd(8) + ' ' + (n == null ? '--' : pad(n, 2) + ' ' + nomeDoNumero(n)));
+    linhas.push('  ' + (SLOT_NAMES[s] || 'Slot ' + s).padEnd(8) + ' ' + (n == null ? '--' : pad(numVisor(n), 2) + ' ' + nomeDoNumero(n)));
   });
   linhas.push('');
   linhas.push('VOLUME GERAL  ' + (c.geral ? c.geral + '/16' : '(não guardado)'));
@@ -7058,7 +7227,7 @@ function textoDaCena(c){
   const ks = Object.keys(c.volumes).map(Number).sort((a, b) => a - b);
   if (!ks.length) linhas.push('  (nenhum)');
   ks.forEach(n => {
-    const esq = '  ' + pad(n, 2) + ' ' + nomeDoNumero(n);
+    const esq = '  ' + pad(numVisor(n), 2) + ' ' + nomeDoNumero(n);
     linhas.push(esq.padEnd(22) + ' = ' + String(c.volumes[n]).padStart(3) + '    VOLUME_TIMBRE[' + (n - 1) + ']');
   });
   return linhas.join('\n');
@@ -7136,7 +7305,7 @@ function lerVersaoECatalogo(){
   perguntarVersao();
 }
 // v10.0 — o que muda com o firmware v45: os slots do FR, o botão LOOPER e o visor
-function renderDaVersao(){ renderSlots(); renderGrid(); renderModo(); renderSwing(); agendarVisor(); }
+function renderDaVersao(){ if (recalcularOrdem()) renderDaOrdem(); renderSlots(); renderGrid(); renderModo(); renderSwing(); agendarVisor(); }   // v17.0: + a ordem
 function receberVersao(txt){
   clearTimeout(verTimer); verTimer = null; verPedido = false;
   versaoPedalTxt = txt; versaoPedal = parseFloat(txt) || 0; versaoOrigem = 'lida';
@@ -7163,12 +7332,20 @@ function pedirCatalogo(){
 function linhaDoCatalogo(line){
   let m;
   if ((m = line.match(/^K=(\d+)\s+(\d+)$/))){
-    catRecebendo = { ver: versaoPedalTxt, n: +m[1], np: +m[2], nomes: [], curtos: [], vol: [], tipo: [], smart: {}, presets: [] };
+    catRecebendo = { ver: versaoPedalTxt, n: +m[1], np: +m[2], nomes: [], curtos: [], vol: [], tipo: [], smart: {}, presets: [], ordem: null };   // v17.0: + ordem (KO)
     renderCatalogoPedal(); return true;
   }
-  if (!/^K(N|C|S|P|Q)\d|^K FIM$/.test(line)) return false;
+  if (!/^K(N|C|S|P|Q|O)\d|^K FIM$/.test(line)) return false;   // v17.0: + KO
   const c = catRecebendo;
   if (!c) return true;                                 // pedaço de um catálogo que não está sendo lido
+  // v17.0 (firmware v52.0) — "KOpp i1 .. i6": a partir da posição pp, a identidade de cada uma. Chegam antes
+  // dos KN: completa a lista, a ordem já vale pros números que vêm atrás.
+  if ((m = line.match(/^KO(\d+)((?:\s+\d+)+)$/))){
+    if (!c.ordem) c.ordem = new Array(c.n).fill(null);
+    m[2].trim().split(/\s+/).forEach((x, k) => { const p = +m[1] - 1 + k; if (p >= 0 && p < c.n) c.ordem[p] = +x - 1; });
+    if (c.ordem.every(x => x != null) && ordemValida(c.ordem)){ ordemAoVivo = c.ordem.slice(); if (recalcularOrdem()) renderDaOrdem(); }
+    return true;
+  }
   if ((m = line.match(/^KN(\d+) (.*)$/))){ c.nomes[+m[1] - 1] = m[2]; return true; }
   if ((m = line.match(/^KC(\d+) (\d+) ([SM-]) (.*)$/))){
     const i = +m[1] - 1; c.vol[i] = +m[2]; c.tipo[i] = m[3]; c.curtos[i] = m[4];
@@ -7186,6 +7363,7 @@ function linhaDoCatalogo(line){
 function catalogoValido(c){
   if (!c || !(c.n > 0) || !Array.isArray(c.nomes) || !Array.isArray(c.curtos) || !Array.isArray(c.vol)) return false;
   for (let i = 0; i < c.n; i++) if (c.nomes[i] == null || c.curtos[i] == null || c.vol[i] == null) return false;
+  if (c.ordem != null && !(ordemValida(c.ordem) && c.ordem.length === c.n)) return false;   // v17.0 — uma linha KO se perdeu
   return Array.isArray(c.presets) && c.presets.length === c.np && c.presets.every(p => p && p.nome && Array.isArray(p.slots));
 }
 function fecharCatalogo(){
@@ -7200,6 +7378,7 @@ function fecharCatalogo(){
   catPedal = c;
   if (!offline.ativo){ try { localStorage.setItem(CHAVE_CAT_PEDAL, JSON.stringify(c)); } catch(e){} }   // no offline, só na memória
   aplicarCatalogoPedal(c, true);
+  if (recalcularOrdem()) renderDaOrdem();   // v17.0 — o tamanho da lista pode ter mudado
   log('← catálogo do pedal: ' + c.n + ' timbres, ' + c.np + ' presets (firmware ' + c.ver + ')', 'rx');
   // mudou a ORDEM (timbre inserido no meio)? Favoritos, cena e Meus presets guardam NÚMEROS.
   let i = 0; const lim = Math.min(anterior.length, c.curtos.length);
@@ -7622,8 +7801,10 @@ $('#calibApagar').onclick = () => {
 };
 
 /* ---------- boot ---------- */
+recalcularOrdem();         // v17.0 — a ordem do visor do pedal (a da última versão lida), antes de montar as listas
 loadCat(); loadSort(); loadFavoritos(); loadPresets(); loadPresetsLista(); carregarRepertorio(); ordenarRepertorio();
 carregarCatalogoPedal();   // v9.0 — o último catálogo lido do pedal (antes de desenhar)
+recalcularOrdem();         // v17.0 — com as linhas KO do catálogo guardado
 montarCalib();             // v9.0 — os campos da calibração do pad
 loadCena();   // v3.15
 $('#term').value = localStorage.getItem('sb_term') || '';
