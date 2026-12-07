@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v17.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal"
+ STOMPBOX REMOTE — v18.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -237,6 +237,49 @@
            enviado, catálogo salvo…) somem sozinhos e a barra volta ao
            estado da conexão.
 
+ v18.0 (06/12/2026 16:35) — O CONSOLE SEM ESCONDER NADA, O PIN, A RECONEXÃO QUE NÃO DESISTE E OS AVISOS DO PEDAL (casada com o firmware v53.0):
+        Feita sobre a v17.0.
+        1) O CONSOLE MOSTRA TUDO (pedido do Saulo: "Exibir todos os instrumentos quando eu peço o
+           catálogo pro pedal. Hoje isso foi oculto e isso que atrasou eu descobrir o problema do
+           áudio travado. [...] Não ocultar nada no console."). Saíram as duas coisas que escondiam:
+           o catálogo (K?) virava uma linha só, e agora cada linha que o pedal manda aparece (o
+           resumo "catálogo do pedal: ..." continua, depois delas); e o console guardava só as
+           últimas 120 linhas, e agora guarda 5.000. Só os dígitos do PIN aparecem como "••••".
+        2) O PIN DO BLUETOOTH (firmware v53.0). Em Console e ajustes, o campo "PIN do Bluetooth":
+           digite uma vez e toque em "Salvar PIN". Ele fica só neste celular: não vai no arquivo da
+           página (que é público no GitHub) nem no arquivo de backup. A página manda o PIN sozinha
+           ao conectar e ao reconectar, antes de tudo. "PIN=OK": segue. "PIN=ERRO" ou "PIN?" (o
+           pedal pede o PIN): a página avisa, abre o campo e para de reconectar até você salvar o
+           PIN certo; salvo, ela conecta de novo sozinha. Com firmware anterior à v53, o PIN é
+           ignorado pelo pedal e nada muda.
+        3) A RECONEXÃO NÃO DESISTE. Era 5 tentativas (uns 6 s). Agora tenta sempre, com o intervalo
+           crescendo de 1,2 s até 5 s, até você tocar em Desconectar (ou até o pedal recusar o PIN).
+        4) OS AVISOS DO PEDAL (firmware v53.0): "ERR <comando>" vira "o pedal recusou o comando";
+           "ERR FILA n", "o pedal perdeu n comandos que chegaram de uma vez"; "ERR PS OCUPADO", "o
+           pedal ainda espera o silêncio pra gravar o preset anterior". Uma espera de confirmação
+           (cena, presets) que recebe o ERR do próprio comando termina na hora, sem esperar o prazo.
+        5) "FLASH=ESPERA" (firmware v53.0): o pedal só grava na flash com o som parado. A página
+           avisa "o pedal vai gravar quando o som parar" e as esperas de volumes, cena, swing,
+           calibração e presets deixam de dar "não respondeu": a confirmação chega quando gravar.
+        6) A StompBox simulada imita a v53.0: VER=53.0, o "ERR" dos comandos malformados (como o
+           firmware) e as linhas novas do AUD? (AUDT, AUDA e AUDR). Ela aceita qualquer PIN: o PIN
+           de verdade não pode morar no arquivo da página.
+        - Testado no Chromium (Playwright): 30 conferências, sem erro no console. Com a StompBox
+          simulada: o K? no console com as 6 linhas KO, os 35 KN, os 35 KC e os 10 KQ, o K=, o
+          K FIM e o resumo; o console guardando 5.000 linhas; ERR XYZ e ERR 136 da simulada; os
+          avisos de ERR FILA e ERR PS OCUPADO; uma espera (PS22) que termina na hora com o ERR
+          dela; o FLASH=ESPERA estendendo uma espera; AUDT/AUDA/AUDR e VER=53.0; o PIN no console
+          como "PIN ••••". Numa CONEXÃO DE VERDADE com um pedal v53.0 de mentira: sem PIN, o pedal
+          pede, a página avisa, abre o campo e não fica reconectando depois da derrubada; salvo o
+          PIN, conecta sozinha e manda PIN, VER?, E? e M?, nessa ordem; o PIN fora do backup; o
+          PIN errado avisado, sem laço de reconexão; o pedal sumindo, 6 tentativas falhando (mais
+          do que as 5 de antes) e a 7ª conectando; e o Desconectar parando tudo.
+        - Confronto com o firmware v53.0 na bancada do PC: os 20 comandos da conversa da simulada
+          (PIN, E?, M?, 102, XYZ, 136, PS22, W=ABC, A99, M17, T999, P15, W=10, V02?, A02, 199, WR?,
+          C?, K? e P?) com as mesmas respostas, linha por linha.
+        - Regressão: as 58 conferências da v17.0 passam, fora as 6 que mudaram de propósito (a
+          versão, a simulada em 53.0 e o "136", que agora responde ERR).
+        - sw.js: só o número.
  v17.0 (04/12/2026 18:23) — OS NÚMEROS DO VISOR DO PEDAL E A ORDEM NOVA DOS TIMBRES (casada com o firmware v52.0):
         Feita sobre a v16.8. O firmware v52.0 deu a cada timbre uma IDENTIDADE fixa (o número de
         sempre, o da v51.5, que nunca mais muda: timbre novo entra no fim) e passou a mostrar os
@@ -2754,9 +2797,15 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
         <option value="\r\n">CR+LF (\r\n)</option>
       </select>
     </div>
+    <div class="row">
+      <label for="pinBT">PIN do Bluetooth</label>
+      <input type="password" id="pinBT" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="····" style="max-width:7em">
+      <button class="btn" id="pinSalvar">Salvar PIN</button>
+    </div>
+    <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Ordem das seções</button>
-    <p class="note versaoNota">StompBox Remote v17.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52)</p>
+    <p class="note versaoNota">StompBox Remote v18.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53)</p>
   </div>
 </details>
 
@@ -3026,6 +3075,25 @@ const offline = { ativo: false, pedal: null, guardado: null, fase: null, timer: 
 const rxOffline = { properties: { writeWithoutResponse: true },
   async writeValueWithoutResponse(data){ if (offline.ativo && offline.pedal) offEntregar(pedalFalsoResponde(offline.pedal, new TextDecoder().decode(data))); } };
 let wantConnected=false, retries=0;
+/* v18.0 (firmware v53.0) — O PIN DO BLUETOOTH. Guardado só neste celular, numa chave fora do backup (o
+   backup leva as chaves "sb_..."). Nunca no arquivo da página, que é público. */
+const CHAVE_PIN = 'sbPinBT';
+let pinBloqueado = false;   // o pedal recusou ou pediu o PIN: a reconexão para até salvar o PIN certo
+function pinGuardado(){ try { return (localStorage.getItem(CHAVE_PIN) || '').trim(); } catch(e){ return ''; } }
+const mascararPin = s => /^\s*PIN\s/i.test(s) ? 'PIN ••••' : s;   // o console mostra a linha, sem os dígitos
+function enviarPinSeGuardado(){ const p = pinGuardado(); if (p) send('PIN ' + p, true); }
+function pinInfo(txt, erro){ const e = document.getElementById('pinInfo'); if (!e) return; e.textContent = txt; e.style.color = erro ? 'var(--err, #e5484d)' : ''; }
+function abrirCampoPin(){
+  const c = document.getElementById('pinBT'); if (!c) return;
+  const d = c.closest('details'); if (d) d.open = true;
+  try { c.focus(); c.scrollIntoView({ block: 'center' }); } catch(e){}
+}
+function pedirPin(txt){
+  pinBloqueado = true;
+  pinInfo(txt, true);
+  avisoStatus(txt, 'err', 8000);
+  abrirCampoPin();
+}
 let devComOuvinte = null;    // v3.14 — em qual dispositivo o gattserverdisconnected já está preso
 let reconectando = false;    // v3.14 — trava: um laço de reconexão de cada vez
 let abrindo = null;          // v3.14 — openGatt em andamento (pedidos juntos viram um só)
@@ -3363,12 +3431,13 @@ function sanitizeFavoritos(){
 }
 
 /* ---------- log / status ---------- */
+const LOG_MAX_LINHAS = 5000;   // v18.0 — o console guarda as últimas 5.000 linhas (eram 120)
 function log(txt, cls){
   const el = $('#log'), atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 10;
   const line = document.createElement('div');
   line.className = cls || ''; line.textContent = txt;
   el.appendChild(line);
-  while (el.childElementCount > 120) el.removeChild(el.firstChild);
+  while (el.childElementCount > LOG_MAX_LINHAS) el.removeChild(el.firstChild);   // v18.0: eram 120
   if (atEnd) el.scrollTop = el.scrollHeight;
 }
 /* v3.14 — DOIS TIPOS DE STATUS.
@@ -3504,6 +3573,7 @@ async function abrirGatt(){
      Firmware anterior à v33 ignora.
      v17.0 — antes, a versão ("VER?"): no firmware v52.0 os números dependem da ordem dele. */
   ordemAoVivo = null;
+  enviarPinSeGuardado();   // v18.0 (firmware v53) — o PIN antes de tudo: sem ele o pedal só atende VER? e PING
   send('VER?');
   send('E?');
   setTimeout(() => send('M?'), 600);
@@ -3523,10 +3593,11 @@ function onDrop(){
   /* v3.14 — um laço de reconexão de cada vez: a queda de uma tentativa que
      falhou também dispara este evento, e sem a trava abriria um segundo. */
   if (reconectando) return;
-  if (wantConnected && retries < 5){
+  if (wantConnected && !pinBloqueado){   // v18.0: não desiste (eram 5 tentativas); só o PIN recusado para
     retries++;
     reconectando = true;
-    setStatus('Caiu. Reconectando (' + retries + '/5)…', 'busy');
+    const esperaMs = Math.min(1200 + (retries - 1) * 600, 5000);
+    setStatus('Caiu. Reconectando (tentativa ' + retries + ')…', 'busy');
     setTimeout(async () => {
       try {
         if (wantConnected) await openGatt();
@@ -3538,9 +3609,10 @@ function onDrop(){
         reconectando = false;
         onDrop();
       }
-    }, 1200);
+    }, esperaMs);
   } else {
-    setStatus(wantConnected ? 'Sem conexão — toque em Conectar' : 'Desconectado', wantConnected ? 'err' : '');
+    setStatus(pinBloqueado ? 'Sem conexão — o pedal pede o PIN (Console e ajustes)' : (wantConnected ? 'Sem conexão — toque em Conectar' : 'Desconectado'),
+              (wantConnected || pinBloqueado) ? 'err' : '');
     wantConnected = false;
   }
 }
@@ -3593,11 +3665,11 @@ function send(cmd, cru){   // v17.0 — cru: o console (vai como foi digitado, s
   visorComando(cmd);   // v5.0 — LARGADA / PISAR e os avisos de volume, pro visor simulado
   queue = queue.then(async () => {
     const fio = cru ? cmd : trocarNumerosDoComando(cmd, numVisor);   // v17.0 — a identidade vira o número do visor do pedal
-    if (!rx) { log('sem conexão: ' + fio, 'er'); return; }
+    if (!rx) { log('sem conexão: ' + mascararPin(fio), 'er'); return; }
     const data = enc.encode(fio + term());
     if (rx.properties.writeWithoutResponse) await rx.writeValueWithoutResponse(data);
     else await rx.writeValue(data);
-    log('→ ' + fio, 'tx');
+    log('→ ' + mascararPin(fio), 'tx');   // v18.0: o PIN aparece como "••••"
   }).catch(err => log('ERRO ao enviar ' + cmd + ': ' + (err.message||err), 'er'));
   return queue;
 }
@@ -3609,11 +3681,24 @@ function onNotify(ev){
 }
 
 function handleLine(line){
-  if (!(catRecebendo && /^K/.test(line))) log('← ' + line, 'rx');   // v9.0: o catálogo vira uma linha só no log
+  log('← ' + line, 'rx');   // v18.0: tudo aparece, o catálogo inteiro também (até a v17.0 virava uma linha só)
   line = trocarNumerosDaLinha(line, idDoVisor);   // v17.0 — o número do visor do pedal vira a identidade (o log fica como chegou)
   conferirEsperas(line);   // v3.15 — o carregamento da cena espera respostas
   visorLinha(line);        // v5.0 — BPM, avisos e trocas de modo pro visor simulado
   let m;
+
+  // v18.0 (firmware v53.0) — o PIN, a gravação que espera o silêncio e os avisos do pedal
+  if (line === 'PIN=OK'){ pinBloqueado = false; pinInfo('✓ PIN aceito pelo pedal ' + horaAgora() + '.', false); return; }
+  if (line === 'PIN=ERRO'){ pedirPin('PIN do Bluetooth errado — digite o certo em Console e ajustes e toque em Salvar PIN'); return; }
+  if (line === 'PIN?'){ if (!pinBloqueado) pedirPin(pinGuardado() ? 'O pedal pediu o PIN de novo — confira em Console e ajustes'
+                                                : 'A StompBox pede o PIN do Bluetooth — digite em Console e ajustes e toque em Salvar PIN'); return; }
+  if (line === 'FLASH=ESPERA'){
+    [gravarVolTimer, apagarVolTimer, gravarCenaTimer, apagarCenaTimer, gravarSwingTimer, apagarSwingTimer, calibTimer].forEach(x => clearTimeout(x));
+    gravarVolTimer = apagarVolTimer = gravarCenaTimer = apagarCenaTimer = gravarSwingTimer = apagarSwingTimer = calibTimer = null;
+    estenderEsperas(FLASH_ESPERA_MAX_MS);
+    avisoStatus('O pedal vai gravar quando o som parar (1 s de silêncio)', 'on', 6000);
+    return;
+  }
 
   // v9.0 (firmware v42) — versão, catálogo ("K…") e calibração ("Z…")
   if ((m = line.match(/^VER=(\d+(?:\.\d+)?)\s*$/))){ receberVersao(m[1]); return; }
@@ -3847,6 +3932,10 @@ function handleLine(line){
     }
     renderPresets(); return;
   }
+  // v18.0 (firmware v53.0) — o pedal recusou: a fila do Bluetooth, o PS ocupado e o comando malformado
+  if ((m = line.match(/^ERR FILA (\d+)/))){ avisoStatus('O pedal perdeu ' + m[1] + (m[1] === '1' ? ' comando' : ' comandos') + ' que chegaram de uma vez — confira o estado', 'err', 6000); return; }
+  if (line === 'ERR PS OCUPADO'){ avisoStatus('O pedal ainda espera o silêncio pra gravar o preset anterior — tente de novo depois', 'err', 6000); return; }
+  if ((m = line.match(/^ERR (.+)$/)) && !/^(AUDIO|CG\b|Tnnn|P\d+ AT|Z[A-Z]{2}$)/.test(m[1])){ avisoStatus('O pedal recusou o comando "' + m[1] + '"', 'err', 5000); return; }
   if (/^ERR/i.test(line)){ avisoStatus(line, 'err', 4000); return; }   // v3.14 — some sozinho
 }
 
@@ -4916,9 +5005,9 @@ function salvarMesa(){ if (offline.ativo) return; try { localStorage.setItem(CHA
 
 // espera por uma linha do pedal que passe no teste (ou vence o prazo)
 const esperas = [];
-function esperarLinha(teste, ms){
+function esperarLinha(teste, ms, cmd){
   return new Promise(res => {
-    const e = { teste: teste, res: res };
+    const e = { teste: teste, res: res, cmd: cmd };   // v18.0: + o comando (o ERR dele termina a espera)
     e.timer = setTimeout(() => { const i = esperas.indexOf(e); if (i >= 0) esperas.splice(i, 1); res(false); }, ms);
     esperas.push(e);
   });
@@ -4928,11 +5017,24 @@ function conferirEsperas(line){
     const e = esperas[i];
     let ok = false;
     try { ok = e.teste(line); } catch(_){}
-    if (ok){ clearTimeout(e.timer); esperas.splice(i, 1); e.res(true); }
+    if (ok){ clearTimeout(e.timer); esperas.splice(i, 1); e.res(true); continue; }
+    // v18.0 (firmware v53) — o pedal recusou ESTE comando: a espera termina na hora (sem esperar o prazo)
+    if (e.cmd && /^ERR /.test(line)){
+      const fio = trocarNumerosDoComando(String(e.cmd).trim().toUpperCase(), numVisor);
+      if (line.slice(4) === fio.slice(0, 19) || (line === 'ERR PS OCUPADO' && /^PS/.test(fio))){ clearTimeout(e.timer); esperas.splice(i, 1); e.res(false); }
+    }
   }
 }
+// v18.0 (firmware v53) — "FLASH=ESPERA": a resposta só vem quando o pedal gravar (com o som parado)
+const FLASH_ESPERA_MAX_MS = 180000;
+function estenderEsperas(ms){
+  esperas.forEach(e => {
+    clearTimeout(e.timer);
+    e.timer = setTimeout(() => { const i = esperas.indexOf(e); if (i >= 0) esperas.splice(i, 1); e.res(false); }, ms);
+  });
+}
 async function comandoConfirmado(cmd, teste, ms){
-  const resposta = esperarLinha(teste, ms || CENA_PRAZO_MS);
+  const resposta = esperarLinha(teste, ms || CENA_PRAZO_MS, cmd);
   await send(cmd);
   return resposta;
 }
@@ -5039,7 +5141,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v17.0';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v18.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -5182,6 +5284,16 @@ vF.addEventListener('arrastofim', () => { vpt.drag = false; });   // quem redese
 vF.addEventListener('input', () => { $('#vNow').textContent = vF.value; });
 vF.addEventListener('change', () => { vpt.drag = false; definirVolume(+vF.value); });   // v3.15
 
+$('#pinSalvar').onclick = () => {   // v18.0
+  const p = $('#pinBT').value.trim();
+  if (!/^\d{1,8}$/.test(p)){ pinInfo('O PIN tem de ter só números (até 8).', true); return; }
+  try { localStorage.setItem(CHAVE_PIN, p); } catch(e){}
+  $('#pinBT').value = '';
+  pinBloqueado = false;
+  pinInfo('✓ PIN salvo neste celular ' + horaAgora() + '.', false);
+  if (rx) send('PIN ' + p, true);
+  else if (dev && !offline.ativo){ wantConnected = true; retries = 0; openGatt().catch(() => onDrop()); }
+};
 $('#cmdSend').onclick = () => { const v = $('#cmd').value.trim(); if (v){ send(v, true); $('#cmd').value = ''; } };   // v17.0: cru
 $('#cmd').addEventListener('keydown', e => { if (e.key === 'Enter') $('#cmdSend').click(); });
 $('#term').onchange = () => localStorage.setItem('sb_term', $('#term').value);
@@ -6211,15 +6323,62 @@ function pedalFalsoResponde(p, bruto){
   const o = offOrdem(p), pos = [];
   o.forEach((id, k) => { pos[id] = k; });
   const paraId = n => (n >= 1 && n <= o.length) ? o[n - 1] + 1 : n, paraPos = n => (n >= 1 && n <= o.length) ? pos[n - 1] + 1 : n;
-  return pedalFalsoRespondeId(p, trocarNumerosDoComando(String(bruto).trim().toUpperCase(), paraId)).map(l => trocarNumerosDaLinha(l, paraPos));
+  const fio = String(bruto).trim().toUpperCase();
+  const erro = (fio && !offComandoValido(p, fio)) ? ['ERR ' + fio.slice(0, 19)] : [];   // v18.0: o ERR da v53.0, antes de tudo
+  return erro.concat(pedalFalsoRespondeId(p, trocarNumerosDoComando(fio, paraId)).map(l => trocarNumerosDaLinha(l, paraPos)));
+}
+// v18.0 — o comandoBleValido() do firmware v53.0: o comando tem a forma de algum comando do pedal?
+function offComandoValido(p, c){
+  const EXATOS = ['PING', 'E?', 'VER?', 'K?', 'AUD?', 'TAPTEMPO', 'RST', 'C?', 'CL', 'CG', 'CS', 'CX', 'CS?', 'C00', 'C01', 'C10', 'C11',
+    'S+', 'S-', '+', '-', 'D', 'D1', 'D2', 'D3', 'D4', '9999', '8888', 'O0', 'O1', 'O2', 'O3', 'O4', 'O?', 'P?', 'PX',
+    'M+', 'M-', 'M?', 'V+', 'V-', 'V++', 'V--', 'V?', 'VS', 'VX', 'W?', 'WS', 'WX', 'W+', 'W-', 'WR0', 'WR1', 'WR?',
+    'Z?', 'ZS', 'ZX', 'ZP', 'ZD0', 'ZD1', 'ZD?', 'ZM0', 'ZM1'];
+  if (EXATOS.includes(c) || /^PIN( |$)/.test(c)) return true;
+  const n = c.length, dig = s => /^\d+$/.test(s), num = s => Math.min(+s, 99999);
+  const qtdPresets = (p && p.presets) ? p.presets.length : 10;
+  let m;
+  if (/^[1-4][+-]$/.test(c)) return true;
+  if ((m = c.match(/^[1-4](\d\d)$/))) return +m[1] === 99 || +m[1] <= OFF_NUM;
+  if (c[0] === 'T'){
+    if (n >= 2 && (c[1] === '+' || c[1] === '-')) return true;
+    const r = c.slice(1).replace(/^ +/, '');
+    return dig(r) && num(r) >= 30 && num(r) <= 300;
+  }
+  if (c[0] === 'G' && n >= 5 && c[1] === ' ') return /^G( +\d{1,10}){2} *$/.test(c);
+  if (c[0] === 'Z') return n >= 5 && n <= 8 && c[3] === '=' && dig(c.slice(4));
+  if (c[0] === 'P'){
+    if (n >= 3 && c[1] === 'D'){ const r = c.slice(2).replace(/^ +/, ''); return dig(r) && num(r) >= 1 && num(r) <= 20; }
+    if (c[1] === 'S'){
+      if (n < 13) return false;
+      if (!(m = c.match(/^PS(\d{1,2})[ =:]*(\d{8})[ :]*(.*)$/))) return false;
+      if (+m[1] > 21) return false;
+      for (let k = 0; k < 8; k += 2) if (+m[2].slice(k, k + 2) > OFF_NUM) return false;
+      return /[\x21-\x7e]/.test(m[3]);
+    }
+    const r = c.slice(1).replace(/^ +/, '');
+    return dig(r) && num(r) >= 1 && num(r) <= qtdPresets;
+  }
+  if (c[0] === 'M') return dig(c.slice(1)) && num(c.slice(1)) <= 16;
+  if (c[0] === 'A') return /^A\d{1,2}$/.test(c) && +c.slice(1) >= 1 && +c.slice(1) <= OFF_NUM;
+  if (c[0] === 'V'){
+    if (!(m = c.match(/^V(\d{1,2})(\?|=(\d{1,4}))$/))) return false;
+    return +m[1] >= 1 && +m[1] <= OFF_NUM;
+  }
+  if (c[0] === 'W'){
+    const r = c.slice(n >= 2 && c[1] === '=' ? 2 : 1).replace(/^ +/, '').replace(/^[+-]/, '');
+    return dig(r);
+  }
+  return false;
 }
 function pedalFalsoRespondeId(p, bruto){
   const c = String(bruto).trim().toUpperCase(), c0 = c[0] || '', c1 = c[1] || '';
   const metro = p.modo === '01' || p.modo === '11', comTap = p.modo !== '00';
   let m;
   if (c === 'PING') return ['PONG ' + (Date.now() - p.t0)];
+  if (/^PIN( |$)/.test(c)) return ['PIN=OK'];   // v18.0: a simulada aceita qualquer PIN (o PIN de verdade não mora no arquivo da página)
   if (c === 'VER?') return ['VER=' + OFF_FIRMWARE.slice(1)];   // v9.0 — a versão que a mentira imita
-  if (c === 'AUD?') return ['AUD=0', 'AUDL W=0 F=0 M=0', 'AUDN N=1 L=1 A=23', 'AUD9 I=v5.x-sim', 'AUDK N=0 R=0 D=0', 'AUDK2 B=0 G=0', 'AUDB R=0 P=0 C=0'];
+  if (c === 'AUD?') return ['AUD=0', 'AUDL W=0 F=0 M=0', 'AUDN N=1 L=1 A=23', 'AUD9 I=v5.x-sim', 'AUDK N=0 R=0 D=0', 'AUDK2 B=0 G=0', 'AUDB R=0 P=0 C=0',
+                            'AUDT X=0 M=0', 'AUDA X=0 M=0', 'AUDR D=0'];   // v18.0: as linhas da v53.0
   if (c === 'K?') return offCatalogo(p);                        // v9.0 / v16.0
   if (c0 === 'Z') return offCalib(p, c);                        // v9.0 — antes do filtro de dígitos, como no firmware v42
   const offLinhaSwing = () => 'SWING=' + (p.swing || 0) + ' ' + (p.swingGravado == null ? ((p.swing || 0) === 0 ? 'C' : 'M') : ((p.swing || 0) === p.swingGravado ? 'G' : 'M'));
@@ -6419,7 +6578,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v52.0';                         // a versão que a StompBox de mentira imita (aparece no splash)
+const OFF_FIRMWARE = 'v53.0';                         // a versão que a StompBox de mentira imita (aparece no splash)
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
