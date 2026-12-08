@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v21.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN"
+ STOMPBOX REMOTE — v22.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -28,7 +28,9 @@
  "PIN=OK", "PIN=ERRO" ou "PIN?"), o "ERR <comando>", o "FLASH=ESPERA" e as linhas AUDT, AUDA e AUDR
  do "AUD?"; da v54, o "AUDX" (apaga o registro da última parada do áudio), o "LS=n"/"LS?" (a volta
  do limitador, para comparar de ouvido) e as linhas AUDU e AUDP do "AUD?"; a v56 é a v54 de novo (a
- v55, que recusava gravar com o pedal tocando, "ERR VS TOCANDO", foi revertida). Firmware anterior à
+ v55, que recusava gravar com o pedal tocando, "ERR VS TOCANDO", foi revertida); a v57 desenha um
+ traço em cima do BPM grande do AT e do LOOPER quando o ritmo é reconhecido (sem comando novo: o
+ visor da página segue a linha "LPR="). Firmware anterior à
  v34 ignora o M0 e o Vnn; o "s00", nele, ainda é o antigo "volta um timbre" — a página mostra o
  que o pedal responder.
 
@@ -37,7 +39,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v21.0_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v22.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -1280,7 +1282,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Ordem das seções</button>
-    <p class="note versaoNota">StompBox Remote v21.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56)</p>
+    <p class="note versaoNota">StompBox Remote v22.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57)</p>
   </div>
 </details>
 
@@ -1960,6 +1962,10 @@ function nomeAT(){ return pedalV46() ? 'AT' : 'AT comum'; }
 // que a v46.0 e a v46.1 também mandam.
 const VERSAO_MIN_V462 = 46.2;
 function pedalV462(){ try { return versaoPedal >= VERSAO_MIN_V462 - 1e-9; } catch(e){ return false; } }
+// v22.0 — o firmware v57: um traço em cima do BPM grande do AT e do LOOPER quando um ritmo do FR é reconhecido (o
+// mesmo momento em que chega o "LPR=" com o nome do ritmo). Com firmware anterior, o visor fica sem o traço, como o pedal.
+const VERSAO_MIN_V57 = 57;
+function pedalV57(){ try { return versaoPedal >= VERSAO_MIN_V57 - 1e-9; } catch(e){ return false; } }
 let modoLooper = false;   // o pedal está no looper: a linha do modo veio "C10 LP"
 // o botão LOOPER da página: armado = "o shift está apertado" — a próxima ida da chave pro AT manda "CL"
 const lp = { armado: false, timer: null, pedido: false };
@@ -2311,7 +2317,7 @@ function handleLine(line){
   // v15.0 — "LPR=VANEIRA" / "LPR=-" (firmware v50): ritmo do FR reconhecido no AT/LOOPER
   if ((m = line.match(/^LPR=(.*)$/))){
     const r = m[1].trim();
-    if (loop){ loop.ritmo = (r && r !== '-') ? r : null; renderVolta(); }
+    if (loop){ loop.ritmo = (r && r !== '-') ? r : null; renderVolta(); agendarVisor(); }   // v22.0: e o visor (o traço do ritmo, firmware v57)
     return;
   }
   // v11.0 — "LOOP=..." (firmware v46): a volta e as camadas (na entrada do modo, no E? e a cada mudança)
@@ -3637,7 +3643,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v21.0';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v22.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -4255,6 +4261,7 @@ function oledBarra(t, e){                             // desenharBarraStatus()
 // grande trocavam pro nome curto e perdiam letras, como o firmware v46.2. v11.3 (firmware v46.3) — sairam: os
 // nomes ficam como sempre, e o número cobre o que estiver no canto.)
 const OLED_BPM_DIR = 127, OLED_BPM_Y = 42;                 // BPM_CANTO_DIR e BPM_CANTO_Y do firmware v46.2
+const OLED_TRACO_L = 11, OLED_TRACO_A = 2, OLED_TRACO_Y = 38;   // TRACO_RITMO_L, _A e _Y do firmware v57.0
 function oledTelaSB(t, e){                            // atualizarDisplay()
   t.limpar(); oledBarra(t, e); t.cor = 1;
   // v11.2 (firmware v46.2) — O BPM GRANDE: no AT e no LOOPER, tocando ou ouvindo com o verde aceso, no canto
@@ -4296,6 +4303,9 @@ function oledTelaSB(t, e){                            // atualizarDisplay()
     t.retCheio(cantoX0, topo, 128 - cantoX0, 64 - topo, 0);
     t.fonte = null; t.tam = 3; t.quebra = false; t.cor = 1;
     t.cursor(cantoX, OLED_BPM_Y); t.imprimir(txtCanto);
+    // v22.0 (firmware v57.0) — o traço do ritmo reconhecido: 11 x 2 pontos nas linhas 38 e 39, centrado na tinta do
+    // número (da coluna cantoX0 + 1 até a 127), a mesma conta do firmware (com o BPM de 100 a 199, colunas 98 a 108)
+    if (e.v57 && e.loopRitmo) t.retCheio(Math.floor((cantoX0 + 1 + OLED_BPM_DIR + 1 - OLED_TRACO_L) / 2), OLED_TRACO_Y, OLED_TRACO_L, OLED_TRACO_A, 1);
     t.tam = 1; t.quebra = true;
   }
 }
@@ -4411,7 +4421,9 @@ function visorEstado(){
            // v11.0 — firmware v46: o looper tocando e os slots que estão na volta
            v46: pedalV46(), loopToca: loopTocando(), loopCam: loop ? loop.camadas : 0, loopSlots: loop ? loop.slots.slice() : null,
            // v11.2 — firmware v46.2: o BPM grande no canto (ouvindo, só com o verde aceso)
-           v462: pedalV462() || visor.bpmAoVivo, loopVerde: !!(loop && loop.verde && modoPedal === '10') };
+           v462: pedalV462() || visor.bpmAoVivo, loopVerde: !!(loop && loop.verde && modoPedal === '10'),
+           // v22.0 — firmware v57: o traço em cima do BPM grande, com um ritmo reconhecido (a linha "LPR=")
+           v57: pedalV57(), loopRitmo: !!(loop && loop.ritmo && modoPedal === '10') };
 }
 function visorZerarBpm(){ visor.bpm = 0; visor.moldura = false; visor.rodando = false; visor.frDono = 0; }
 function visorAviso(fn, ms){
@@ -5080,7 +5092,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v56.0';                         // a versão que a StompBox de mentira imita (aparece no splash)
+const OFF_FIRMWARE = 'v57.0';                         // a versão que a StompBox de mentira imita (aparece no splash)
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
@@ -5113,7 +5125,8 @@ function offEstadoVisor(p){
            bt: false, volume: p.nivel, resetAnormal: false, slots: [1, 2, 3, 4].map(s => offNumero(p.slots[s])),
            metro: offNumero(p.metro), bpm: bArmado, moldura: bArmado > 0, one: p.one, pad: !!p.pad,
            v45: true, metro2: offNumero(p.metro2), looper: p.looper, aviso: false, frDono: 0,   // v10.0
-           v46: true, v462: true, loopToca: false, loopCam: 0, loopSlots: null };              // v11.0 / v12.0 / v13.0
+           v46: true, v462: true, loopToca: false, loopCam: 0, loopSlots: null,               // v11.0 / v12.0 / v13.0
+           v57: true, loopRitmo: false };                                                      // v22.0: a simulada não reconhece ritmo
 }
 function offStatus(){
   if (!offline.ativo) return;
