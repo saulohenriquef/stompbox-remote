@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v22.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN"
+ STOMPBOX REMOTE — v23.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -30,7 +30,11 @@
  do limitador, para comparar de ouvido) e as linhas AUDU e AUDP do "AUD?"; a v56 é a v54 de novo (a
  v55, que recusava gravar com o pedal tocando, "ERR VS TOCANDO", foi revertida); a v57 desenha um
  traço em cima do BPM grande do AT e do LOOPER quando o ritmo é reconhecido (sem comando novo: o
- visor da página segue a linha "LPR="). Firmware anterior à
+ visor da página segue a linha "LPR="); a v59 traz o FR novo (o ritmo de cada pedal é escolhido:
+ "RF1=n"/"RF2=n" de 0 a 6, "RF1+"/"RF1-", "RF?", e a linha "RF1=1 VANEIRA", também no "E?"; o "1nn" e
+ o "2nn" no FR só valem no RETO) e o mix e o smart sem volume próprio (o "Vnn?" de um mix ou smart
+ responde uma linha "VOL" por peça, o "Vnn=vvv" é o volume do grupo e o "K?" manda as linhas
+ "KXnn aa bb", as peças). Firmware anterior à
  v34 ignora o M0 e o Vnn; o "s00", nele, ainda é o antigo "volta um timbre" — a página mostra o
  que o pedal responder.
 
@@ -39,7 +43,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v22.0_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v23.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -270,6 +274,8 @@ button:active{transform:translateY(1px)}
 .slot .lbl{font-size:8px;color:var(--dim);display:block;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .num{font-size:19px;line-height:1.15;letter-spacing:-.02em;font-weight:600;color:var(--slotNum);display:block}
 .slot .nm{font-size:10px;color:var(--slotNome);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:1px}
+/* v23.0 — FR do firmware v59: o cartão do RITMO mostra o nome dele no lugar do número (menor, pra caber) */
+.slot.ritmo .num{font-size:13px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* texto escuro no cartão selecionado — mesmo contraste calculado pros balões (v3.11) */
 .slot[aria-pressed="true"] .lbl{color:var(--sobreCor);opacity:.72}
 .slot[aria-pressed="true"] .num{color:var(--sobreCor)}
@@ -498,6 +504,10 @@ h2.fechado .seta{transform:rotate(-90deg)}
 .pick button:nth-child(4).cur{background:var(--slot4);border-color:color-mix(in srgb, var(--slot4) 75%, black 25%)}
 .pick button.cur{color:var(--sobreCor);font-weight:700}
 .vlabel{text-align:center;font-size:11px;color:var(--muted);min-height:19px}
+/* v23.0 — o volume do mix e do smart (firmware v59): um fader por peça e, embaixo, o link (as duas juntas) */
+.vGrupo .vgRot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:var(--muted);margin:6px 12px 0}
+.vGrupo .vgRot .vgVal{color:var(--ink);font-size:12px}
+.vGrupo .vgLink{margin-top:12px;color:var(--ink);font-weight:600;justify-content:flex-start}
 .vlabel b{color:var(--vlabelForte);font-size:13px}
 
 /* Presets */
@@ -1165,6 +1175,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <p class="note" style="margin-top:6px">ONE PEDAL: ligado, os botões 1 a 4 do pedal escolhem o slot que o pedal 1 toca, em vez de trocar o timbre (no visor e no cartão, o número fica invertido). Aqui na página, dois toques num cartão também escolhem. No pedal, três toques rápidos no shift ligam e desligam. Vale no SB e no AT. Precisa do firmware v41.</p>
   <p class="note" style="margin-top:6px">LOOPER, AT COMUM E O SHIFT (firmware v45.5): o pedal GUARDA qual dos dois vale na posição AT — a chave no AT volta pro guardado. O botão SHIFT faz o papel do shift do pedal: com a chave no AT, tocar nele troca na hora (LOOPER ⇄ AT comum); fora do AT, ele arma, e a próxima ida da chave pro AT troca. A troca fica guardada no pedal (vale também pra alavanca, e depois de desligar). No looper você toca a levada nos botões do pedal; quando o LED verde acender (ele entendeu a repetição), segure o último toque e a máquina assume a volta. Qualquer botão de slot para. Daqui da página dá pra entrar, tocar (os ▶) e parar, mas não pra largar: isso é o hold no pedal. Com o firmware v45.4 (sem a memória) a chave no AT liga o looper e o SHIFT armado dá o AT comum; com o v45.0 a v45.3 a página faz igual, só a alavanca do pedal é que ainda é ao contrário. Os comandos são os de sempre ("CL" é o looper, "C10" o AT comum).</p>
   <p class="note" style="margin-top:6px">AT E LOOPER (firmware v46; MUTE como tempo + hold na v49): a posição AT tem dois loopers — o AT, de uma camada, e o LOOPER, com camadas; o SHIFT troca entre os dois e o pedal guarda a escolha. Nos dois você toca a levada no pedal; quando o LED verde acender, segure o último toque e a máquina assume a volta. Com o firmware v50, se a levada tocada no AT ou no LOOPER for um dos ritmos do FR (<b>Vaneira</b> e <b>Samba</b> num timbre de bumbo — CAJON B, BUMBO 24, 22, 20, 808 ou FSA; até o firmware v51.2, em qualquer timbre —, <b>Forró</b> só no triângulo, <b>Moda</b> com os blocos e <b>Moda B</b> com os blocos e um bumbo nos dois tempos), o pedal reconhece sozinho e aplica os <b>acentos e o Swing</b>; desde a v51.2, por cima da força que você tocou (o volume do smart e a dinâmica do pad ficam), e dá pra desligar no Andamento, em <b>Ritmo no AT/LOOPER</b>. E desde a v49, um pedal em <b>00 MUTE</b> conta tempo em silêncio (vira um Tap Tempo ao vivo na tela sem mudar de modo) e serve de pedal de <b>hold</b> pra quem está tocando o PAD (tanto pra largar uma frase tocada só no PAD quanto pra lançar uma grade silenciosa e gravar camadas de PAD por cima). Com a volta tocando, o slot que está nela PARA tudo (aqui o ▶ dele vira ■) e os outros tocam por cima, como o pad. No LOOPER, o que você toca por cima vira uma CAMADA: quando o verde acender de novo, segure o último toque (ou um pedal MUTE livre), ou o shift por meio segundo, ou toque em GRAVAR CAMADA — até 3 camadas por cima da volta. O T+ e o T− mudam o andamento de tudo junto; o "Tnnn" não vale no looper.</p>
+  <p class="note" style="margin-top:6px">FR (firmware v59): o ritmo de cada pedal é escolhido, como num teclado arranjador. Os cartões são os botões do pedal: Ritmo 1 e Ritmo 2 (a grade vira a lista dos ritmos: RETO, VANEIRA, SAMBA, FORRO, FORRO 2, MODA e MODA B) e Timbre 1 e Timbre 2. O timbre vem com o ritmo (VANEIRA = CAJON B, SAMBA = BUMBO 24, FORRO = TRI ABERTO, FORRO 2 = TRI ABAFADO, MODA = BLOCO L, MODA B = BLOCO H, RETO = COWBELL); só no RETO dá pra escolher outro, que toca reto. No pedal: botão 1 e 2 = o ritmo (o SHIFT volta), segurar o 1 por 1 s = TAP SOM / TAP MUDO, botão 3 e 4 = o timbre. Ao ligar sem cena: VANEIRA no pedal 1 e FORRO no pedal 2. A cena guarda os ritmos.</p>
 </section>
 
 <h2 data-rec="volumegeral">Volume geral</h2>
@@ -1245,6 +1256,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <section class="box">
   <div class="pick" id="vPick"></div>
   <div class="vlabel" id="vLabel">Escolha um slot — a página pergunta o volume ao pedal</div>
+  <div class="vGrupo" id="vGrupo" hidden></div><!-- v23.0: mix e smart (firmware v59), um fader por peça -->
   <div class="fader-zone"><div class="level-markers"></div><input type="range" class="fader" id="vFader" min="1" max="256" step="1" value="1" disabled aria-label="Volume do timbre"></div>
   <div class="ticks" id="vTicks"></div>
   <div class="scale"><span>1</span><span id="vNow" class="mono">—</span><span>256</span></div>
@@ -1255,6 +1267,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <button data-v="++" aria-label="Mais 32">+32</button>
     <button class="mono" id="vAsk">V?</button>
   </div>
+  <p class="note" style="margin-top:6px">MIX E SMART (firmware v59): eles não têm mais volume próprio — cada peça toca no volume dela, que vale pra tudo (sozinha, no mix e no smart). Com um mix ou smart no slot, aparece um fader por peça; o de baixo (🔗) leva as duas juntas, na mesma proporção. Segurar o nome na grade abre os mesmos faders.</p>
 </section>
 
 <details class="panel">
@@ -1282,7 +1295,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Ordem das seções</button>
-    <p class="note versaoNota">StompBox Remote v22.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57)</p>
+    <p class="note versaoNota">StompBox Remote v23.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59)</p>
   </div>
 </details>
 
@@ -1311,7 +1324,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <button class="btn primary" id="gravarCenaPedal" style="width:100%;margin-top:7px">Gravar cena no pedal</button>
     <button class="btn" id="apagarCenaPedal" style="width:100%;margin-top:6px;color:var(--red);border-color:var(--red);background:transparent">Apagar cena do pedal</button>
     <p id="cenaPedalInfo"></p>
-    <p class="note" style="margin-top:6px">Grava na flash (NVS) exatamente o estado completo de palco da StompBox — os 6 slots (4 principais + os 2 do FR), modo atual (SB, MN, AT, LP ou FR), escolha SHIFT do AT, ONE PEDAL, PAD ON/OFF, submodos (rota do click e TAP SOM), volume geral (inclusive MUTE), todos os 35 volumes de timbre ao vivo, o Swing e o BPM armado — para que ao ligar ela já abra direto nesse estado, sem celular. "Apagar" tira a cena da flash sem desmontar o som de agora (no próximo boot volta ao padrão das chaves). Os dois cortam o som por um instante: use entre músicas. Precisa do firmware v48.</p>
+    <p class="note" style="margin-top:6px">Grava na flash (NVS) exatamente o estado completo de palco da StompBox — os 6 slots (4 principais + os 2 do FR; com o firmware v59, também o ritmo de cada pedal no FR), modo atual (SB, MN, AT, LP ou FR), escolha SHIFT do AT, ONE PEDAL, PAD ON/OFF, submodos (rota do click e TAP SOM), volume geral (inclusive MUTE), todos os 35 volumes de timbre ao vivo, o Swing e o BPM armado — para que ao ligar ela já abra direto nesse estado, sem celular. "Apagar" tira a cena da flash sem desmontar o som de agora (no próximo boot volta ao padrão das chaves). Os dois cortam o som por um instante: use entre músicas. Precisa do firmware v48.</p>
   </div>
   <!-- v9.0 — FIRMWARE E CATÁLOGO DO PEDAL ("VER?" e "K?", firmware v42) -->
   <div class="catPedal">
@@ -1389,6 +1402,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <h3 id="volTitulo">Volume</h3>
     <button id="volFechar" aria-label="Fechar">✕</button>
   </div>
+  <div class="vGrupo" id="volGrupo" hidden></div><!-- v23.0: mix e smart (firmware v59), um fader por peça -->
   <div class="fader-zone"><div class="level-markers"></div><input type="range" class="fader" id="volFader" min="1" max="256" step="1" value="1" disabled aria-label="Volume do timbre"></div>
   <div class="scale"><span>1</span><span id="volNow" class="mono">—</span><span>256</span></div>
   <p class="note" id="volNota">Lendo o volume no pedal…</p>
@@ -1541,7 +1555,7 @@ let amostraTimer = null, amostraAvisado = false;
 let ultimaAmostra = null;   // v3.20 — número do último sample disparado (pro ▶ embaixo do Sampler)
 // v3.18 — segurar um balão abre o fader do timbre
 const SEGURAR_MS = 500, SEGURAR_TOLERANCIA_PX = 10;
-const volJanela = { n: null, vol: null, timer: null };
+const volJanela = { n: null, vol: null, timer: null, pecas: null };   // v23.0: + pecas (mix e smart)
 const AMOSTRA_PRAZO_MS = 900;
 
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -1598,7 +1612,7 @@ let toqueCartao = { s: 0, t: 0 }; const DUPLO_MS = 400;   // v8.1 — dois toque
 // v3.14 — trocas de timbre pedidas e ainda não confirmadas: { slot: {n, timer} }
 const pendentes = {};
 let bootAvisado = false;     // v3.14 — o aviso do BOOT= sai uma vez por conexão
-const vpt = { slot:null, timbre:null, nome:'', vol:null, drag:false, semResposta:false };
+const vpt = { slot:null, timbre:null, nome:'', vol:null, drag:false, semResposta:false, pecas:null };   // v23.0: + pecas (mix e smart)
 let ultimoNivelGeral = null;   // v3.15 — último nível de verdade (1-16) visto; o MUTE não conta
 let muteTimer = null, vptTimer = null;
 const volPedidos = {};         // v3.15 — "Vnn=vvv" enviados pela página, esperando a resposta
@@ -1688,6 +1702,7 @@ function trocarNumerosDaLinha(line, f){
   if ((m = line.match(/^(VOL\s+)(\d+)(\s.*)$/))) return m[1] + t(m[2]) + m[3];         // VOL nn CURTO=vvv (o GERAL fica)
   if ((m = line.match(/^A(\d+)(\s.*)?$/))) return 'A' + t(m[1]) + (m[2] || '');        // Ann CURTO
   if ((m = line.match(/^K([NCS])(\d+)(\s.*)?$/))) return 'K' + m[1] + t(m[2]) + (m[3] || '');   // KN, KC, KS
+  if ((m = line.match(/^KX(\d+)((?:\s+\d+)+)$/))) return 'KX' + t(m[1]) + m[2].replace(/\d+/g, x => t(x));   // v23.0: KX (o mix/smart e as peças)
   if ((m = line.match(/^([KP]Q\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)$/)))                 // KQ/PQ: os 4 slots
     return m[1] + ' ' + [m[2], m[3], m[4], m[5]].map(t).join(' ');
   return line;
@@ -1966,6 +1981,29 @@ function pedalV462(){ try { return versaoPedal >= VERSAO_MIN_V462 - 1e-9; } catc
 // mesmo momento em que chega o "LPR=" com o nome do ritmo). Com firmware anterior, o visor fica sem o traço, como o pedal.
 const VERSAO_MIN_V57 = 57;
 function pedalV57(){ try { return versaoPedal >= VERSAO_MIN_V57 - 1e-9; } catch(e){ return false; } }
+// v23.0 — o firmware v59: o FR NOVO (o ritmo de cada pedal é ESCOLHIDO: "RF1=n"/"RF2=n", e a linha "RF1=1 VANEIRA"
+// também no "E?"; no pedal, os botões 1 e 2 são os ritmos e os 3 e 4 os timbres, só no RETO) e o MIX e o SMART sem
+// volume próprio (cada peça toca no volume dela; o "Vnn" de um mix ou smart mexe nas peças). Ver frRitmo e pecasDe.
+const VERSAO_MIN_V59 = 59;
+function pedalV59(){ try { return versaoPedal >= VERSAO_MIN_V59 - 1e-9; } catch(e){ return false; } }
+// os ritmos do FR na ordem do firmware v59 (RITMO_FR_NOME: o número é o do "RF1=n") e o timbre que cada um traz
+// (RITMO_FR_TIMBRE, pela identidade 0-based: COWBELL, CAJON B, BUMBO 24, TRI ABERTO, TRI ABAFADO, BLOCO L, BLOCO H)
+const RITMOS_FR = ['RETO', 'VANEIRA', 'SAMBA', 'FORRO', 'FORRO 2', 'MODA', 'MODA B'];
+const RITMO_FR_TIMBRE_ID = [7, 0, 1, 13, 14, 11, 12];
+const ritmoFR = { 1: null, 2: null };   // o ritmo de cada pedal no FR, pela linha "RF" (null: ainda não sabe)
+const pendRitmo = {};                   // "RF1=n" pedidos e ainda sem a resposta: { lado: {r, timer} }
+// v23.0 — no FR do firmware v59 os 4 cartões são os 4 botões do pedal: 1 e 2 = o RITMO de cada pedal, 3 e 4 = o
+// TIMBRE de cada pedal (o T5 e o T6), que só se troca no RETO (com outro ritmo, o timbre é o do ritmo)
+function frRitmo(){ return modoPedal === '11' && pedalV59(); }
+function frTimbreLivre(lado){ return ritmoFR[lado] == null || ritmoFR[lado] === 0; }
+// v23.0 — as PEÇAS de cada mix e smart (identidade 0-based): o "KX" do catálogo do firmware v59, ou estas, que são
+// as do firmware v59 (CAJON+CR16 = CAJON B e CRASH 16; CAJON+CR18; CAJON+PAND; BLOCOS L/H; TRI SMART = abafado e aberto)
+const PECAS_PADRAO = { 30: [0, 17], 31: [0, 19], 32: [0, 6], 33: [11, 12], 34: [14, 13] };
+function tabelaPecas(){ try { if (catPedal && catPedal.pecas && Object.keys(catPedal.pecas).length) return catPedal.pecas; } catch(e){} return PECAS_PADRAO; }
+// as peças do timbre i (0-based), só com o firmware v59, que tirou o volume próprio do mix e do smart; null = timbre comum
+function pecasDe(i){ if (!pedalV59()) return null; const p = tabelaPecas()[i]; return (Array.isArray(p) && p.length) ? p : null; }
+const volSabido = {};          // v23.0 — o último volume que o pedal disse de cada timbre ("VOL nn ...=vvv"), pela identidade
+let volGrupoPedido = null;     // v23.0 — o "Vnn=vvv" de um mix/smart que a página mandou: { n, ate } (o aviso do grupo no visor)
 let modoLooper = false;   // o pedal está no looper: a linha do modo veio "C10 LP"
 // o botão LOOPER da página: armado = "o shift está apertado" — a próxima ida da chave pro AT manda "CL"
 const lp = { armado: false, timer: null, pedido: false };
@@ -2389,11 +2427,26 @@ function handleLine(line){
   // VOL 06 CARRIL=230
   if ((m = line.match(/^VOL\s+(\d+)\s+(.*?)\s*=\s*(\d+)\s*$/i))){
     const n = +m[1], v = +m[3];
+    volSabido[n] = v;   // v23.0 — o aviso do grupo no visor lê daqui
     // v3.15 — volume DEFINIDO pela página e confirmado: entra na lista da cena
     if (volPedidos[n] != null){ delete volPedidos[n]; mesaVolumes[n] = v; salvarMesa(); renderCena(); }
     // o painel só olha a resposta do timbre que ele está mostrando
     if (vpt.timbre === n){ vpt.nome = m[2].trim(); vpt.vol = v; vpt.semResposta = false; clearTimeout(vptTimer); renderVpt(); }
     if (volJanela.n === n){ volJanela.vol = v; clearTimeout(volJanela.timer); renderVolJanela(); }   // v3.18
+    // v23.0 — firmware v59: a linha de uma PEÇA do mix ou smart que o painel ou a janela mostram
+    if (vpt.pecas){ const pc = vpt.pecas.find(x => x.n === n); if (pc){ pc.vol = v; const g = volDoGrupo(vpt.pecas); if (g != null){ vpt.vol = g; vpt.semResposta = false; clearTimeout(vptTimer); } renderVpt(); } }
+    if (volJanela.pecas){ const pc = volJanela.pecas.find(x => x.n === n); if (pc){ pc.vol = v; const g = volDoGrupo(volJanela.pecas); if (g != null){ volJanela.vol = g; clearTimeout(volJanela.timer); } renderVolJanela(); } }
+    return;
+  }
+  // v23.0 (firmware v59.0) — "RF1=1 VANEIRA": o ritmo de um pedal no FR (no "E?", na troca pelo botão do pedal e na
+  // resposta ao "RF1=n"). Ela só existe no firmware v59: sem a versão lida nesta conexão, já liga o que é da v59.
+  if ((m = line.match(/^RF([12])\s*=\s*(\d+)\s*(.*)$/))){
+    const lado = +m[1], r = +m[2];
+    try { if (!(versaoPedal >= VERSAO_MIN_V59) && versaoOrigem !== 'lida'){ versaoPedal = VERSAO_MIN_V59; versaoPedalTxt = ''; versaoOrigem = 'rf'; renderCatalogoPedal(); renderCalib(); renderDaVersao(); } } catch(e){}
+    ritmoFR[lado] = (r >= 0 && r < RITMOS_FR.length) ? r : null;
+    const pr = pendRitmo[lado];
+    if (pr && (pr.r == null || pr.r === r)) resolverPendRitmo(lado);
+    renderSlots(); renderGrid(); renderFire();
     return;
   }
   // T3=12 BLOCO L
@@ -2413,6 +2466,9 @@ function handleLine(line){
     if (s === 5 && pendentes[1] && pendentes[1].n === n) resolverPendente(1);
     // v10.0 — no FR do firmware v45 o "2nn" volta como T6 (o slot 2 do FR), não como T2
     if (s === 6 && pendentes[2] && pendentes[2].n === n) resolverPendente(2);
+    // v23.0 — no FR do firmware v59 o timbre de cada pedal é o cartão 3 e o 4 (o "1nn" e o "2nn" voltam como T5 e T6)
+    if (s === 5 && pendentes[3] && pendentes[3].fr && pendentes[3].n === n) resolverPendente(3);
+    if (s === 6 && pendentes[4] && pendentes[4].fr && pendentes[4].n === n) resolverPendente(4);
     renderSlots(); renderGrid(); renderPresets();       // v16.0: o preset unificado aceso acompanha
     // v3.15 — o slot do painel de volume trocou de timbre: relê o do novo
     if (s === vpt.slot && vpt.timbre !== n) lerVolume(s);
@@ -2443,24 +2499,35 @@ function handleLine(line){
    vale fica todo cinza: o quadrado, o ▶ e o balão do Disparo.
    v10.0 — NO FR DO FIRMWARE v45 SÃO DOIS SLOTS: o 1 (pedal 1, o T5 de sempre) e o 2 (pedal 2, o
    T6), cada um com o timbre — e o ritmo — dele. O 3 e o 4 seguem cinza ali. O cartão tocado é o
-   que a grade e o + e − mexem ("1nn" e "2nn"). Com pedal mais velho, só o 1, como antes. */
+   que a grade e o + e − mexem ("1nn" e "2nn"). Com pedal mais velho, só o 1, como antes.
+   v23.0 — NO FR DO FIRMWARE v59 OS 4 CARTÕES SÃO OS 4 BOTÕES DO PEDAL: o 1 e o 2 são o RITMO de cada
+   pedal (a grade vira a lista dos 7 ritmos, e o + e − mandam "RF1+"/"RF1-"); o 3 e o 4 são o
+   TIMBRE de cada pedal (o T5 e o T6: a grade manda "1nn"/"2nn"), que só vale no RETO — com outro
+   ritmo o timbre é o do ritmo, e o cartão fica cinza. Com firmware anterior à v59, como na v10.0. */
 function frDois(){ return modoPedal === '11' && pedalV45(); }
 function slotVale(s){
   if (modoPedal === '01') return false;
+  if (frRitmo()) return s <= 2 || frTimbreLivre(s - 2);   // v23.0 — firmware v59: o 3 e o 4 (os timbres) só no RETO
   if (modoPedal === '11') return s === 1 || (s === 2 && pedalV45());
   return true;
 }
 function slotAtivo(){   // o slot que a grade e o + e − mexem agora (null: nenhum)
   if (modoSampler || modoPedal === '01') return null;
+  if (frRitmo()) return state.active;   // v23.0 — os 4 cartões (1 e 2 os ritmos, 3 e 4 os timbres)
   if (modoPedal === '11') return (state.active === 2 && pedalV45()) ? 2 : 1;
   return state.active;
 }
 function dadosDoSlot(s){
+  if (frRitmo()){   // v23.0 — o 1 e o 2 são os ritmos (sem timbre); o 3 e o 4 são o T5 e o T6
+    if (s <= 2) return { ritmo: ritmoFR[s] };
+    return state.slots[s === 3 ? 5 : 6] || {};
+  }
   if (modoPedal === '11' && s === 1) return state.slots[5] || {};
   if (modoPedal === '11' && s === 2 && pedalV45()) return state.slots[6] || {};   // v10.0
   return state.slots[s] || {};
 }
 function nomeDoSlot(s){
+  if (frRitmo()) return s <= 2 ? 'Ritmo ' + s : 'Timbre ' + (s - 2);   // v23.0
   if (frDois() && (s === 1 || s === 2)) return 'FR ' + s;   // v10.0
   return (modoPedal === '11' && s === 1) ? 'Metrônomo' : (SLOT_NAMES[s] || 'Slot ' + s);
 }
@@ -2480,6 +2547,7 @@ function funcaoDoDisparo(s){
              det: 'taps aqui · o outro slot larga o ritmo · tocando: para, ou toca o timbre' };
   if (metro && s === 1) return { cmd: 'D1', curto: 'PISAR', nome: 'Pisar', det: 'pedal 1: tap · tocando, para' };
   if (metro && s === 2) return { cmd: 'D2', curto: 'LARGADA', nome: 'Largada', det: 'começa no BPM (8888)' };
+  if (frRitmo() && s > 2) return null;   // v23.0 — o 3 e o 4 do FR da v59 são os timbres: sem disparo
   if (!slotVale(s)) return null;
   // v11.0 — com a volta tocando (firmware v46), o slot que está nela PARA tudo; o livre toca por cima. Com o
   // ONE, o "D1" é o slot que o pedal 1 toca.
@@ -2517,6 +2585,15 @@ function renderSlots(){
     b.querySelector('.nm').textContent = p ? 'aguardando o pedal…'
       : mudo ? 'MUTE'
       : (d.nm || (d.n ? (TIMBRES[d.n-1] || '') : 'sem leitura'));
+    // v23.0 — FR do firmware v59: o cartão 1 e o 2 mostram o RITMO; o 3 e o 4, cinza fora do RETO, dizem por quê
+    if (frRitmo() && s <= 2){
+      const pr = pendRitmo[s], r = pr ? pr.r : d.ritmo;
+      b.classList.add('ritmo'); b.classList.toggle('pend', !!pr);
+      b.querySelector('.num').textContent = r != null ? RITMOS_FR[r] : '--';
+      b.querySelector('.nm').textContent = pr ? 'aguardando o pedal…' : 'pedal ' + s;
+    } else if (frRitmo() && !vale){
+      b.title = 'No ' + RITMOS_FR[ritmoFR[s - 2]] + ' o timbre é o do ritmo — no RETO dá pra trocar';
+    }
     b.onclick = () => {
       // v8.1 — com o ONE ligado (SB e AT), dois toques no cartão escolhem o slot que o pedal 1 toca
       const agora = Date.now(), duplo = toqueCartao.s === s && agora - toqueCartao.t <= DUPLO_MS;
@@ -2573,6 +2650,8 @@ function renderSlots(){
       nums[i].textContent = d.n ? pad(numVisor(d.n), 2) : '--';
       nms[i].textContent = d.nm || (d.n ? (TIMBRES[d.n-1] || '') : '');
     });
+    // v23.0 — firmware v59: o ritmo de cada pedal antes do timbre
+    if (pedalV59()) nums.forEach((el, i) => { const r = ritmoFR[i + 1]; if (r != null) el.textContent = RITMOS_FR[r] + ' · ' + el.textContent; });
   } else if (d5 && modoPedal !== '11'){   // v4.6 — no FR ele já é o slot 1
     metro.style.display = 'block';
     metro.innerHTML = '<b>Metrônomo</b><span class="num mono"></span><span class="nm"></span> — no FR, é o slot 1';
@@ -2586,6 +2665,7 @@ function renderSlots(){
   renderOne();         // v8.0 — a linha do ONE diz o timbre do slot escolhido
   $('#gridTitle').textContent = modoSampler ? 'Timbres — Sampler'
     : modoPedal === '01' ? 'Timbres — o MN não usa os slots'
+    : (frRitmo() && slotAtivo() <= 2) ? 'Ritmos — pedal ' + slotAtivo()   // v23.0
     : 'Timbres — ' + nomeDoSlot(slotAtivo());   // v4.6
 }
 
@@ -2596,6 +2676,7 @@ function renderSlots(){
 function rotuloMaisMenos(){
   if (modoPedal === '01') return 'MN' + (modoExtra ? ' · ' + modoExtra : '') + ' — rota do click';
   if (modoSampler) return 'Sampler — toque num nome pra tocar';
+  if (frRitmo()) return nomeDoSlot(slotAtivo()) + ' — anterior / próximo' + (slotAtivo() > 2 && !frTimbreLivre(slotAtivo() - 2) ? ' (só no RETO)' : '');   // v23.0
   if (frDois()) return 'FR ' + slotAtivo() + ' — anterior / próximo';   // v10.0
   if (modoPedal === '11') return 'Metrônomo — anterior / próximo';
   return (SLOT_NAMES[state.active] || 'Slot ' + state.active) + ' — anterior / próximo';
@@ -2714,6 +2795,7 @@ function ligarSegurar(b, n){
 function abrirVolumeTimbre(n){
   if (n === TIMBRE_MUTE_N) return;
   volJanela.n = n; volJanela.vol = null;
+  volJanela.pecas = montarPecas(n); renderFadersPecas($('#volGrupo'), 'vol', volJanela.pecas);   // v23.0 — mix e smart
   $('#volTitulo').textContent = pad(numVisor(n), 2) + ' ' + nomeDoNumero(n);
   const f = $('#volFader'); f.disabled = true;
   $('#volNow').textContent = '—';
@@ -2728,17 +2810,19 @@ function abrirVolumeTimbre(n){
   }, 1500);
 }
 function renderVolJanela(){
+  renderFadersPecas($('#volGrupo'), 'vol', volJanela.n != null ? volJanela.pecas : null);   // v23.0
   if (volJanela.n == null || volJanela.vol == null) return;
   const f = $('#volFader');
   f.disabled = false;
   if (!f.dataset.arrasto) f.value = volJanela.vol;
   $('#volNow').textContent = volJanela.vol;
   $('#volNota').textContent = 'Arraste a alça. O ▶ toca o timbre pra você ouvir.';
+  if (volJanela.pecas) $('#volNota').textContent = 'Sem volume próprio: cada peça toca no volume dela. O 🔗, embaixo, leva as duas juntas. O ▶ toca o timbre.';   // v23.0
   pintarFader('volFader');
 }
 function fecharVolumeTimbre(){
   clearTimeout(volJanela.timer);
-  volJanela.n = null; volJanela.vol = null;
+  volJanela.n = null; volJanela.vol = null; volJanela.pecas = null;   // v23.0: + pecas
   try { $('#volDlg').close(); } catch(e){}
 }
 
@@ -3050,12 +3134,19 @@ function pedirTimbre(s, n){
     avisoStatus('O MN não usa os slots — pra tocar um timbre, ligue o Sampler');
     return;
   }
+  // v23.0 — FR do firmware v59: o timbre de cada pedal é o cartão 3 e o 4 (um timbre tocado com o cartão do ritmo
+  // ativo vai pro timbre daquele pedal); fora do RETO o timbre é o do ritmo, e nada é enviado
+  const fr = frRitmo();
+  if (fr){
+    if (s <= 2) s += 2;
+    if (!frTimbreLivre(s - 2)){ avisoTimbreDoRitmo(s - 2); return; }
+  }
   if (!slotVale(s)) return;   // v4.6
   if (pendentes[s]) clearTimeout(pendentes[s].timer);
-  const pedido = { n: n, timer: null };
+  const pedido = { n: n, timer: null, fr: fr };   // v23.0: + fr
   pendentes[s] = pedido;
   renderSlots(); renderGrid();
-  send(String(s) + pad(n, 2)).then(() => {
+  send(String(fr ? s - 2 : s) + pad(n, 2)).then(() => {   // v23.0: no FR novo, o cartão 3 manda "1nn" e o 4 "2nn"
     // o prazo só começa quando a escrita SAIU: na fila atrás de outros
     // comandos (uma escada de V+, por exemplo), ele venceria antes da hora
     if (pendentes[s] === pedido) pedido.timer = setTimeout(() => expirarPendente(s), PENDENTE_MS);
@@ -3071,12 +3162,45 @@ function expirarPendente(s){
   if (!p) return;
   delete pendentes[s];
   renderSlots(); renderGrid();
+  if (p.fr && frRitmo() && s > 2 && !frTimbreLivre(s - 2)){ avisoTimbreDoRitmo(s - 2); return; }   // v23.0
   avisoStatus(nomeDoSlot(s) + ': o pedal não trocou pro ' + pad(numVisor(p.n), 2) +
               ' — neste modo ele não aceita troca nesse slot', 'err', 5000);
 }
 function limparPendentes(){
   Object.keys(pendentes).forEach(s => resolverPendente(+s));
   renderSlots(); renderGrid();
+}
+/* v23.0 — O RITMO DE CADA PEDAL NO FR (firmware v59): "RF1=n" (n de 0 a 6) ou "RF1+"/"RF1-". Como a troca de
+   timbre, só vale com a confirmação ("RF1=n NOME", e o T5 do timbre que veio com o ritmo); sem ela em
+   PENDENTE_MS, a tela volta ao que o pedal tem, e a barra avisa. */
+function pedirRitmo(lado, r){
+  if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
+  if (!pedalV59()){ avisoStatus('Escolher o ritmo do FR precisa do firmware v59', 'err', 5000); return; }
+  const rel = r === '+' || r === '-', N = RITMOS_FR.length, atual = ritmoFR[lado];
+  const alvo = rel ? (atual == null ? null : (atual + (r === '+' ? 1 : N - 1)) % N) : r;
+  if (pendRitmo[lado]) clearTimeout(pendRitmo[lado].timer);
+  const pedido = { r: alvo, timer: null };
+  pendRitmo[lado] = pedido;
+  renderSlots(); renderGrid();
+  send('RF' + lado + (rel ? r : '=' + r)).then(() => {
+    if (pendRitmo[lado] === pedido) pedido.timer = setTimeout(() => expirarPendRitmo(lado), PENDENTE_MS);
+  });
+}
+function resolverPendRitmo(lado){
+  if (!pendRitmo[lado]) return;
+  clearTimeout(pendRitmo[lado].timer);
+  delete pendRitmo[lado];
+}
+function expirarPendRitmo(lado){
+  if (!pendRitmo[lado]) return;
+  delete pendRitmo[lado];
+  renderSlots(); renderGrid();
+  avisoStatus('Ritmo ' + lado + ': o pedal não respondeu — escolher o ritmo do FR precisa do firmware v59', 'err', 5000);
+}
+// fora do RETO o timbre é o do ritmo (no pedal o botão nem avisa; aqui a barra diz por que nada mudou)
+function avisoTimbreDoRitmo(lado){
+  const r = ritmoFR[lado];
+  avisoStatus('Pedal ' + lado + ' no ' + (r != null ? RITMOS_FR[r] : 'ritmo') + ': o timbre é o do ritmo — no RETO dá pra escolher', '', 4000);
 }
 function criarBotaoVazio(){
   const b = document.createElement('button');
@@ -3092,6 +3216,7 @@ function renderGrid(){
   wrap.style.setProperty('--activeColor', modoSampler ? 'var(--sampler)' : (SLOT_COLORS[slotAtivo()] || 'var(--blue)'));
   wrap.classList.toggle('sampler', modoSampler);   // v3.17 — nomes laranja
   wrap.innerHTML = '';
+  if (!modoSampler && frRitmo() && slotAtivo() <= 2){ renderGradeRitmos(wrap, slotAtivo()); renderFavoritos(); return; }   // v23.0
   wrap.appendChild(criarBotaoMute());   // v3.15 — o 00 MUTE é sempre o primeiro (v3.17.1: no sampler, só de enfeite)
   ordemDaGrade().forEach(i => {
     if (ehCategoria(i)){   // v4.0 — título da categoria, largura inteira
@@ -3103,6 +3228,28 @@ function renderGrid(){
   });
   agendarAjusteNomes();   // v9.1 — o nome do tamanho do bloco
   renderFavoritos();
+}
+
+/* v23.0 — FR do firmware v59: com o cartão do RITMO ativo, a grade mostra os 7 ritmos (o número é o do "RF1=n").
+   Tocar num ritmo manda "RF1=n" e fica pendente até o pedal responder "RF1=n NOME". A marca no canto diz que o
+   outro pedal está no mesmo ritmo, como os números dos slots na grade dos timbres. */
+function renderGradeRitmos(wrap, lado){
+  const h = document.createElement('div');
+  h.className = 'catHdr';
+  h.textContent = 'Ritmo do pedal ' + lado + ' — o timbre vem com o ritmo; no RETO, escolha no Timbre ' + lado;
+  wrap.appendChild(h);
+  const pr = pendRitmo[lado], outro = ritmoFR[lado === 1 ? 2 : 1];
+  RITMOS_FR.forEach((nome, r) => {
+    const b = document.createElement('button');
+    b.className = 'tim ritmoFR' + (!pr && ritmoFR[lado] === r ? ' cur' : '') + (pr && pr.r === r ? ' pend' : '');
+    b.innerHTML = '<span class="n mono"></span><span class="t"></span>';
+    b.querySelector('.n').textContent = String(r);
+    b.querySelector('.t').textContent = nome;
+    if (outro === r){ const tag = document.createElement('span'); tag.className = 'badge mono'; tag.textContent = lado === 1 ? '2' : '1'; b.appendChild(tag); }
+    b.onclick = () => pedirRitmo(lado, r);
+    wrap.appendChild(b);
+  });
+  agendarAjusteNomes();
 }
 
 /* v3.15 — o balão do timbre 00 MUTE. Fica fora do catálogo editável: o
@@ -3214,6 +3361,7 @@ function alternarMuteGeral(){
 
 function renderVpt(){
   const f = $('#vFader');
+  renderFadersPecas($('#vGrupo'), 'v', vpt.pecas);   // v23.0 — mix e smart: um fader por peça
   if (vpt.vol == null){
     f.disabled = true;
     $('#vNow').textContent = '—';
@@ -3234,6 +3382,7 @@ function renderVpt(){
     bEl.textContent = pad(numVisor(vpt.timbre || 0), 2) + ' ' + (vpt.nome || '');
     lbl.appendChild(bEl);
     lbl.appendChild(document.createTextNode(' no slot ' + (SLOT_NAMES[vpt.slot] || vpt.slot)));
+    if (vpt.pecas) lbl.appendChild(document.createTextNode(' · sem volume próprio: um fader por peça e o 🔗 pras duas'));   // v23.0
   }
   document.querySelectorAll('[data-v]').forEach(b => b.disabled = (vpt.vol == null));
   document.querySelectorAll('#vPick button').forEach(b => {
@@ -3295,6 +3444,7 @@ function lerVolume(s){
   vpt.slot = s; vpt.vol = null; vpt.nome = ''; vpt.semResposta = false;
   const d = state.slots[s];
   vpt.timbre = (d && d.n != null) ? d.n : null;
+  vpt.pecas = montarPecas(vpt.timbre); if (vpt.pecas) vpt.nome = nomeDoNumero(vpt.timbre);   // v23.0 — mix e smart (firmware v59)
   clearTimeout(vptTimer);
   renderVpt();
   if (vpt.timbre == null || vpt.timbre === TIMBRE_MUTE_N) return;   // sem leitura, ou MUTE
@@ -3309,13 +3459,74 @@ function pedirVolume(n){
 }
 function definirVolume(v){
   if (vpt.timbre == null || vpt.timbre === TIMBRE_MUTE_N || vpt.vol == null) return;
+  if (vpt.pecas){ enviarVolumeGrupo(vpt.timbre, v, vpt.pecas); return; }   // v23.0 — o link do mix/smart
   enviarVolumeTimbre(vpt.timbre, v);
 }
 // v3.18 — o painel e a janela do "segurar" gravam pelo mesmo caminho
 function enviarVolumeTimbre(n, v){
   v = Math.max(VOL_MIN, Math.min(VOL_MAX, Math.round(v)));
   volPedidos[n] = v;   // a resposta confirma e põe na lista da cena
+  volGrupoPedido = null;   // v23.0 — uma peça só (ou um timbre comum): o aviso de sempre no visor
   send('V' + pad(n, 2) + '=' + v);
+}
+/* v23.0 — O VOLUME DO MIX E DO SMART COM O FIRMWARE v59: eles não têm mais volume próprio, cada peça toca no
+   volume dela (o "Vnn?" de um mix ou smart responde uma linha "VOL" por peça). Pedido do Saulo: "Vamos fazer
+   um fader duplo e um botão de link [...] no Tri S vou poder alterar o volume do Abafado ou Aberto ou os dois
+   ao mesmo tempo por um terceiro fader. Mesma coisa para os mix." Então, com um mix ou smart, o painel e a
+   janela do segurar mostram um fader por peça ("Vaa=vvv": o volume daquela peça, que vale pra tudo) e o de
+   sempre, embaixo, vira o LINK (🔗): manda o "Vnn=vvv" do grupo, e o pedal leva a peça mais alta a vvv e a
+   outra na mesma proporção. O valor do link é o da peça mais alta. Com firmware anterior, o fader único. */
+function montarPecas(n){
+  const p = (n != null && n !== TIMBRE_MUTE_N) ? pecasDe(n - 1) : null;
+  return p ? p.map(i => ({ n: i + 1, vol: null })) : null;
+}
+function volDoGrupo(pecas){ return (pecas && pecas.length && pecas.every(x => x.vol != null)) ? Math.max(...pecas.map(x => x.vol)) : null; }
+function enviarVolumeGrupo(n, v, pecas){
+  v = Math.max(VOL_MIN, Math.min(VOL_MAX, Math.round(v)));
+  pecas.forEach(pc => { volPedidos[pc.n] = -1; });   // as respostas (uma por peça) entram na lista da cena
+  volGrupoPedido = { n: n, ate: Date.now() + 2000 };   // as linhas das peças chegam logo; depois disso, não vale mais
+  send('V' + pad(n, 2) + '=' + v);
+}
+// os faders das peças dentro de "box" (o #vGrupo do painel ou o #volGrupo da janela); só refaz quando as peças mudam
+function renderFadersPecas(box, prefixo, pecas){
+  if (!box) return;
+  box.hidden = !pecas;
+  if (!pecas){ box.innerHTML = ''; box.dataset.chave = ''; box._pecas = null; return; }
+  const chave = pecas.map(x => x.n).join(',');
+  if (box.dataset.chave !== chave){
+    box.dataset.chave = chave;
+    box.innerHTML = '';
+    pecas.forEach((pc, k) => {
+      const rot = document.createElement('div');
+      rot.className = 'vgRot';
+      rot.innerHTML = '<span class="vgNome"></span><span class="vgVal mono">—</span>';
+      const zona = document.createElement('div');
+      zona.className = 'fader-zone';
+      zona.innerHTML = '<div class="level-markers"></div><input type="range" class="fader" min="1" max="256" step="1" value="1" disabled>';
+      const f = zona.querySelector('input');
+      f.id = prefixo + 'Peca' + k;
+      f.setAttribute('aria-label', 'Volume da peça ' + (k + 1));
+      f.addEventListener('input', () => { rot.querySelector('.vgVal').textContent = f.value; pintarFader(f.id); });
+      f.addEventListener('change', () => { const alvo = box._pecas && box._pecas[k]; if (alvo) enviarVolumeTimbre(alvo.n, +f.value); });
+      box.appendChild(rot); box.appendChild(zona);
+      faderSoPelaAlca(f);
+    });
+    const link = document.createElement('div');
+    link.className = 'vgRot vgLink';
+    link.textContent = '🔗 As ' + (pecas.length === 2 ? 'duas' : pecas.length) + ' juntas, na mesma proporção';
+    box.appendChild(link);
+  }
+  box._pecas = pecas;
+  pecas.forEach((pc, k) => {
+    const f = document.getElementById(prefixo + 'Peca' + k);
+    if (!f) return;
+    const rot = f.closest('.fader-zone').previousElementSibling;
+    rot.querySelector('.vgNome').textContent = pad(numVisor(pc.n), 2) + ' ' + nomeDoNumero(pc.n);
+    f.disabled = pc.vol == null;
+    if (pc.vol == null) rot.querySelector('.vgVal').textContent = '—';
+    else if (!f.dataset.arrasto){ f.value = pc.vol; rot.querySelector('.vgVal').textContent = pc.vol; }
+    pintarFader(f.id);
+  });
 }
 
 /* ---------- tap tempo ----------
@@ -3576,6 +3787,8 @@ async function carregarCena(){
   // 1) volumes de timbre
   for (const [n, v] of vols){
     progressoCena(++k, total);
+    // v23.0 — firmware v59: um mix ou smart não tem mais volume próprio (o "Vnn=" mexeria nas peças): pula
+    if (pecasDe(n - 1)){ log('cena: o ' + pad(numVisor(n), 2) + ' (mix/smart) não tem volume próprio desde o firmware v59 — pulado', 'er'); continue; }
     const ok = await comandoConfirmado('V' + pad(n, 2) + '=' + v, l => {
       const m = l.match(/^VOL\s+(\d+)\s.*=\s*(\d+)\s*$/i); return !!m && +m[1] === n;
     });
@@ -3643,7 +3856,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v22.0';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v23.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -3752,6 +3965,11 @@ document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => {   // 
   if (modoPedal === '01'){ pedirSubmodo(b.dataset.nudge); return; }   // MN: a rota do click
   const s = slotAtivo();
   if (s == null) return;                                             // sampler ligado
+  if (frRitmo()){                                                    // v23.0 — FR do firmware v59
+    if (s <= 2){ pedirRitmo(s, b.dataset.nudge); return; }           // o ritmo do pedal: "RF1+" / "RF1-"
+    if (!frTimbreLivre(s - 2)){ avisoTimbreDoRitmo(s - 2); return; } // fora do RETO o timbre é o do ritmo
+    send(String(s - 2) + b.dataset.nudge); return;                   // o timbre do pedal: "1+" / "2-"
+  }
   send(String(s) + b.dataset.nudge);                                 // no FR, o 1 = timbre do metrônomo
 });
 document.querySelectorAll('.tapSub').forEach(b => b.onclick = () => pedirSubmodo('+'));   // v4.6 — TAP SOM / MUDO
@@ -4036,7 +4254,7 @@ faderSoPelaAlca($('#volFader'));   // v3.18
 {
   const vf = $('#volFader');
   vf.addEventListener('input', () => { $('#volNow').textContent = vf.value; });
-  vf.addEventListener('change', () => { if (volJanela.n != null && volJanela.vol != null) enviarVolumeTimbre(volJanela.n, +vf.value); });
+  vf.addEventListener('change', () => { if (volJanela.n != null && volJanela.vol != null){ if (volJanela.pecas) enviarVolumeGrupo(volJanela.n, +vf.value, volJanela.pecas); else enviarVolumeTimbre(volJanela.n, +vf.value); } });   // v23.0: o link do mix/smart
   $('#volTocar').onclick = () => { if (volJanela.n != null) tocarAmostra(volJanela.n, null); };
   $('#volFechar').onclick = fecharVolumeTimbre;
   $('#gravarVolumes').onclick = gravarVolumesNoPedal;   // v3.21
@@ -4328,7 +4546,8 @@ function oledTelaFR(t, e){                            // desenharBpmETimbre(true
 }
 /* v10.0 — desenharTelaFR() do firmware v45: o BPM em cima (as mesmas alturas de antes) e a parte de
    baixo em duas metades de 63 px — à esquerda o slot 1, à direita o slot 2 —, cada uma com o timbre
-   SEM o número (o nome completo se couber, senão o curto) e, embaixo, o ritmo dele. O ritmo do
+   SEM o número (o nome completo se couber, senão o curto) e, embaixo, o ritmo dele (v23.0: com o
+   firmware v59, o ritmo ESCOLHIDO, da linha "RF"; antes, o que o timbre armava). O ritmo do
    DONO fica invertido; a página só sabe quem é o dono quando foi ela que largou (ver visorComando). */
 function oledTelaFR2(t, e){
   const METADE = 63;
@@ -4345,7 +4564,8 @@ function oledTelaFR2(t, e){
     if (b.w > METADE){ nome = OLED_CURTOS[idx] || nome; b = t.limites(nome, 0, 0); }
     t.cursor(x0 + Math.trunc((METADE - b.w) / 2) - b.x1, 48); t.imprimir(nome);
     t.fonte = null; t.quebra = true;
-    const ritmo = ritmoDoTimbre(idx) || 'RETO', larg = ritmo.length * 6, xr = x0 + Math.trunc((METADE - larg) / 2);
+    const rr = e.ritmos ? e.ritmos[i] : null;   // v23.0 — firmware v59: o ritmo é o escolhido ("RF"), não sai do timbre
+    const ritmo = (rr != null ? RITMOS_FR[rr] : null) || ritmoDoTimbre(idx) || 'RETO', larg = ritmo.length * 6, xr = x0 + Math.trunc((METADE - larg) / 2);
     t.tam = 1; t.cursor(xr, 55); t.imprimir(ritmo);
     if (e.frDono === i + 1) t.inverter(xr - 2, 54, larg + 3, 9);
   });
@@ -4392,6 +4612,16 @@ function oledAvisoVolumeTimbre(t, idx, v){
   t.limpar(); t.cor = 1; t.fonte = null; t.quebra = true; t.tam = 1; t.cursor(2, 4); t.imprimir(OLED_CURTOS[idx] || '');
   t.tam = 3; t.centrado(String(v), 26);
 }
+// v23.0 — o desenharAvisoVolumeGrupo() do firmware v59: o nome curto do mix/smart em cima e cada peça (até duas)
+// com o volume dela, o número grande à direita. Os volumes são lidos na hora de desenhar (as duas linhas "VOL").
+function oledAvisoVolumeGrupo(t, gi, pecas){
+  t.limpar(); t.cor = 1; t.fonte = null; t.quebra = true; t.tam = 1; t.cursor(2, 4); t.imprimir(OLED_CURTOS[gi] || '');
+  pecas.slice(0, 2).forEach((i, k) => {
+    const y = 22 + k * 22, num = String(volSabido[i + 1] != null ? volSabido[i + 1] : (OFF_VOL[i] || 256));
+    t.tam = 1; t.cursor(2, y + 4); t.imprimir(OLED_CURTOS[i] || '');
+    t.tam = 2; const b = t.limites(num, 0, 0); t.cursor(128 - 2 - b.w, y); t.imprimir(num);
+  });
+}
 function oledAvisoVolumeGeral(t, nivel){
   t.limpar(); t.cor = 1; t.fonte = null; t.quebra = true; t.tam = 1; t.centrado('VOLUME', 2);
   if (nivel === 0){ t.tam = 3; t.centrado('MUTE', 22); return; }
@@ -4423,7 +4653,8 @@ function visorEstado(){
            // v11.2 — firmware v46.2: o BPM grande no canto (ouvindo, só com o verde aceso)
            v462: pedalV462() || visor.bpmAoVivo, loopVerde: !!(loop && loop.verde && modoPedal === '10'),
            // v22.0 — firmware v57: o traço em cima do BPM grande, com um ritmo reconhecido (a linha "LPR=")
-           v57: pedalV57(), loopRitmo: !!(loop && loop.ritmo && modoPedal === '10') };
+           v57: pedalV57(), loopRitmo: !!(loop && loop.ritmo && modoPedal === '10'),
+           ritmos: pedalV59() ? [ritmoFR[1], ritmoFR[2]] : null };   // v23.0 — firmware v59: o ritmo de cada pedal no FR
 }
 function visorZerarBpm(){ visor.bpm = 0; visor.moldura = false; visor.rodando = false; visor.frDono = 0; }
 function visorAviso(fn, ms){
@@ -4507,7 +4738,10 @@ function visorLinha(line){
   }
   else if ((m = line.match(/^VOL\s+(\d+)\s+.*?=\s*(\d+)\s*$/i))){
     const n = +m[1], v = +m[2];
-    if (volPedidos[n] != null) visorAviso(t => oledAvisoVolumeTimbre(t, n - 1, v), 600);   // só quando a página mudou o volume
+    // v23.0 — firmware v59: a resposta ao "Vnn=" de um mix/smart (uma linha por peça) mostra o aviso do grupo
+    const gp = volGrupoPedido, grupo = (gp && Date.now() < gp.ate) ? pecasDe(gp.n - 1) : null;
+    if (grupo && grupo.includes(n - 1)){ const gi = gp.n - 1; visorAviso(t => oledAvisoVolumeGrupo(t, gi, grupo), 600); }
+    else if (volPedidos[n] != null) visorAviso(t => oledAvisoVolumeTimbre(t, n - 1, v), 600);   // só quando a página mudou o volume
   }
   else if ((m = line.match(/^PS=(\S+)(?:\s+(\d+))?$/)) && !calib.cal){
     const v = m[1];
@@ -4685,7 +4919,7 @@ function offMontarCena(p){
   const vol = [];
   for (let i = 0; i < OFF_NUM; i++) vol.push(p.ajuste[i] || OFF_VOL[i]);
   const padReal = p.calibModo ? !!p.padAntesCalib : !!p.pad;
-  return { slots: p.slots.slice(), metro: p.metro, metro2: p.metro2, modo: p.modo, looper: !!p.looper,
+  return { slots: p.slots.slice(), metro: p.metro, metro2: p.metro2, ritmoFR: p.ritmoFR.slice(), modo: p.modo, looper: !!p.looper,   // v23.0: + ritmoFR
            atSalvo: p.atSalvo, one: p.one, pad: padReal, rota: p.rota, tapSom: !!p.tapSom,
            nivel: p.nivel, antesMute: p.antesMute, swing: p.swing || 0, ritmo: p.ritmo !== false,
            bpm: (p.bpm >= 30 && p.bpm <= 300) ? p.bpm : 0, vol: vol };
@@ -4693,7 +4927,8 @@ function offMontarCena(p){
 function pedalFalsoNovo(){   // como o pedal ao ligar (se houver cena gravada por "CS", abre direto nela!)
   const swIni = swingFlashOffline != null ? swingFlashOffline : 0;
   const preIni = (presetsFlashOffline || PRESETS_FABRICA_PADRAO).map(x => ({ nome: x.nome, slots: x.slots.slice() }));
-  const base = { slots: [null, 0, 5, 12, 11], ordem: ordemFalsa(), metro: 7, metro2: 13, looper: false, calibModo: false, calibPag: 0, atSalvo: 'LP',
+  // v23.0 — como o firmware v59.0: o FR liga com a VANEIRA (CAJON B) no pedal 1 e o FORRO (TRI ABERTO) no pedal 2
+  const base = { slots: [null, 0, 5, 12, 11], ordem: ordemFalsa(), metro: 0, metro2: 13, ritmoFR: [1, 3], looper: false, calibModo: false, calibPag: 0, atSalvo: 'LP',
                  modo: '00', rota: 0, tapSom: false, pad: false, padAntesCalib: false,
                  nivel: 16, antesMute: 16, swing: swIni, swingGravado: swingFlashOffline,
                  ritmo: ritmoFlashOffline != null ? ritmoFlashOffline : true, ritmoGravado: ritmoFlashOffline, frDono: 0,
@@ -4703,6 +4938,7 @@ function pedalFalsoNovo(){   // como o pedal ao ligar (se houver cena gravada po
   if (cenaFlashOffline){
     const c = cenaFlashOffline;
     base.slots = c.slots.slice(); base.metro = c.metro; base.metro2 = c.metro2;
+    if (Array.isArray(c.ritmoFR)) base.ritmoFR = c.ritmoFR.slice();   // v23.0
     base.modo = c.modo; base.looper = c.looper; base.atSalvo = c.atSalvo;
     base.one = c.one; base.pad = c.pad; base.padAntesCalib = c.pad; base.rota = (c.rota >= 0 && c.rota <= 2) ? c.rota : 0;   /* v16.3 — o CLICK BT (3) de uma cena antiga abre em MUDO */ base.tapSom = c.tapSom;
     base.nivel = c.nivel; base.antesMute = c.antesMute; base.swing = c.swing || 0;
@@ -4778,6 +5014,9 @@ function offCatalogo(p){
     linhas.push('KP' + pad(i + 1, 2) + ' ' + pr.nome);
     linhas.push('KQ' + pad(i + 1, 2) + ' ' + pr.slots.map(n => pad((n <= 0 || n > OFF_NUM) ? 0 : n, 2)).join(' '));
   });
+  // v23.0 — como o firmware v59.0: as peças de cada mix e smart ("KXnn aa bb"), antes do fim
+  const pecasK = tabelaPecas();
+  Object.keys(pecasK).forEach(k => linhas.push('KX' + pad(+k + 1, 2) + pecasK[k].map(i => ' ' + pad(i + 1, 2)).join('')));
   linhas.push('K FIM');
   return linhas;
 }
@@ -4796,6 +5035,9 @@ const offNome = i => i === OFF_MUTE ? 'MUTE' : (OLED_CURTOS[i] || 'TIMBRE ' + (i
 const offLinhaT = (s, i) => 'T' + s + '=' + pad(offNumero(i), 2) + ' ' + offNome(i);
 const offVolGeral = p => p.nivel === 0 ? 'VOL GERAL 0/16 MUTE' : 'VOL GERAL ' + p.nivel + '/16 ' + (p.nivel - 16) + 'dB';
 const offVolTimbre = (i, v) => 'VOL ' + pad(i + 1, 2) + ' ' + offNome(i) + '=' + v;
+// v23.0 — como o firmware v59.0: "RF1=1 VANEIRA", e escolher o ritmo traz o timbre dele
+const offLinhaRF = (p, lado) => 'RF' + lado + '=' + p.ritmoFR[lado - 1] + ' ' + RITMOS_FR[p.ritmoFR[lado - 1]];
+function offAplicarRitmo(p, lado, r){ p.ritmoFR[lado - 1] = r; p[lado === 2 ? 'metro2' : 'metro'] = RITMO_FR_TIMBRE_ID[r]; }
 function offLinhaModo(p){
   const extra = p.modo === '01' ? OFF_ROTA[p.rota] : (p.modo === '11' ? (p.tapSom ? 'TAP SOM' : 'TAP MUDO') : '');
   return 'C' + p.modo + ' ' + (p.modo === '10' && p.looper ? 'LP' : OFF_SIGLA[p.modo]) + (extra ? ' ' + extra : '');   // v10.0 — "C10 LP"
@@ -4810,6 +5052,7 @@ function offTrocarTimbre(p, slot, delta, abs){
   if (p.modo === '11'){                                 // FR: o 1 (T5) e, v10.0, o 2 (T6) — sem MUTE
     if (slot !== 1 && slot !== 2) return [];
     const campo = slot === 2 ? 'metro2' : 'metro';
+    if (p.ritmoFR[slot - 1] !== 0) return [offLinhaT(slot === 2 ? 6 : 5, p[campo])];   // v23.0 — como a v59: fora do RETO, o timbre é o do ritmo
     let i = abs != null ? abs : (delta > 0 ? prox(p[campo]) : ant(p[campo]));
     if (abs == null && i === OFF_MUTE) i = delta > 0 ? prox(i) : ant(i);
     if (i === OFF_MUTE) return [];
@@ -4843,6 +5086,7 @@ function offComandoValido(p, c){
     'Z?', 'ZS', 'ZX', 'ZP', 'ZD0', 'ZD1', 'ZD?', 'ZM0', 'ZM1'];
   if (EXATOS.includes(c) || /^PIN( |$)/.test(c)) return true;
   if (c === 'AUDX' || c === 'LS?') return true;   // v19.0 (firmware v54.0)
+  if (/^RF(\?|[12][+-]|[12]=[0-6])$/.test(c)) return true;   // v23.0 (firmware v59.0): o ritmo do FR
   { const ls = c.match(/^LS=(\d{1,2})$/); if (ls) return +ls[1] >= 8 && +ls[1] <= 11; }
   const n = c.length, dig = s => /^\d+$/.test(s), num = s => Math.min(+s, 99999);
   const qtdPresets = (p && p.presets) ? p.presets.length : 10;
@@ -4898,10 +5142,18 @@ function pedalFalsoRespondeId(p, bruto){
   const offLinhaSwing = () => 'SWING=' + (p.swing || 0) + ' ' + (p.swingGravado == null ? ((p.swing || 0) === 0 ? 'C' : 'M') : ((p.swing || 0) === p.swingGravado ? 'G' : 'M'));
   const offLinhaRitmo = () => 'RITMO=' + (p.ritmo !== false ? 1 : 0) + ' ' + (p.ritmoGravado == null ? (p.ritmo !== false ? 'C' : 'M') : ((p.ritmo !== false) === p.ritmoGravado ? 'G' : 'M'));   // v16.1
   if (c === 'E?') return [offLinhaModo(p), offLinhaT(1, p.slots[1]), offLinhaT(2, p.slots[2]), offLinhaT(3, p.slots[3]),
-                          offLinhaT(4, p.slots[4]), offLinhaT(5, p.metro), offLinhaT(6, p.metro2), 'ONE=' + p.one, 'ATSALVO=' + p.atSalvo,
+                          offLinhaT(4, p.slots[4]), offLinhaT(5, p.metro), offLinhaT(6, p.metro2), offLinhaRF(p, 1), offLinhaRF(p, 2),   // v23.0: + RF1 e RF2 (v59)
+                          'ONE=' + p.one, 'ATSALVO=' + p.atSalvo,
                           'ZPAD=' + ((p.calibModo || p.pad) ? 1 : 0), offLinhaSwing(), offLinhaRitmo()]
                           .concat(p.modo === '10' ? offLinhasLoop() : ((p.modo === '01' || p.modo === '11') && p.bpm > 0 ? ['BPM=' + Math.round(p.bpm)] : []))
                           .concat(['BOOT=POWERON']);   // v14.0: ZPAD= e SWING= no E? (v49)
+  if (c0 === 'R' && c1 === 'F'){                        // v23.0 — o ritmo do FR (firmware v59.0): RF?, RF1=n, RF2+...
+    if (c === 'RF?') return [offLinhaRF(p, 1), offLinhaRF(p, 2)];
+    if (!(m = c.match(/^RF([12])([+-]|=([0-6]))$/))) return [];
+    const lado = +m[1], N = RITMOS_FR.length, r0 = p.ritmoFR[lado - 1];
+    offAplicarRitmo(p, lado, m[2] === '+' ? (r0 + 1) % N : m[2] === '-' ? (r0 + N - 1) % N : +m[3]);
+    return [offLinhaRF(p, lado), offLinhaT(lado === 2 ? 6 : 5, lado === 2 ? p.metro2 : p.metro)];
+  }
   if (c0 === 'T'){                                      // andamento: Tnnn, T+ e T−
     if (c1 === '+' || c1 === '-'){
       if (!comTap || p.bpm <= 0) return [];
@@ -5022,12 +5274,26 @@ function pedalFalsoRespondeId(p, bruto){
       const passo = c[2] === c1 ? 32 : 8, d = c1 === '?' ? 0 : (c1 === '+' ? passo : -passo);
       const i = (p.ultimoSlot === 1 && metro) ? p.metro : (p.ultimoSlot === 2 && p.modo === '11') ? p.metro2 : p.slots[p.ultimoSlot];   // v10.0: no FR, o slot 2 é o T6
       if (i === OFF_MUTE) return [];
+      // v23.0 — como o firmware v59.0: um mix ou smart não tem volume próprio; as peças andam juntas, uma linha cada
+      const pcsRel = tabelaPecas()[i];
+      if (pcsRel){ pcsRel.forEach(k => { p.ajuste[k] = Math.max(1, Math.min(256, (p.ajuste[k] || OFF_VOL[k]) + d)); }); return pcsRel.map(k => offVolTimbre(k, p.ajuste[k])); }
       const v = Math.max(1, Math.min(256, (p.ajuste[i] || OFF_VOL[i]) + d));
       p.ajuste[i] = v;
       return [offVolTimbre(i, v)];
     }
     if (!(m = c.match(/^V(\d{1,2})(\?|=(\d{1,4}))/)) || +m[1] < 1 || +m[1] > OFF_NUM) return [];
     const i = +m[1] - 1;
+    // v23.0 — como o firmware v59.0: o "Vnn?" de um mix ou smart responde as peças, e o "Vnn=vvv" é o volume do
+    // GRUPO: a peça mais alta vai a vvv e as outras na mesma proporção (as contas em float, como o lroundf do pedal)
+    const pcs = tabelaPecas()[i];
+    if (pcs){
+      const atual = k => p.ajuste[k] || OFF_VOL[k];
+      if (m[2] !== '?'){
+        const alvo = Math.max(1, Math.min(256, +m[3])), maior = Math.max(1, ...pcs.map(atual));
+        pcs.map(k => [k, Math.max(1, Math.min(256, Math.round(Math.fround(Math.fround(atual(k) * alvo) / maior))))]).forEach(([k, v]) => { p.ajuste[k] = v; });
+      }
+      return pcs.map(k => offVolTimbre(k, atual(k)));
+    }
     if (m[2] === '?') return [offVolTimbre(i, p.ajuste[i] || OFF_VOL[i])];
     p.ajuste[i] = Math.max(1, Math.min(256, +m[3]));
     return [offVolTimbre(i, p.ajuste[i])];
@@ -5092,7 +5358,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v57.0';                         // a versão que a StompBox de mentira imita (aparece no splash)
+const OFF_FIRMWARE = 'v59.0';                         // a versão que a StompBox de mentira imita (aparece no splash)
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
@@ -5126,7 +5392,8 @@ function offEstadoVisor(p){
            metro: offNumero(p.metro), bpm: bArmado, moldura: bArmado > 0, one: p.one, pad: !!p.pad,
            v45: true, metro2: offNumero(p.metro2), looper: p.looper, aviso: false, frDono: 0,   // v10.0
            v46: true, v462: true, loopToca: false, loopCam: 0, loopSlots: null,               // v11.0 / v12.0 / v13.0
-           v57: true, loopRitmo: false };                                                      // v22.0: a simulada não reconhece ritmo
+           v57: true, loopRitmo: false,                                                       // v22.0: a simulada não reconhece ritmo
+           ritmos: p.ritmoFR.slice() };                                                        // v23.0: o FR da v59
 }
 function offStatus(){
   if (!offline.ativo) return;
@@ -6006,10 +6273,10 @@ function pedirCatalogo(){
 function linhaDoCatalogo(line){
   let m;
   if ((m = line.match(/^K=(\d+)\s+(\d+)$/))){
-    catRecebendo = { ver: versaoPedalTxt, n: +m[1], np: +m[2], nomes: [], curtos: [], vol: [], tipo: [], smart: {}, presets: [], ordem: null };   // v17.0: + ordem (KO)
+    catRecebendo = { ver: versaoPedalTxt, n: +m[1], np: +m[2], nomes: [], curtos: [], vol: [], tipo: [], smart: {}, presets: [], ordem: null, pecas: {} };   // v17.0: + ordem (KO) · v23.0: + pecas (KX)
     renderCatalogoPedal(); return true;
   }
-  if (!/^K(N|C|S|P|Q|O)\d|^K FIM$/.test(line)) return false;   // v17.0: + KO
+  if (!/^K(N|C|S|P|Q|O|X)\d|^K FIM$/.test(line)) return false;   // v17.0: + KO · v23.0: + KX
   const c = catRecebendo;
   if (!c) return true;                                 // pedaço de um catálogo que não está sendo lido
   // v17.0 (firmware v52.0) — "KOpp i1 .. i6": a partir da posição pp, a identidade de cada uma. Chegam antes
@@ -6031,6 +6298,8 @@ function linhaDoCatalogo(line){
   if ((m = line.match(/^KQ(\d+) (\d+) (\d+) (\d+) (\d+)$/))){
     (c.presets[+m[1] - 1] = c.presets[+m[1] - 1] || {}).slots = [+m[2], +m[3], +m[4], +m[5]]; return true;
   }
+  // v23.0 (firmware v59.0) — "KXnn aa bb": as peças do mix ou smart nn (o volume dele é o delas)
+  if ((m = line.match(/^KX(\d+)((?:\s+\d+)+)$/))){ (c.pecas = c.pecas || {})[+m[1] - 1] = m[2].trim().split(/\s+/).map(x => +x - 1); return true; }
   if (line === 'K FIM'){ fecharCatalogo(); return true; }
   return true;
 }
