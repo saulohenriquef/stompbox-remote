@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v23.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN"
+ STOMPBOX REMOTE — v25.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -43,7 +43,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v23.0_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v25.1_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -280,6 +280,17 @@ button:active{transform:translateY(1px)}
 .slot[aria-pressed="true"] .lbl{color:var(--sobreCor);opacity:.72}
 .slot[aria-pressed="true"] .num{color:var(--sobreCor)}
 .slot[aria-pressed="true"] .nm{color:var(--sobreCor)}
+/* v25.0 — A FAIXA EDITAR: 30 px embaixo de cada cartão, emendada nele (o mesmo contorno e os mesmos cantos), com
+   um traço fino separando, como uma segunda parte do mesmo botão. Encosta nas bordas do cartão (margens negativas
+   do tamanho do padding) e a faixa de cor do slot continua por baixo dela. O cartão cresce 30 px (ATÉ A v25.0: em
+   todos os modos; desde a v25.1, só com o ONE valendo, porque a faixa só existe aí). v25.1: sem escrita (o lápis
+   e o EDITAR/EDITANDO não cabiam em celular estreito); o slot da grade é a faixa acesa. */
+.slot .edita{display:block;height:30px;margin:9px -6px -9px;border-top:1px dashed color-mix(in srgb, var(--line) 80%, transparent 20%);
+  background:rgba(127,127,127,.10);font-size:9px;font-weight:700;line-height:28px;text-align:center;
+  text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+.slot .edita::before{content:none;letter-spacing:0;font-weight:400}   /* v25.1 — sem o lápis (ATÉ A v25.0: "✎ ") */
+.slot:active .edita{background:rgba(127,127,127,.18)}
+.slot[aria-pressed="true"] .edita{color:var(--sobreCor);background:rgba(0,0,0,.14);border-top-color:rgba(0,0,0,.28)}
 
 /* Metrônomo (slot 5) — leitura fora da barra fixa, não faz parte da linha dos 4 pedais */
 .slotMetro{
@@ -676,7 +687,7 @@ dialog h3{margin:0 0 4px;font-size:15px;font-weight:600}
 .sbar .chip[hidden]{display:none}
 /* v3.19 — disparo embaixo de cada slot, fixo no topo junto com eles */
 .slotFire{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:5px}
-.slotFire button{height:20px;border-radius:6px;border:1px solid var(--line);background:var(--ctrlFundo2);color:var(--dim);font-size:10px;padding:0;position:relative;overflow:hidden;line-height:1}
+.slotFire button{height:26px;border-radius:6px;border:1px solid var(--line);background:var(--ctrlFundo2);color:var(--dim);font-size:10px;padding:0;position:relative;overflow:hidden;line-height:1}
 .slotFire button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px}
 .slotFire button:nth-child(1)::after{background:var(--slot1)}
 .slotFire button:nth-child(2)::after{background:var(--slot2)}
@@ -741,7 +752,7 @@ button.tapSub svg{width:17px;height:17px;flex:none}
 .nudge button.tapSub[hidden],.modoMM button[hidden]{display:none}
 /* v4.7 — disparo com nome da função (PISAR, LARGADA) nos modos de metrônomo */
 .slotFire button.func{font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
-.slotFire button.func.tapStart{letter-spacing:0}   /* v10.0 — "TAP/Start" (FR com dois slots): 9 letras no botão de 20 px */
+.slotFire button.func.tapStart{letter-spacing:0}   /* v10.0 — "TAP/Start" (FR com dois slots): 9 letras no botão de 20 px (ATÉ A v24.0; desde a v25.0, 26 px) */
 button.tapSub[aria-pressed="true"]{color:var(--green);border-color:var(--green)}
 button.tapSub[hidden]{display:none}
 /* v16.4 — as 3 rotas do click do MN, além do − e do + */
@@ -864,6 +875,21 @@ html.escuro .oneBtn{background:#353535;color:#d1d1d1}
 .oneSlots button:nth-child(4)[aria-checked="true"]{background:var(--slot4);border-color:color-mix(in srgb, var(--slot4) 75%, black 25%)}
 .oneModo.pend .oneLinha{opacity:.5}
 .oneModo.inativa .oneSlots{opacity:.5}
+/* v24.0 — os números 1 a 4 na linha do título Timbres (com o ONE valendo): o slot que a grade edita */
+h2 .editaSlot{display:inline-flex;gap:4px;flex:none}
+h2 .editaSlot[hidden]{display:none}
+h2 .editaSlot button{position:relative;margin:0;width:28px;height:24px;padding:0;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font-size:12px;font-weight:700;letter-spacing:0;overflow:hidden}
+h2 .editaSlot button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px}
+h2 .editaSlot button:nth-child(1)::after{background:var(--slot1)}
+h2 .editaSlot button:nth-child(2)::after{background:var(--slot2)}
+h2 .editaSlot button:nth-child(3)::after{background:var(--slot3)}
+h2 .editaSlot button:nth-child(4)::after{background:var(--slot4)}
+h2 .editaSlot button[aria-checked="true"]{color:#12161b}
+h2 .editaSlot button:nth-child(1)[aria-checked="true"]{background:var(--slot1);border-color:color-mix(in srgb, var(--slot1) 75%, black 25%)}
+h2 .editaSlot button:nth-child(2)[aria-checked="true"]{background:var(--slot2);border-color:color-mix(in srgb, var(--slot2) 75%, black 25%)}
+h2 .editaSlot button:nth-child(3)[aria-checked="true"]{background:var(--slot3);border-color:color-mix(in srgb, var(--slot3) 75%, black 25%)}
+h2 .editaSlot button:nth-child(4)[aria-checked="true"]{background:var(--slot4);border-color:color-mix(in srgb, var(--slot4) 75%, black 25%)}
+h2 .editaSlot button.one{text-decoration:underline;text-underline-offset:2px}   /* o slot que o pedal 1 toca */
 #oneInfo{margin-top:7px;font-size:12px;color:var(--dim)}
 .oneModo:not(.desligado) #oneInfo{color:var(--ink)}
 /* v10.0 — O BOTÃO DO LOOPER (firmware v45): a mesma pílula do ONE PEDAL. Armado (esperando a chave
@@ -993,7 +1019,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <h2 data-rec="favoritos"><span>Favoritos</span><button id="editFav">editar favoritos</button></h2>
 <section class="favbar" id="favbar"></section>
 
-<h2 data-rec="timbres"><span id="gridTitle">Timbres</span><button id="editCat">editar catálogo</button></h2>
+<h2 data-rec="timbres"><span id="gridTitle">Timbres</span><span class="editaSlot" id="editaSlot" role="radiogroup" aria-label="O slot que a grade edita" hidden><button type="button" data-edita="1" role="radio" aria-checked="false">1</button><button type="button" data-edita="2" role="radio" aria-checked="false">2</button><button type="button" data-edita="3" role="radio" aria-checked="false">3</button><button type="button" data-edita="4" role="radio" aria-checked="false">4</button></span><button id="editCat">editar catálogo</button></h2>
 <div class="sortBar" id="sortBar">
   <button data-sort="indice">Índice</button>
   <button data-sort="alfabetica">A–Z</button>
@@ -1172,7 +1198,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <div id="oneInfo">Desligado — os botões 1 a 4 do pedal trocam o timbre de cada slot</div>
   </div>
   <p class="note" style="margin-top:8px">Mexer numa chave do pedal troca o modo de novo — as chaves físicas podem ficar diferentes do que aparece aqui. Precisa do firmware v37.</p>
-  <p class="note" style="margin-top:6px">ONE PEDAL: ligado, os botões 1 a 4 do pedal escolhem o slot que o pedal 1 toca, em vez de trocar o timbre (no visor e no cartão, o número fica invertido). Aqui na página, dois toques num cartão também escolhem. No pedal, três toques rápidos no shift ligam e desligam. Vale no SB e no AT. Precisa do firmware v41.</p>
+  <p class="note" style="margin-top:6px">ONE PEDAL: ligado, os botões 1 a 4 do pedal escolhem o slot que o pedal 1 toca, em vez de trocar o timbre (no visor e no cartão, o número fica invertido). Aqui na página, um toque no cartão também escolhe (até a v23.0 eram dois toques); para trocar o timbre de outro slot sem mudar o instrumento, toque na faixa de baixo do cartão (ela só aparece com o ONE ligado; a acesa é a do slot que a grade edita). No pedal, três toques rápidos no shift ligam e desligam. Vale no SB e no AT. Precisa do firmware v41.</p>
   <p class="note" style="margin-top:6px">LOOPER, AT COMUM E O SHIFT (firmware v45.5): o pedal GUARDA qual dos dois vale na posição AT — a chave no AT volta pro guardado. O botão SHIFT faz o papel do shift do pedal: com a chave no AT, tocar nele troca na hora (LOOPER ⇄ AT comum); fora do AT, ele arma, e a próxima ida da chave pro AT troca. A troca fica guardada no pedal (vale também pra alavanca, e depois de desligar). No looper você toca a levada nos botões do pedal; quando o LED verde acender (ele entendeu a repetição), segure o último toque e a máquina assume a volta. Qualquer botão de slot para. Daqui da página dá pra entrar, tocar (os ▶) e parar, mas não pra largar: isso é o hold no pedal. Com o firmware v45.4 (sem a memória) a chave no AT liga o looper e o SHIFT armado dá o AT comum; com o v45.0 a v45.3 a página faz igual, só a alavanca do pedal é que ainda é ao contrário. Os comandos são os de sempre ("CL" é o looper, "C10" o AT comum).</p>
   <p class="note" style="margin-top:6px">AT E LOOPER (firmware v46; MUTE como tempo + hold na v49): a posição AT tem dois loopers — o AT, de uma camada, e o LOOPER, com camadas; o SHIFT troca entre os dois e o pedal guarda a escolha. Nos dois você toca a levada no pedal; quando o LED verde acender, segure o último toque e a máquina assume a volta. Com o firmware v50, se a levada tocada no AT ou no LOOPER for um dos ritmos do FR (<b>Vaneira</b> e <b>Samba</b> num timbre de bumbo — CAJON B, BUMBO 24, 22, 20, 808 ou FSA; até o firmware v51.2, em qualquer timbre —, <b>Forró</b> só no triângulo, <b>Moda</b> com os blocos e <b>Moda B</b> com os blocos e um bumbo nos dois tempos), o pedal reconhece sozinho e aplica os <b>acentos e o Swing</b>; desde a v51.2, por cima da força que você tocou (o volume do smart e a dinâmica do pad ficam), e dá pra desligar no Andamento, em <b>Ritmo no AT/LOOPER</b>. E desde a v49, um pedal em <b>00 MUTE</b> conta tempo em silêncio (vira um Tap Tempo ao vivo na tela sem mudar de modo) e serve de pedal de <b>hold</b> pra quem está tocando o PAD (tanto pra largar uma frase tocada só no PAD quanto pra lançar uma grade silenciosa e gravar camadas de PAD por cima). Com a volta tocando, o slot que está nela PARA tudo (aqui o ▶ dele vira ■) e os outros tocam por cima, como o pad. No LOOPER, o que você toca por cima vira uma CAMADA: quando o verde acender de novo, segure o último toque (ou um pedal MUTE livre), ou o shift por meio segundo, ou toque em GRAVAR CAMADA — até 3 camadas por cima da volta. O T+ e o T− mudam o andamento de tudo junto; o "Tnnn" não vale no looper.</p>
   <p class="note" style="margin-top:6px">FR (firmware v59): o ritmo de cada pedal é escolhido, como num teclado arranjador. Os cartões são os botões do pedal: Ritmo 1 e Ritmo 2 (a grade vira a lista dos ritmos: RETO, VANEIRA, SAMBA, FORRO, FORRO 2, MODA e MODA B) e Timbre 1 e Timbre 2. O timbre vem com o ritmo (VANEIRA = CAJON B, SAMBA = BUMBO 24, FORRO = TRI ABERTO, FORRO 2 = TRI ABAFADO, MODA = BLOCO L, MODA B = BLOCO H, RETO = COWBELL); só no RETO dá pra escolher outro, que toca reto. No pedal: botão 1 e 2 = o ritmo (o SHIFT volta), segurar o 1 por 1 s = TAP SOM / TAP MUDO, botão 3 e 4 = o timbre. Ao ligar sem cena: VANEIRA no pedal 1 e FORRO no pedal 2. A cena guarda os ritmos.</p>
@@ -1295,7 +1321,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Ordem das seções</button>
-    <p class="note versaoNota">StompBox Remote v23.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59)</p>
+    <p class="note versaoNota">StompBox Remote v25.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59)</p>
   </div>
 </details>
 
@@ -1608,7 +1634,7 @@ const state = { slots:{1:{},2:{},3:{},4:{}}, active:1, bpm:null, preset:null, ma
    visor não ganha o aviso). "pedido" = o "On" enviado, esperando a resposta. */
 const one = { conhecido: false, ativo: false, slot: 1, pedido: null, respondeu: false, timer: null };
 const ONE_PRAZO_MS = 1200, ONE_AVISO_MS = 500;    // v8.1: ONE_AVISO_MS do firmware v41.1 (era 1,5 s)
-let toqueCartao = { s: 0, t: 0 }; const DUPLO_MS = 400;   // v8.1 — dois toques num cartão: o slot do ONE
+let toqueCartao = { s: 0, t: 0 }; const DUPLO_MS = 400;   // v8.1 — dois toques num cartão: o slot do ONE (ATÉ A v23.0; a v24.0 escolhe com um toque)
 // v3.14 — trocas de timbre pedidas e ainda não confirmadas: { slot: {n, timer} }
 const pendentes = {};
 let bootAvisado = false;     // v3.14 — o aviso do BOOT= sai uma vez por conexão
@@ -2575,7 +2601,11 @@ function renderSlots(){
     if (oneVale() && one.slot === s) b.title = 'ONE PEDAL: o pedal 1 toca este slot';
     b.disabled = !vale;
     b.setAttribute('aria-pressed', ativo === s ? 'true' : 'false');   // v3.17 / v4.6
-    b.innerHTML = '<span class="lbl"></span><span class="num mono"></span><span class="nm"></span>';
+    b.innerHTML = '<span class="lbl"></span><span class="num mono"></span><span class="nm"></span>'
+                + (oneVale() ? '<span class="edita" title="Escolher este slot para a grade editar (o ONE não muda)"></span>' : '');
+    // v25.0 — a faixa de baixo: escolhe o slot que a grade edita (ATÉ A v25.0: em todos os modos, com a escrita abaixo)
+    // v25.1 — só com o ONE valendo (SB/AT com o ONE ligado), e sem escrita: o aceso é o slot que a grade edita
+    // b.querySelector('.edita').textContent = ativo === s ? 'editando' : 'editar';   (ATÉ A v25.0)
     b.querySelector('.lbl').textContent = nomeDoSlot(s);
     const p = pendentes[s];   // v3.14 — pedido esperando a confirmação
     b.classList.toggle('pend', !!p);
@@ -2594,12 +2624,21 @@ function renderSlots(){
     } else if (frRitmo() && !vale){
       b.title = 'No ' + RITMOS_FR[ritmoFR[s - 2]] + ' o timbre é o do ritmo — no RETO dá pra trocar';
     }
-    b.onclick = () => {
-      // v8.1 — com o ONE ligado (SB e AT), dois toques no cartão escolhem o slot que o pedal 1 toca
-      const agora = Date.now(), duplo = toqueCartao.s === s && agora - toqueCartao.t <= DUPLO_MS;
+    b.onclick = (ev) => {
+      // v25.0 — A FAIXA EDITAR (os 30 px de baixo do cartão) só escolhe o slot que a grade edita: nunca manda o ONE.
+      // v25.1 — a faixa só existe com o ONE valendo (sem ela, o toque no cartão inteiro só escolhe o slot).
+      // O resto do cartão faz o de sempre (com o ONE valendo, escolhe o slot que o pedal 1 toca, e a grade vai junto).
+      // Lida ANTES do renderSlots(), que refaz o cartão.
+      const soEdita = !!(ev && ev.target && ev.target.closest && ev.target.closest('.edita'));
+      // v8.1 — com o ONE ligado (SB e AT), dois toques no cartão escolhem o slot que o pedal 1 toca (ATÉ A v23.0)
+      // v24.0 — UM TOQUE, como os botões do pedal: com o ONE valendo, o toque no cartão escolhe o slot que o pedal 1
+      // toca, e o slot que a grade edita vai junto. Para trocar o timbre de OUTRO slot sem tirar o instrumento do ar,
+      // os números 1 a 4 na linha do título Timbres (renderEditaSlot; ATÉ A v24.0 — desde a v25.0, a faixa EDITAR
+      // do próprio cartão). Com o ONE desligado, o toque só escolhe o slot.
+      const agora = Date.now(), duplo = toqueCartao.s === s && agora - toqueCartao.t <= DUPLO_MS;   // (sem uso desde a v24.0)
       toqueCartao = duplo ? { s: 0, t: 0 } : { s: s, t: agora };
       modoSampler = false; state.active = s; renderSlots(); renderGrid();   // v3.17: slot desliga o sampler
-      if (duplo && oneVale() && oneMostrado().slot !== s) pedirOne(s);
+      if (!soEdita && oneVale() && oneMostrado().slot !== s) pedirOne(s);   // v24.0: um toque (ATÉ A v23.0: só no segundo, o "duplo"); v25.0: fora da faixa EDITAR
     };
     wrap.appendChild(b);
   });
@@ -2663,10 +2702,32 @@ function renderSlots(){
 
   renderMaisMenos();   // v4.4 — o + e − (os de cima e os do balão do modo)
   renderOne();         // v8.0 — a linha do ONE diz o timbre do slot escolhido
+  renderEditaSlot();   // v24.0 — com o ONE valendo, os números 1 a 4 na linha do título Timbres
   $('#gridTitle').textContent = modoSampler ? 'Timbres — Sampler'
     : modoPedal === '01' ? 'Timbres — o MN não usa os slots'
     : (frRitmo() && slotAtivo() <= 2) ? 'Ritmos — pedal ' + slotAtivo()   // v23.0
+    : false ? 'Timbres'                                                   // v24.0: o número aceso dizia qual slot (ATÉ A v24.0)
     : 'Timbres — ' + nomeDoSlot(slotAtivo());   // v4.6
+}
+
+/* v24.0 — O SLOT QUE A GRADE EDITA, COM O ONE VALENDO. Desde a v24.0 o toque no cartão escolhe o slot que o pedal 1
+   toca (o ONE), como os botões do pedal, e o slot da grade vai junto. Para trocar o timbre de outro slot sem mudar o
+   instrumento, os números 1 a 4 aparecem na linha do título Timbres: tocar num deles só muda o slot que a grade (e o
+   + e o −) editam, sem mandar nada ao pedal. O aceso é o slot da grade; o do ONE continua marcado no cartão (o
+   número invertido). Com o ONE desligado, no MN, no FR e no sampler, os números somem. */
+function renderEditaSlot(){
+  const box = $('#editaSlot');
+  if (!box) return;
+  // v25.0 — os números saíram de cena: quem escolhe o slot da grade é a faixa EDITAR do cartão (ATÉ A v24.0 valia
+  // oneVale() && !modoSampler). A caixa fica no HTML, sempre escondida.
+  const vale = false, ativo = slotAtivo(), noOne = oneMostrado().slot;
+  box.hidden = !vale;
+  box.querySelectorAll('button').forEach(b => {
+    const k = +b.dataset.edita;
+    b.setAttribute('aria-checked', vale && ativo === k ? 'true' : 'false');
+    b.classList.toggle('one', vale && noOne === k);
+    b.title = 'Trocar o timbre do slot ' + k + ' (' + SLOT_NAMES[k] + ')' + (noOne === k ? ', o que o pedal 1 toca' : ', sem mudar o ONE');
+  });
 }
 
 /* v4.4 / v4.6 — O + E O −, os de cima e os do balão do modo (iguais):
@@ -3856,7 +3917,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v23.0';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v25.1';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -4300,6 +4361,10 @@ faderSoPelaAlca($('#volFader'));   // v3.18
   $('#dMN').onclick = () => { if (!duoMetro) $('#chaveDuo').click(); };  // rótulo de baixo: FR
   // v8.0 — ONE PEDAL: o botão liga (no slot 1, como os 3 toques no shift) e desliga; os quatro escolhem o slot
   $('#oneBtn').onclick = () => pedirOne(oneMostrado().ativo ? 0 : 1);
+  // v24.0 — os números 1 a 4 na linha do título Timbres: só mudam o slot que a grade edita (não mandam nada)
+  document.querySelectorAll('#editaSlot button').forEach(b => b.onclick = () => {
+    modoSampler = false; state.active = +b.dataset.edita; renderSlots(); renderGrid();
+  });
   document.querySelectorAll('#oneSlots button').forEach(b => b.onclick = () => {
     const alvo = +b.dataset.one, v = oneMostrado();
     if (v.ativo && v.slot === alvo && one.pedido == null) return;   // já é este
