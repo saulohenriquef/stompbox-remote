@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v25.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN"
+ STOMPBOX REMOTE — v26.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -43,7 +43,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v25.1_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v26.1_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -377,8 +377,8 @@ h2.fechado .seta{transform:rotate(-90deg)}
 .tim.mute.cur .t{color:var(--sobreCor)}
 .slot.mudo .num,.slot.mudo .nm{color:var(--red)}
 /* v3.15 — botão MUTE do volume geral */
-#mMute{width:auto;padding:0 12px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#ffb3b9;border-color:var(--muteBorda);background:var(--muteFundo)}
-#mMute.on{background:var(--red);border-color:var(--red);color:var(--sobreCor);box-shadow:0 0 12px rgba(255,92,104,.45)}
+#mMute,#vgMute{width:auto;padding:0 12px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#ffb3b9;border-color:var(--muteBorda);background:var(--muteFundo)}
+#mMute.on,#vgMute.on{background:var(--red);border-color:var(--red);color:var(--sobreCor);box-shadow:0 0 12px rgba(255,92,104,.45)}
 /* v3.15 — balão da cena */
 .box.cena::before{content:"CENA"}
 .cenaTxt{font-size:13px;margin:0 0 4px;color:var(--textoItem)}
@@ -979,6 +979,106 @@ h2 .editaSlot button.one{text-decoration:underline;text-underline-offset:2px}   
 .orderRow .alca{width:26px;height:32px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--dim);cursor:grab;touch-action:none;flex:none;user-select:none;-webkit-user-select:none}
 .orderRow.arrastando{border-color:var(--blue);background:var(--ordemSelFundo);box-shadow:0 6px 18px rgba(0,0,0,.45);position:relative;z-index:1}
 .orderRow.arrastando .alca{cursor:grabbing}
+/* v26.0 — OCULTAR SEÇÕES: o olho de cada linha da janela das seções, e a seção oculta some da página */
+.secaoOculta{display:none !important}
+.orderRow .olho{color:var(--ink)}
+.orderRow .olho svg{display:block;margin:auto}
+.orderRow .olho[aria-pressed="false"]{color:var(--muted);border-style:dashed}
+.orderRow.oculta .nome{opacity:.45;text-decoration:line-through}
+.orderRow.oculta .num{opacity:.45}
+.secoesAviso{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 2px 0;font-size:11px;color:var(--dim)}
+.secoesAviso[hidden]{display:none}
+#secoesAvisoBtn{font-size:11px;color:#7199bb;border-bottom:1px solid var(--linkBorda);padding:0}
+/* v26.0 — O VOLUME GERAL PELA BARRA DE STATUS: o "V12" vira botão e abre a janela do volume geral */
+#sbVol{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#sbVol:active{filter:brightness(1.25)}
+#volGeralDlg .volTopo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#volGeralDlg h3{margin:0}
+#vgFechar{width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:17px;flex:0 0 auto}
+#volGeralDlg .fader-zone{margin-top:8px}
+/* v26.0 — O PAINEL: o resumo da StompBox (o modo, o volume geral, o andamento, o ONE PEDAL e o PAD) */
+.box.painel::before{content:"RESUMO"}
+.pnTit{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.pnTopo{display:flex;align-items:baseline;gap:8px;min-width:0;margin-bottom:7px;padding-right:44px}
+#pnModoNome{font-size:14px;font-weight:600;color:var(--leituraForte);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pnModos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.pnModos button{height:38px;border:1px solid var(--ctrlBorda);border-radius:7px;background:var(--ctrlFundo);color:var(--ctrlTexto);font-size:13px;font-weight:700;letter-spacing:.04em}
+.pnModos button[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:var(--sobreCor)}
+.pnModos.pend button[aria-checked="true"]{opacity:.55}
+.pnGrade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+.pnCartao{border:1px solid var(--line);border-radius:8px;padding:8px;background:rgba(127,127,127,.05);display:flex;flex-direction:column;gap:4px;min-width:0}
+.pnLeitura{font-size:24px;font-weight:500;line-height:1.1;color:var(--leituraForte);white-space:nowrap}
+.pnLeitura small{font-size:11px;color:var(--muted);margin-left:4px;font-weight:600}
+.pnLeitura.mudo{color:var(--red)}
+#pnVolVal{cursor:pointer;align-self:flex-start}
+.pnSub{font-size:10px;color:var(--muted);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:13px}
+.pnBtns{display:flex;gap:5px;margin-top:2px}
+.pnBtns button{flex:1;height:38px;min-width:0;border:1px solid var(--bordaBotao);border-radius:7px;background:var(--headBotaoFundo);color:var(--headBotaoTexto);font-size:18px}
+.pnBtns button:active{background:var(--headBotaoAtivo);border-color:var(--headBotaoAtivoBorda)}
+.pnBtns .pnPalavra{flex:1.8;font-size:11px;font-weight:700;letter-spacing:.03em;padding:0 2px}
+#pnMute{color:#ffb3b9;border-color:var(--muteBorda);background:var(--muteFundo)}
+#pnMute.on{background:var(--red);border-color:var(--red);color:var(--sobreCor)}
+#pnTap{border-color:#347bb2;color:#bfe2ff;background:#1b3b55}
+.pnCartao .oneBtn{align-self:stretch;justify-content:center;height:38px;margin-top:auto}
+.pnCartao.pend .oneBtn{opacity:.55}
+/* v26.0 — A CENA EM QUATRO CARTÕES: neste celular, no pedal, o arquivo de backup e o firmware */
+.cenaCartao{border:1px solid var(--line);border-radius:8px;padding:10px;background:rgba(127,127,127,.05)}
+.cenaCartao + .cenaCartao{margin-top:9px}
+.box.cena > .cenaCartao:first-of-type{margin-top:12px}
+.cenaCartaoTit{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.cenaCartaoSub{font-size:11px;color:var(--muted);margin:3px 0 8px;line-height:1.35}
+.cenaItem + .cenaItem{border-top:1px solid var(--line);margin-top:10px;padding-top:9px}
+.cenaItemTit{font-size:12px;font-weight:600;color:var(--textoItem)}
+.cenaItem .cenaBtns{margin-top:6px}
+.cenaBtns .btn.perigo{flex:none;color:var(--red);border-color:var(--red);background:transparent}
+.cenaLinks{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:9px}
+.cenaLinks #cenaLimpar{margin-top:0}
+#cenaVer.cenaLink{background:none;border:none;color:#7199bb;font-size:12px;text-decoration:underline;padding:0}
+.cenaCartao .btn.inteiro{width:100%;margin-top:7px}
+.cenaCartao #backupInfo{margin-top:0}
+details.ajuda{margin-top:8px}
+details.ajuda summary{font-size:11px;color:var(--dim);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:5px}
+details.ajuda summary::-webkit-details-marker{display:none}
+details.ajuda summary::before{content:"ⓘ";font-size:12px}
+details.ajuda[open] summary{margin-bottom:5px}
+details.ajuda .note + .note{margin-top:6px}
+body.semInstrucoes details.ajuda{display:none}
+/* v26.1 — TIMBRES EM TRÊS TOQUES: só a grade (a ordem e as colunas escondidas) ou tudo; aberto com tudo, a seta vira pra cima (o próximo toque fecha) */
+.opcaoOculta{display:none !important}
+h2.completo .seta{transform:rotate(180deg)}
+/* v26.1 — OCULTAR OS TÍTULOS DAS SEÇÕES (a caixinha no fim da página): o título da seção aberta vira só um
+   espaço de 10 px; a seção fechada some inteira (o título e o conteúdo, que já estava recolhido). O Console
+   fechado também some, e aberto fica sem a linha do título. */
+body.semTitulos h2[data-rec]{display:block;height:0;min-height:0;margin:10px 0 0;padding:0;border:0;overflow:hidden;visibility:hidden}
+body.semTitulos h2[data-rec].fechado{display:none}
+body.semTitulos details.panel:not([open]){display:none}
+body.semTitulos details.panel > summary{display:none}
+body.semTitulos details.panel .body{padding-top:11px}
+.fimPagina{margin:16px 2px 6px;font-size:12px;color:var(--dim)}
+/* v26.1 — O BPM DIGITADO NO PAINEL: o número do andamento é um campo */
+.pnBpmCampo{display:flex;align-items:baseline;gap:0;cursor:text}
+#pnBpmInput{width:3.4ch;font:inherit;font-size:24px;line-height:1.1;color:var(--leituraForte);background:transparent;border:0;border-bottom:1px dashed var(--line2);border-radius:0;padding:0;margin:0;-moz-appearance:textfield;appearance:textfield}
+#pnBpmInput::-webkit-outer-spin-button,#pnBpmInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#pnBpmInput:focus{outline:none;border-bottom:1px solid var(--blue)}
+#pnBpmInput::placeholder{color:var(--leituraForte);opacity:1}
+/* v26.1 — A TABELA DOS COMANDOS DE DIAGNÓSTICO E DE CONSULTA (no Console e ajustes) */
+.diagBloco{border-top:1px solid var(--line);padding-top:9px}
+.diagTit{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.diagBloco > .note{margin:3px 0 2px}
+.diagGrupo{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:9px 0 2px}
+.diagLinha{display:grid;grid-template-columns:62px minmax(0,1fr);gap:3px 8px;align-items:center;padding:3px 0;border-bottom:1px solid color-mix(in srgb, var(--line) 55%, transparent 45%)}
+.diagCmd{height:30px;border:1px solid var(--ctrlBorda);border-radius:6px;background:var(--ctrlFundo);color:var(--ink);font-size:12px;font-weight:700;letter-spacing:0;padding:0 2px;white-space:nowrap;display:flex;align-items:center;justify-content:center}
+button.diagCmd:active{background:var(--headBotaoAtivo);border-color:var(--headBotaoAtivoBorda)}
+.diagCmd.diagRot{border-style:dashed;color:var(--dim);font-weight:600}
+.diagDesc{font-size:11px;color:var(--textoItem);line-height:1.3}
+.diagLS{display:flex;gap:5px;margin-top:4px}
+.diagLS button{width:38px;height:28px;border:1px solid var(--ctrlBorda);border-radius:6px;background:var(--ctrlFundo);color:var(--ink);font-size:12px;font-weight:700}
+.diagLS button:active{background:var(--headBotaoAtivo)}
+.diagResp{grid-column:1/-1;margin:2px 0 3px;padding:6px 8px;background:var(--logFundo);border:1px solid var(--logBorda);border-radius:6px;font-size:11px;line-height:1.35;color:#62b7ff;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto}
+.diagResp[hidden]{display:none}
+.diagResp.vazio{color:var(--muted)}
+.diagBloco details.ajuda .note{font-size:10.5px}
+.panel details.ajuda summary{padding:0;text-transform:none;letter-spacing:0;font-size:11px;color:var(--dim)}   /* o .panel summary (o título do Console) não vale aqui */
 </style>
 <script>
 /* v4.3 — tema antes de pintar ("escuro" é o padrão).
@@ -999,7 +1099,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <span class="dot" id="dot"></span>
     <span id="status">Desconectado</span>
     <button class="temaBtn" id="btnTema" aria-label="Alternar modo claro e escuro" title="Modo claro / escuro">◐</button>
-    <span class="sbar" id="sbar"><span class="chip mono" id="sbModo">--</span><span class="chip mono" id="sbOne" hidden>ONE</span><span class="chip mono" id="sbVol">V--</span><span class="chip mono bt" id="sbBt" hidden>BT</span><span class="chip mono off" id="sbOff" hidden>OFFLINE</span></span>
+    <span class="sbar" id="sbar"><span class="chip mono" id="sbModo">--</span><span class="chip mono" id="sbOne" hidden>ONE</span><span class="chip mono" id="sbVol" role="button" tabindex="0" title="Volume geral" aria-label="Volume geral: tocar abre o fader">V--</span><span class="chip mono bt" id="sbBt" hidden>BT</span><span class="chip mono off" id="sbOff" hidden>OFFLINE</span></span>
     <button class="btn primary" id="btnConn">Conectar</button>
   </header>
   <section class="slots" id="slots"></section>
@@ -1015,6 +1115,43 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <span class="rotaMN" hidden><button data-rota="0" aria-label="Rota do click: MUDO">MUDO</button><button data-rota="1" aria-label="Rota do click: CLICK LR">LR</button><button data-rota="2" aria-label="Rota do click: CLICK L">L</button></span>
   <button data-nudge="+" aria-label="Próximo timbre">+</button>
 </div>
+
+<!-- v26.0 — O PAINEL: o resumo da StompBox, com os botões principais (os mesmos comandos dos balões de sempre) -->
+<h2 data-rec="painel">Painel</h2>
+<section class="box painel" id="painel">
+  <div class="pnTopo"><span class="pnTit">Modo</span><b id="pnModoNome">—</b></div>
+  <div class="pnModos" id="pnModos" role="radiogroup" aria-label="Modo da StompBox">
+    <button type="button" data-pn-modo="AT" role="radio" aria-checked="false">AT</button>
+    <button type="button" data-pn-modo="LP" role="radio" aria-checked="false" title="Looper">LP</button>
+    <button type="button" data-pn-modo="SB" role="radio" aria-checked="false">SB</button>
+    <button type="button" data-pn-modo="MN" role="radio" aria-checked="false">MN</button>
+    <button type="button" data-pn-modo="FR" role="radio" aria-checked="false">FR</button>
+  </div>
+  <div class="pnGrade">
+    <div class="pnCartao" id="pnVol">
+      <span class="pnTit">Volume geral</span>
+      <b class="pnLeitura mono" id="pnVolVal" role="button" tabindex="0" title="Abrir o fader do volume geral">—</b>
+      <i class="pnSub" id="pnVolSub">nível de 1 a 16</i>
+      <div class="pnBtns"><button type="button" data-m="-" aria-label="Abaixar volume geral">–</button><button type="button" data-m="+" aria-label="Aumentar volume geral">+</button><button type="button" class="pnPalavra" id="pnMute" aria-pressed="false" aria-label="Mudo geral">MUTE</button></div>
+    </div>
+    <div class="pnCartao" id="pnTempo">
+      <span class="pnTit">Andamento</span>
+      <label class="pnLeitura mono pnBpmCampo"><input type="number" id="pnBpmInput" min="30" max="300" step="1" inputmode="numeric" enterkeyhint="send" placeholder="—" aria-label="Andamento em BPM: digite e envie"><small>BPM</small></label>   <!-- v26.1: digita o BPM (ATÉ A v26.0: <span id="pnBpm">, só de leitura) -->
+      <i class="pnSub" id="pnSwing">swing 0%</i>
+      <div class="pnBtns"><button type="button" data-bpm="-" aria-label="Menos 1 BPM">–</button><button type="button" data-bpm="+" aria-label="Mais 1 BPM">+</button><button type="button" class="pnPalavra" id="pnTap">TAP</button></div>
+    </div>
+    <div class="pnCartao" id="pnOne">
+      <span class="pnTit">ONE PEDAL</span>
+      <i class="pnSub" id="pnOneSub">—</i>
+      <button type="button" class="oneBtn" id="pnOneBtn" aria-pressed="false" aria-label="ONE PEDAL"><span class="oneLuz" aria-hidden="true"></span>DESLIGADO</button>
+    </div>
+    <div class="pnCartao" id="pnPad">
+      <span class="pnTit">Pad</span>
+      <i class="pnSub" id="pnPadSub">—</i>
+      <button type="button" class="oneBtn" id="pnPadBtn" aria-pressed="false" aria-label="PAD" disabled><span class="oneLuz" aria-hidden="true"></span>PAD</button>
+    </div>
+  </div>
+</section>
 
 <h2 data-rec="favoritos"><span>Favoritos</span><button id="editFav">editar favoritos</button></h2>
 <section class="favbar" id="favbar"></section>
@@ -1296,69 +1433,75 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <p class="note" style="margin-top:6px">MIX E SMART (firmware v59): eles não têm mais volume próprio — cada peça toca no volume dela, que vale pra tudo (sozinha, no mix e no smart). Com um mix ou smart no slot, aparece um fader por peça; o de baixo (🔗) leva as duas juntas, na mesma proporção. Segurar o nome na grade abre os mesmos faders.</p>
 </section>
 
-<details class="panel">
-  <summary>Console e ajustes</summary>
-  <div class="body">
-    <p class="statusEco"><span class="dot" id="dotEco"></span><span id="statusEco">Desconectado</span></p>
-    <div id="log"></div>
-    <div class="row">
-      <input type="text" id="cmd" placeholder="comando manual, ex. 312" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button class="btn" id="cmdSend">Enviar</button>
-    </div>
-    <div class="row">
-      <label for="term">Fim de linha enviado</label>
-      <select id="term">
-        <option value="">nenhum</option>
-        <option value="\n">LF (\n)</option>
-        <option value="\r\n">CR+LF (\r\n)</option>
-      </select>
-    </div>
-    <div class="row">
-      <label for="pinBT">PIN do Bluetooth</label>
-      <input type="password" id="pinBT" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="····" style="max-width:7em">
-      <button class="btn" id="pinSalvar">Salvar PIN</button>
-    </div>
-    <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
-    <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
-    <button class="btn" id="secoesAbrir" style="width:100%">Ordem das seções</button>
-    <p class="note versaoNota">StompBox Remote v25.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59)</p>
-  </div>
-</details>
-
 <h2 data-rec="cena">Cena</h2>
 <section class="box cena">
-  <p class="cenaTxt" id="cenaResumo">Nenhuma cena salva.</p>
-  <p class="note" id="cenaMesa"></p>
-  <div class="cenaBtns">
-    <button class="btn" id="cenaSalvar">Salvar cena</button>
-    <button class="btn primary" id="cenaCarregar">Carregar cena</button>
+  <!-- v26.0 — A CENA ARRUMADA EM QUATRO CARTÕES: neste celular, no pedal, o arquivo de backup e o firmware e o catálogo.
+       Os ids e o que cada botão faz não mudaram; os textos de antes foram, iguais, para o "como funciona" de cada cartão.
+       ATÉ A v25.1 era tudo um bloco só, nesta ordem: a cena da página, o "Restaurar do arquivo", o "esquecer volumes
+       alterados", os volumes gravados no pedal, a cena na inicialização do pedal e o firmware e o catálogo. -->
+  <div class="cenaCartao">
+    <div class="cenaCartaoTit">Neste celular</div>
+    <p class="cenaCartaoSub">A cena da página: os timbres dos 4 slots, o volume geral e os volumes de timbre mudados aqui.</p>
+    <p class="cenaTxt" id="cenaResumo">Nenhuma cena salva.</p>
+    <p class="note" id="cenaMesa"></p>
+    <div class="cenaBtns">
+      <button class="btn" id="cenaSalvar">Salvar cena</button>
+      <button class="btn primary" id="cenaCarregar">Carregar cena</button>
+    </div>
+    <div class="cenaLinks">
+      <button class="cenaLink" id="cenaVer">ver a cena salva</button>
+      <button id="cenaLimpar">esquecer volumes alterados</button>
+    </div>
+    <details class="ajuda"><summary>como funciona</summary>
+      <p class="note">Guarda os timbres dos 4 slots, o volume geral e só os volumes de timbre mudados pela página. Os slots só trocam no modo 00.</p>
+    </details>
   </div>
-  <button class="btn" id="cenaVer" style="width:100%;margin-top:7px">Ver cena salva</button>
-  <button class="btn" id="backupRestaurar" style="width:100%;margin-top:7px">Restaurar do arquivo</button>
-  <input type="file" id="backupArquivo" style="display:none">
-  <p id="backupInfo"></p>
-  <button id="cenaLimpar">esquecer volumes alterados</button>
-  <p class="note" style="margin-top:8px">Guarda os timbres dos 4 slots, o volume geral e só os volumes de timbre mudados pela página. Os slots só trocam no modo 00.</p>
-  <p class="note" style="margin-top:6px">Salvar cena também salva no celular, na pasta Download, um arquivo com todas as configurações da página: catálogo, presets, categorias, favoritos, ordem, repertório e a cena. Se os dados do navegador se perderem, ou num celular novo, toque em "Restaurar do arquivo" e escolha o arquivo mais novo.</p>
-  <button class="btn" id="gravarVolumes" style="width:100%;margin-top:10px">Gravar volumes no pedal</button>
-  <button class="btn" id="apagarVolumes" style="width:100%;margin-top:6px;color:var(--red);border-color:var(--red);background:transparent">Apagar volumes gravados</button>
-  <p id="volGravInfo"></p>
-  <p class="note" style="margin-top:6px">Grava na flash do pedal os volumes de timbre diferentes da tabela do firmware — eles valem ao ligar, sem celular. "Apagar" tira todos da flash e volta os volumes aos da tabela na hora. Os dois cortam o som do pedal por um instante: use entre músicas. Gravar precisa do firmware v38; apagar, da v38.1.</p>
   <!-- v13.0 — CENA DE INICIALIZAÇÃO NO FIRMWARE DO PEDAL ("CS" e "CX", firmware v48) -->
-  <div class="catPedal">
-    <div class="catPedalTit">Cena na inicialização do pedal</div>
-    <button class="btn primary" id="gravarCenaPedal" style="width:100%;margin-top:7px">Gravar cena no pedal</button>
-    <button class="btn" id="apagarCenaPedal" style="width:100%;margin-top:6px;color:var(--red);border-color:var(--red);background:transparent">Apagar cena do pedal</button>
-    <p id="cenaPedalInfo"></p>
-    <p class="note" style="margin-top:6px">Grava na flash (NVS) exatamente o estado completo de palco da StompBox — os 6 slots (4 principais + os 2 do FR; com o firmware v59, também o ritmo de cada pedal no FR), modo atual (SB, MN, AT, LP ou FR), escolha SHIFT do AT, ONE PEDAL, PAD ON/OFF, submodos (rota do click e TAP SOM), volume geral (inclusive MUTE), todos os 35 volumes de timbre ao vivo, o Swing e o BPM armado — para que ao ligar ela já abra direto nesse estado, sem celular. "Apagar" tira a cena da flash sem desmontar o som de agora (no próximo boot volta ao padrão das chaves). Os dois cortam o som por um instante: use entre músicas. Precisa do firmware v48.</p>
+  <div class="cenaCartao">
+    <div class="cenaCartaoTit">No pedal</div>
+    <p class="cenaCartaoSub">Fica na flash da StompBox e vale ao ligar, sem celular. Gravar e apagar cortam o som por um instante: use entre músicas.</p>
+    <div class="cenaItem">
+      <div class="cenaItemTit">Cena na inicialização</div>
+      <div class="cenaBtns">
+        <button class="btn primary" id="gravarCenaPedal">Gravar cena no pedal</button>
+        <button class="btn perigo" id="apagarCenaPedal" aria-label="Apagar cena do pedal">Apagar</button>
+      </div>
+      <p id="cenaPedalInfo"></p>
+    </div>
+    <div class="cenaItem">
+      <div class="cenaItemTit">Volumes de timbre</div>
+      <div class="cenaBtns">
+        <button class="btn" id="gravarVolumes">Gravar volumes no pedal</button>
+        <button class="btn perigo" id="apagarVolumes" aria-label="Apagar volumes gravados">Apagar</button>
+      </div>
+      <p id="volGravInfo"></p>
+    </div>
+    <details class="ajuda"><summary>como funciona</summary>
+      <p class="note">Grava na flash (NVS) exatamente o estado completo de palco da StompBox — os 6 slots (4 principais + os 2 do FR; com o firmware v59, também o ritmo de cada pedal no FR), modo atual (SB, MN, AT, LP ou FR), escolha SHIFT do AT, ONE PEDAL, PAD ON/OFF, submodos (rota do click e TAP SOM), volume geral (inclusive MUTE), todos os 35 volumes de timbre ao vivo, o Swing e o BPM armado — para que ao ligar ela já abra direto nesse estado, sem celular. "Apagar" tira a cena da flash sem desmontar o som de agora (no próximo boot volta ao padrão das chaves). Os dois cortam o som por um instante: use entre músicas. Precisa do firmware v48.</p>
+      <p class="note">Grava na flash do pedal os volumes de timbre diferentes da tabela do firmware — eles valem ao ligar, sem celular. "Apagar" tira todos da flash e volta os volumes aos da tabela na hora. Os dois cortam o som do pedal por um instante: use entre músicas. Gravar precisa do firmware v38; apagar, da v38.1.</p>
+    </details>
+  </div>
+  <!-- v7.0 — O ARQUIVO COM TODAS AS CONFIGURAÇÕES (baixa junto a cada "Salvar cena") -->
+  <div class="cenaCartao">
+    <div class="cenaCartaoTit">Arquivo de backup</div>
+    <p class="cenaCartaoSub">Todas as configurações da página num arquivo, baixado a cada "Salvar cena".</p>
+    <p id="backupInfo"></p>
+    <button class="btn inteiro" id="backupRestaurar">Restaurar do arquivo</button>
+    <input type="file" id="backupArquivo" style="display:none">
+    <details class="ajuda"><summary>como funciona</summary>
+      <p class="note">Salvar cena também salva no celular, na pasta Download, um arquivo com todas as configurações da página: catálogo, presets, categorias, favoritos, ordem, repertório e a cena. Se os dados do navegador se perderem, ou num celular novo, toque em "Restaurar do arquivo" e escolha o arquivo mais novo.</p>
+    </details>
   </div>
   <!-- v9.0 — FIRMWARE E CATÁLOGO DO PEDAL ("VER?" e "K?", firmware v42) -->
-  <div class="catPedal">
-    <div class="catPedalTit">Firmware e catálogo do pedal</div>
+  <div class="cenaCartao">
+    <div class="cenaCartaoTit">Firmware e catálogo do pedal</div>
+    <p class="cenaCartaoSub">O que o pedal diz de si: a versão do firmware e o catálogo dos timbres.</p>
     <p class="cenaTxt" id="catPedalInfo">—</p>
     <p id="catPedalAviso" hidden></p>
-    <button class="btn" id="catPedalLer" style="width:100%;margin-top:7px">Ler versão e catálogo do pedal</button>
-    <p class="note" style="margin-top:6px">Ao conectar, a página só pede o estado e o volume. Este botão pergunta a versão do firmware ("VER?") e pede o catálogo ao pedal ("K?"): nomes, nomes curtos, volumes da tabela, rótulos dos smart e presets — toque nele depois de gravar outro firmware (até lá vale a versão da última leitura). O visor e o modo offline desenham com ele, e timbre novo entra na grade com o nome do pedal — os nomes que você editou no catálogo da página continuam valendo. Precisa do firmware v42.</p>
+    <button class="btn inteiro" id="catPedalLer">Ler versão e catálogo do pedal</button>
+    <details class="ajuda"><summary>como funciona</summary>
+      <p class="note">Ao conectar, a página só pede o estado e o volume. Este botão pergunta a versão do firmware ("VER?") e pede o catálogo ao pedal ("K?"): nomes, nomes curtos, volumes da tabela, rótulos dos smart e presets — toque nele depois de gravar outro firmware (até lá vale a versão da última leitura). O visor e o modo offline desenham com ele, e timbre novo entra na grade com o nome do pedal — os nomes que você editou no catálogo da página continuam valendo. Precisa do firmware v42.</p>
+    </details>
   </div>
 </section>
 
@@ -1397,14 +1540,61 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <p class="note" style="margin-top:8px">Cada número muda no pedal assim que você sai do campo — bata no pad e confira. Mudar não grava: desligou, volta. "Gravar" põe na flash só o que é diferente do código, e vale ao ligar. "Voltar aos valores do código" apaga a calibração gravada e volta aos números do firmware na hora. Gravar e apagar cortam o som por um instante: use entre músicas. Com o firmware v49, o botão <b>PAD</b> aqui em cima ativa e desativa o pad na hora sem reiniciar (em firmwares anteriores, ligue segurando o botão 3 ou entre no modo calibração). O limiar deve ficar abaixo da "mais fraca", senão o começo da régua de volume nunca soa. Precisa do firmware v42.</p>
 </section>
 
+<!-- v26.1 — O CONSOLE E AJUSTES É A ÚLTIMA SEÇÃO POR PADRÃO (ATÉ A v26.0 ficava entre o Volume por timbre e a Cena).
+     A ordem padrão é a deste HTML; quem guardou uma ordem continua com a dela ("Como veio" volta a esta). -->
+<details class="panel">
+  <summary>Console e ajustes</summary>
+  <div class="body">
+    <p class="statusEco"><span class="dot" id="dotEco"></span><span id="statusEco">Desconectado</span></p>
+    <div id="log"></div>
+    <div class="row">
+      <input type="text" id="cmd" placeholder="comando manual, ex. 312" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn" id="cmdSend">Enviar</button>
+    </div>
+    <!-- v26.1 — A TABELA DOS COMANDOS DE DIAGNÓSTICO E DE CONSULTA: um toque manda (como o comando manual), e a resposta aparece embaixo da linha e no registro -->
+    <div class="diagBloco" id="diagBloco">
+      <div class="diagTit">Comandos de diagnóstico e consulta</div>
+      <p class="note">Toque no comando para mandar. A resposta aparece embaixo dele, e no registro aqui em cima.</p>
+      <div class="diagTabela" id="diagTabela"></div>
+      <details class="ajuda"><summary>o que diz cada linha do AUD?</summary>
+        <p class="note"><b>AUD=n</b> — quantas paradas do áudio houve (0 = nenhuma). <b>AUD2</b> a <b>AUD8</b> — os detalhes da última parada (só se houve).</p>
+        <p class="note"><b>AUDK N= R= D=</b> — os cutucões do vigia desde o boot: o N tem de ficar 0.</p>
+        <p class="note"><b>AUDB R= P= C=</b> — mensagens do Bluetooth recusadas, perdidas e sem lugar na fila: o P e o C têm de ficar 0. <b>AUDR D=</b> — comandos que não couberam na fila de entrada: tem de ficar 0.</p>
+        <p class="note"><b>AUDT X= M=</b> — o envio da tela, o mais lento e a média, em µs (~3.000: a displaytask não vale). <b>AUDA X= M=</b> — o bloco de áudio, em µs (ele dura ~363 µs: perto disso, o som picotaria).</p>
+        <p class="note"><b>AUDL W= F= M=</b> — escritas do som na saída que demoraram (o M é a mais lenta, em ms). <b>AUDN</b> — o núcleo e as prioridades agora. <b>AUD9</b> — a versão do ESP-IDF.</p>
+        <p class="note"><b>AUDP N= G=</b> — o limitador: quantas vezes entrou desde o boot e o menor ganho, em % (100 = nunca agiu). <b>AUDU U=</b> — os segundos de ligado agora.</p>
+      </details>
+    </div>
+    <div class="row">
+      <label for="term">Fim de linha enviado</label>
+      <select id="term">
+        <option value="">nenhum</option>
+        <option value="\n">LF (\n)</option>
+        <option value="\r\n">CR+LF (\r\n)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="pinBT">PIN do Bluetooth</label>
+      <input type="password" id="pinBT" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="····" style="max-width:7em">
+      <button class="btn" id="pinSalvar">Salvar PIN</button>
+    </div>
+    <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
+    <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
+    <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
+    <p class="note versaoNota">StompBox Remote v26.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59)</p>
+  </div>
+</details>
+
 <div id="fimDasSecoes" hidden></div>   <!-- v9.1 — as seções reordenadas ficam antes daqui -->
+<p class="secoesAviso" id="secoesAviso" hidden><span id="secoesAvisoTxt"></span><button type="button" id="secoesAvisoBtn">mostrar ou organizar</button></p>   <!-- v26.0 -->
+<label class="opcaoLinha fimPagina"><input type="checkbox" id="optSemTitulos"> Ocultar os títulos das seções (as fechadas somem)</label>   <!-- v26.1 -->
 
 <dialog id="secoesDlg">
-  <h3>Ordem das seções</h3>
-  <p class="note">Arraste pela alça (≡) ou use as setas. O topo (barra, cartões dos slots e o – / +) fica sempre em cima. A ordem fica guardada neste aparelho e vai junto no arquivo de backup.</p>
+  <h3>Seções</h3>
+  <p class="note">Arraste pela alça (≡) ou use as setas. O olho mostra ou oculta a seção (o Console fica sempre: é nele que está este botão). O topo (barra, cartões dos slots e o – / +) fica sempre em cima. A ordem e as ocultas ficam guardadas neste aparelho e vão junto no arquivo de backup.</p>
   <div id="secoesLista"></div>
   <div class="dlgbar">
-    <button class="btn" id="secoesPadrao">Ordem original</button>
+    <button class="btn" id="secoesPadrao">Como veio</button>
     <button class="btn" id="secoesCancelar">Cancelar</button>
     <button class="btn primary" id="secoesSalvar">Salvar</button>
   </div>
@@ -1433,6 +1623,23 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <div class="scale"><span>1</span><span id="volNow" class="mono">—</span><span>256</span></div>
   <p class="note" id="volNota">Lendo o volume no pedal…</p>
   <button class="btn primary" id="volTocar">▶ Tocar</button>
+</dialog>
+
+<!-- v26.0 — A JANELA DO VOLUME GERAL: abre tocando no "V" da barra de status (ou no número do Painel) -->
+<dialog id="volGeralDlg">
+  <div class="volTopo">
+    <h3>Volume geral</h3>
+    <button id="vgFechar" aria-label="Fechar">✕</button>
+  </div>
+  <div class="head">
+    <button data-m="-" aria-label="Abaixar volume geral">–</button>
+    <div class="read"><b class="mono" id="vgVal">—</b><i id="vgDb">nível de 1 a 16</i></div>
+    <button data-m="+" aria-label="Aumentar volume geral">+</button>
+    <button id="vgMute" aria-pressed="false" aria-label="Mudo geral">MUTE</button>
+  </div>
+  <div class="fader-zone"><div class="level-markers"></div><input type="range" class="fader" id="vgFader" min="1" max="16" step="1" value="16" aria-label="Volume geral"></div>
+  <div class="ticks" id="vgTicks"></div>
+  <div class="scale"><span>1 · −15 dB</span><span>16 · 0 dB</span></div>
 </dialog>
 
 <dialog id="cenaDlg">
@@ -2052,6 +2259,7 @@ function renderBarraStatus(){
   v.classList.toggle('mudo', state.master === 0);
   $('#sbBt').hidden = !rx || offline.ativo;
   $('#sbOff').hidden = !offline.ativo;   // v6.1
+  renderPainel();   // v26.0
 }
 function setStatus(txt, kind){
   statusBase = { txt: txt, kind: kind || '' };
@@ -2237,6 +2445,7 @@ function onNotify(ev){
 
 function handleLine(line){
   log('← ' + line, 'rx');   // v18.0: tudo aparece, o catálogo inteiro também (até a v17.0 virava uma linha só)
+  diagCaptura(line);        // v26.1 — a resposta embaixo da linha da tabela de diagnóstico (como chegou)
   line = trocarNumerosDaLinha(line, idDoVisor);   // v17.0 — o número do visor do pedal vira a identidade (o log fica como chegou)
   conferirEsperas(line);   // v3.15 — o carregamento da cena espera respostas
   visorLinha(line);        // v5.0 — BPM, avisos e trocas de modo pro visor simulado
@@ -3066,6 +3275,7 @@ function renderLooper(){
     : (modoPedal === '10' && modoLooper ? 'LOOPER ligado — toque a levada no pedal; com o LED verde, segure o último toque. Pro ' + AT + ': toque aqui e depois na chave AT'
        : 'A chave no AT liga o LOOPER; toque aqui antes pra entrar no ' + AT);
   renderVolta();   // v11.0
+  renderPainel();   // v26.0 — o LP do Painel
 }
 // v11.0 — A VOLTA E AS CAMADAS (firmware v46): o que está acontecendo, embaixo do SHIFT, e o GRAVAR CAMADA
 function renderVolta(){
@@ -3151,6 +3361,7 @@ function renderOne(){
                     : 'Ligado, guardado — vale no SB e no AT (slot ' + v.slot + ', ' + SLOT_NAMES[v.slot] + ')';
   }
   $('#oneInfo').textContent = info;
+  renderPainel();   // v26.0
 }
 
 /* v3.17 — SAMPLER: toca o timbre n na hora ("Ann", firmware v36), direto
@@ -3363,7 +3574,7 @@ function renderSortBar(){
   $('#editCats').style.display = (SORT_MODE === 'categoria') ? '' : 'none';   // v4.4
 }
 
-function renderTempo(){ const bpm = state.bpm ? state.bpm : null; $('#bpmVal').textContent = bpm || '—'; if (bpm) $('#bpmInput').value = bpm; $('#bpmRot').textContent = 'BPM'; }
+function renderTempo(){ const bpm = state.bpm ? state.bpm : null; $('#bpmVal').textContent = bpm || '—'; if (bpm) $('#bpmInput').value = bpm; $('#bpmRot').textContent = 'BPM'; renderPainel(); }   // v26.0: + o Painel
 
 /* v4.0 — TAPS DO PEDAL NO ANDAMENTO. No metrônomo com click pelo BT, o pedal
    manda "TAP" a cada pisada. A página mede a frase (média de todos os
@@ -3401,6 +3612,14 @@ function renderMaster(){
   b.classList.toggle('on', mudo);
   b.setAttribute('aria-pressed', mudo ? 'true' : 'false');
   pintarFader('mFader');
+  // v26.0 — a janela do volume geral (o V da barra de status) mostra o mesmo
+  const vg = $('#vgVal');
+  if (vg){
+    vg.textContent = $('#mVal').textContent; $('#vgDb').textContent = $('#mDb').textContent;
+    if (state.master && !$('#vgFader').dataset.arrasto) $('#vgFader').value = state.master;
+    $('#vgMute').classList.toggle('on', mudo); $('#vgMute').setAttribute('aria-pressed', mudo ? 'true' : 'false');
+    pintarFader('vgFader');
+  }
   renderBarraStatus();   // v3.19
 }
 
@@ -3917,7 +4136,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v25.1';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v26.1';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -4077,6 +4296,88 @@ $('#pinSalvar').onclick = () => {   // v18.0
 };
 $('#cmdSend').onclick = () => { const v = $('#cmd').value.trim(); if (v){ send(v, true); $('#cmd').value = ''; } };   // v17.0: cru
 $('#cmd').addEventListener('keydown', e => { if (e.key === 'Enter') $('#cmdSend').click(); });
+
+/* ---------- v26.1 — A TABELA DOS COMANDOS DE DIAGNÓSTICO E DE CONSULTA ----------
+   No Console e ajustes. Um toque manda o comando como o comando manual (cru: vai como está escrito) e a resposta
+   aparece embaixo da linha (só as linhas daquele comando, e os ERR/PIN/FLASH, até 2,5 s depois do último pedaço)
+   e no registro de sempre, em cima. Nenhum comando novo: são os do protocolo (o AUDX e o LS são da v54, o RF? da
+   v59). O AUDX pergunta antes (mexe na flash). O catálogo (K?) fica no cartão "Firmware e catálogo", na Cena. */
+const DIAG_COMANDOS = [
+  { g: 'Diagnóstico' },
+  { c: 'AUD?', d: 'O relatório do vigia do áudio: paradas, cutucões, fila do Bluetooth, tela, bloco de áudio e limitador (o que cada linha diz está no fim da tabela)', re: /^AUD/ },
+  { c: 'AUDX', d: 'Apaga o registro da última parada do áudio, pro AUD? voltar a AUD=0 (mexe na flash: com som, o pedal espera o silêncio)', re: /^AUDX=/,
+    pergunta: 'Apagar o registro da última parada do áudio?\n\nMexe na flash do pedal: com som tocando, ele espera o silêncio para gravar.' },
+  { c: 'LS?', d: 'A volta do limitador agora (11 = 46 ms, a de sempre)', re: /^LS=/ },
+  { ls: true, d: 'Troca a volta do limitador na hora, pra comparar de ouvido: 11 = 46 ms (a de sempre), 10 = 23, 9 = 12, 8 = 6. Não grava: ao ligar, volta a 11', re: /^LS=/ },
+  { c: 'E?', d: 'O estado completo: modo, timbres, ONE, PAD, swing, ritmo e, no fim, o motivo do boot', re: /./ },
+  { c: 'VER?', d: 'A versão do firmware', re: /^VER=/ },
+  { c: 'PING', d: 'Testa a ligação: o pedal responde PONG e o relógio dele (ms desde que ligou)', re: /^PONG/ },
+  { g: 'Consultas' },
+  { c: 'C?', d: 'O modo', re: /^C\d\d/ },
+  { c: 'M?', d: 'O volume geral', re: /^VOL GERAL/ },
+  { c: 'V?', d: 'O volume do timbre do último slot usado', re: /^VOL \d/ },
+  { c: 'O?', d: 'O ONE PEDAL', re: /^ONE=/ },
+  { c: 'RF?', d: 'Os ritmos do FR (pedal 1 e pedal 2)', re: /^RF[12]=/ },
+  { c: 'W?', d: 'O swing', re: /^SWING=/ },
+  { c: 'WR?', d: 'O reconhecimento de ritmo do AT e do LOOPER', re: /^RITMO=/ },
+  { c: 'ZD?', d: 'O PAD: armado ou não', re: /^ZPAD=/ },
+  { c: 'Z?', d: 'A calibração do pad inteira', re: /^Z/ },
+  { c: 'CS?', d: 'Se há cena de inicialização gravada no pedal', re: /^CS\?=/ },
+  { c: 'P?', d: 'A lista dos presets do pedal (a página atualiza a lista dela, como o "ler do pedal")', re: /^P(=|P|Q| FIM)/ },
+];
+let diagAlvo = null;   // { el, re, ate, vazio }: a linha que espera a resposta
+function diagCaptura(line){
+  const a = diagAlvo;
+  if (!a || Date.now() > a.ate) return;
+  if (!a.re.test(line) && !/^(ERR |PIN|FLASH=)/.test(line)) return;
+  a.el.textContent = (a.vazio ? '' : a.el.textContent + '\n') + line;
+  a.el.classList.remove('vazio');
+  a.vazio = false;
+  a.ate = Math.max(a.ate, Date.now() + 800);
+}
+function diagMandar(cmd, re, el, pergunta){
+  if (pergunta && !confirm(pergunta)) return;
+  document.querySelectorAll('#diagTabela .diagResp').forEach(x => { if (x !== el){ x.hidden = true; x.textContent = ''; } });
+  el.hidden = false; el.classList.add('vazio');
+  if (!rx){ el.textContent = 'sem conexão — nada enviado'; diagAlvo = null; return; }
+  el.textContent = cmd + ' mandado — esperando a resposta…';
+  const alvo = diagAlvo = { el: el, re: re, ate: Date.now() + 2500, vazio: true };
+  send(cmd, true);
+  setTimeout(function fim(){
+    if (diagAlvo !== alvo) return;
+    if (Date.now() < alvo.ate){ setTimeout(fim, alvo.ate - Date.now() + 50); return; }
+    if (alvo.vazio) el.textContent = cmd + ': sem resposta em 2,5 s';
+    diagAlvo = null;
+  }, 2600);
+}
+(function montarDiag(){
+  const t = $('#diagTabela'); if (!t) return;
+  DIAG_COMANDOS.forEach(x => {
+    if (x.g){ const g = document.createElement('div'); g.className = 'diagGrupo'; g.textContent = x.g; t.appendChild(g); return; }
+    const linha = document.createElement('div'); linha.className = 'diagLinha';
+    const resp = document.createElement('div'); resp.className = 'diagResp mono'; resp.hidden = true;
+    let cmdEl;
+    if (x.ls){ cmdEl = document.createElement('span'); cmdEl.className = 'diagCmd diagRot mono'; cmdEl.textContent = 'LS=n'; }
+    else {
+      cmdEl = document.createElement('button'); cmdEl.type = 'button'; cmdEl.className = 'diagCmd mono'; cmdEl.textContent = x.c;
+      cmdEl.dataset.diag = x.c; cmdEl.setAttribute('aria-label', 'Mandar ' + x.c);
+      cmdEl.onclick = () => diagMandar(x.c, x.re, resp, x.pergunta);
+    }
+    const desc = document.createElement('div'); desc.className = 'diagDesc'; desc.textContent = x.d;
+    if (x.ls){
+      const bs = document.createElement('div'); bs.className = 'diagLS';
+      [11, 10, 9, 8].forEach(n => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'mono'; b.textContent = n;
+        b.dataset.diag = 'LS=' + n; b.setAttribute('aria-label', 'Mandar LS=' + n);
+        b.onclick = () => diagMandar('LS=' + n, x.re, resp);
+        bs.appendChild(b);
+      });
+      desc.appendChild(bs);
+    }
+    linha.appendChild(cmdEl); linha.appendChild(desc); linha.appendChild(resp);
+    t.appendChild(linha);
+  });
+})();
 $('#term').onchange = () => localStorage.setItem('sb_term', $('#term').value);
 
 // (v16.0: #preDlg substituído pela edição direta em #meuPreDlg)
@@ -4249,7 +4550,7 @@ function pintarFader(id){
   zone.style.setProperty('--level', (p * 100) + '%');
   zone.style.setProperty('--level-alpha', Math.max(.06, .16 + p * .22));
 }
-['mFader','vFader','volFader','swFader'].forEach(id => {   // v3.18: + a janela do segurar
+['mFader','vFader','volFader','swFader','vgFader'].forEach(id => {   // v3.18: + a janela do segurar; v26.0: + a do volume geral
   const el = document.getElementById(id);
   if (el) el.addEventListener('input', () => pintarFader(id));
   pintarFader(id);
@@ -4310,6 +4611,7 @@ function faderSoPelaAlca(input, largAlca){
   zona.addEventListener('pointercancel', e => terminar(e, false));
 }
 faderSoPelaAlca($('#mFader'));
+faderSoPelaAlca($('#vgFader'));   // v26.0 — a janela do volume geral
 faderSoPelaAlca($('#vFader'));
 faderSoPelaAlca($('#volFader'));   // v3.18
 {
@@ -4870,7 +5172,7 @@ function desenharVisor(){
   else if (calib.cal && calib.pagina > 0 && pedalV45()) oledTelaCalib(t, calib.pagina);   // v10.0 — o pedal no modo calibração
   else oledTelaModo(t, visorEstado());
   const h = document.querySelector('h2[data-rec="simulacao"]');
-  if (h && h.classList.contains('fechado') && !document.querySelector('#simDoca .pedalSim')) return;   // recolhido: não pinta (v6.3: preso embaixo, pinta)
+  if (h && (h.classList.contains('fechado') || h.classList.contains('secaoOculta')) && !document.querySelector('#simDoca .pedalSim')) return;   // recolhido: não pinta (v6.3: preso embaixo, pinta; v26.0: oculta também não)
   // v5.1 — ampliado, o dobro de pontos e o vão bem leve entre os pixels, como o OLED de perto
   const mod = document.getElementById('moduloVisor'), zoom = !!(mod && mod.classList.contains('zoom'));
   pintarVisor($('#visorMini'), t.px, zoom ? 8 : 4, zoom ? 0.4 : 0);
@@ -5639,6 +5941,21 @@ function conteudoDoBalao(h){
    durar o MN. */
 const RECOLHE_NO_MN = ['favoritos', 'timbres', 'presets'];
 let recolhidosMN = null;   // Map balão -> fechado, só enquanto o pedal está no MN
+/* v26.1 — TIMBRES EM TRÊS TOQUES. O título dos Timbres anda em três estados: fechado -> aberto só com a grade
+   (a ordem, as colunas e os botões de editar a ordem escondidos) -> aberto com tudo -> fechado. Fechar volta pro
+   começo: o próximo toque abre só a grade. A escolha "com tudo" fica no aparelho (sb_timbresOpcoes, no arquivo
+   de backup); o aberto/fechado continua o de sempre (sb_recolhidos, e o do MN por cima). */
+const CHAVE_TIMBRES_OPCOES = 'sb_timbresOpcoes';
+const OPCOES_DOS_TIMBRES = ['#sortBar', '#colBar', '#editOrder', '#editCats'];
+let timbresOpcoes = false;
+try { timbresOpcoes = localStorage.getItem(CHAVE_TIMBRES_OPCOES) === '1'; } catch(e){ timbresOpcoes = false; }
+function aplicarOpcoesTimbres(h, fechado){
+  const mostra = !fechado && timbresOpcoes;
+  OPCOES_DOS_TIMBRES.forEach(q => { const el = document.querySelector(q); if (el) el.classList.toggle('opcaoOculta', !mostra); });
+  h.classList.toggle('compacto', !fechado && !timbresOpcoes);
+  h.classList.toggle('completo', mostra);
+  h.title = fechado ? 'Tocar abre a grade' : mostra ? 'Tocar fecha' : 'Tocar mostra a ordem e as colunas';
+}
 function recolherNoMN(){
   const noMN = modoPedal === '01';
   if (noMN === !!recolhidosMN) return;
@@ -5652,6 +5969,7 @@ function aplicarRecolhido(h){
   h.setAttribute('aria-expanded', fechado ? 'false' : 'true');
   conteudoDoBalao(h).forEach(el => el.classList.toggle('recolhido', fechado));
   if (k === 'simulacao' && !fechado) agendarVisor();   // v5.0 — abriu: pinta o visor
+  if (k === 'timbres') aplicarOpcoesTimbres(h, fechado);   // v26.1 — só a grade, ou tudo
 }
 document.querySelectorAll('h2[data-rec]').forEach(h => {
   const seta = document.createElement('span');
@@ -5660,6 +5978,21 @@ document.querySelectorAll('h2[data-rec]').forEach(h => {
   h.addEventListener('click', e => {
     if (e.target.closest('button')) return;         // "editar", "novo"… continuam botões
     const k = h.dataset.rec;
+    if (k === 'timbres'){   // v26.1 — três toques: fechado -> só a grade -> tudo -> fechado
+      const fechado = h.classList.contains('fechado');
+      const fechar = !fechado && timbresOpcoes;              // com tudo aberto: fecha
+      timbresOpcoes = !fechado && !timbresOpcoes;            // só a grade: mostra a ordem e as colunas; fechado: abre só a grade
+      if (fechado || fechar){
+        if (recolhidosMN && recolhidosMN.has(k)) recolhidosMN.set(k, fechar);   // v4.7 — no MN, só enquanto ele durar
+        else {
+          recolhidos = fechar ? recolhidos.filter(x => x !== k).concat(k) : recolhidos.filter(x => x !== k);
+          try { localStorage.setItem(CHAVE_RECOLHIDOS, JSON.stringify(recolhidos)); } catch(_){}
+        }
+      }
+      try { localStorage.setItem(CHAVE_TIMBRES_OPCOES, timbresOpcoes ? '1' : '0'); } catch(_){}
+      aplicarRecolhido(h);
+      return;
+    }
     if (recolhidosMN && recolhidosMN.has(k)){ recolhidosMN.set(k, !recolhidosMN.get(k)); aplicarRecolhido(h); return; }   // v4.7 — só enquanto durar o MN
     recolhidos = recolhidos.includes(k) ? recolhidos.filter(x => x !== k) : recolhidos.concat(k);
     try { localStorage.setItem(CHAVE_RECOLHIDOS, JSON.stringify(recolhidos)); } catch(_){}
@@ -5667,6 +6000,113 @@ document.querySelectorAll('h2[data-rec]').forEach(h => {
   });
   aplicarRecolhido(h);
 });
+
+/* ---------- v26.0 — O PAINEL ----------
+   O resumo da StompBox numa seção só: o modo, o volume geral, o andamento (e o swing), o ONE PEDAL e o PAD.
+   Os botões mandam os mesmos comandos dos balões de sempre: o – e o + do volume e do BPM são os [data-m] e
+   [data-bpm] (pegam o mesmo onclick lá de cima), o MUTE é o alternarMuteGeral, o TAP é o tap() da página, o
+   ONE é o pedirOne e o PAD toca no botão PAD da calibração. Os modos: SB, MN e FR são o pedirModo de sempre
+   ("C00", "C01", "C11"); AT é o "C10" (o AT comum) e LP o "CL" (o looper), como a chave e o SHIFT
+   fazem juntos. O renderPainel() lê o estado que os outros já guardam e é chamado no fim do renderBarraStatus,
+   do renderTempo, do renderOne, do renderSwing, do renderLooper e do renderCalib. No começo da página, antes de
+   tudo existir, ele pode chamar um nome ainda não criado: o try deixa pra próxima vez. */
+function modoDoPainel(){   // 'AT' | 'LP' | 'SB' | 'MN' | 'FR' | null
+  const bits = modoPedido || modoPedal;
+  if (bits === '10') return (lp.pedido || (!modoPedido && modoLooper)) ? 'LP' : 'AT';
+  return { '00': 'SB', '01': 'MN', '11': 'FR' }[bits] || null;
+}
+function renderPainel(){
+  if (!document.getElementById('painel')) return;
+  try {
+    const k = modoDoPainel();
+    document.querySelectorAll('[data-pn-modo]').forEach(b => b.setAttribute('aria-checked', b.dataset.pnModo === k ? 'true' : 'false'));
+    $('#pnModos').classList.toggle('pend', !!modoPedido);
+    $('#pnModoNome').textContent = $('#modoNome').textContent;
+    const mudo = state.master === 0, v = $('#pnVolVal');
+    v.textContent = mudo ? 'MUTE' : (state.master ? state.master + '/16' : '—');
+    v.classList.toggle('mudo', mudo);
+    $('#pnVolSub').textContent = mudo ? 'mudo — toque em MUTE pra voltar' : (state.masterDb || 'nível de 1 a 16');
+    $('#pnMute').classList.toggle('on', mudo); $('#pnMute').setAttribute('aria-pressed', mudo ? 'true' : 'false');
+    { const bi = $('#pnBpmInput'); if (document.activeElement !== bi) bi.value = state.bpm || ''; }   // v26.1: o campo (ATÉ A v26.0: $('#pnBpm').textContent = state.bpm || '—'); digitando, não mexe
+    $('#pnSwing').textContent = 'swing ' + (swing.val === 0 ? '0% · reto' : textoSwingAssinado(swing.val) + (swing.val < 0 ? ' · adiantando' : ' · atrasando'));
+    const o = oneMostrado(), pendOne = one.pedido != null, valeOne = oneValeNoModo(modoPedido || modoPedal), ob = $('#pnOneBtn');
+    ob.setAttribute('aria-pressed', o.ativo ? 'true' : 'false');
+    ob.lastChild.textContent = o.ativo ? 'LIGADO' : 'DESLIGADO';
+    ob.setAttribute('aria-label', 'ONE PEDAL ' + (o.ativo ? 'ligado: tocar desliga' : 'desligado: tocar liga'));
+    $('#pnOne').classList.toggle('pend', pendOne);
+    $('#pnOneSub').textContent = pendOne ? 'aguardando o pedal…' : !o.ativo ? 'botões trocam timbre'
+      : valeOne ? 'o pedal 1 toca o ' + o.slot + ' · ' + SLOT_NAMES[o.slot] : 'guardado: vale no SB e no AT';
+    const pb = $('#padBtn'), pp = $('#pnPadBtn');   // por último: o calib nasce mais embaixo
+    pp.disabled = !pb || pb.disabled;
+    pp.setAttribute('aria-pressed', calib.pad === true ? 'true' : 'false');
+    pp.lastChild.textContent = calib.pad === true ? 'LIGADO' : calib.pad === false ? 'DESLIGADO' : 'PAD';
+    $('#pnPadSub').textContent = !rx ? 'sem conexão' : calib.pad === true ? 'armado: o pad toca' : calib.pad === false ? 'desarmado' : 'sem leitura';
+  } catch(e){}
+}
+document.querySelectorAll('[data-pn-modo]').forEach(b => b.onclick = () => {
+  if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
+  if (modoPedido || lp.pedido) return;   // um pedido de modo ainda no ar
+  const k = b.dataset.pnModo;
+  if (k === modoDoPainel()) return;     // já é este
+  if (k === 'LP'){
+    if (!pedalV45()){ avisoStatus('O looper precisa do firmware v45', 'err', 5000); return; }
+    pedirLooper(); return;              // "CL"
+  }
+  desarmarLooper();
+  pedirModo({ AT: '10', SB: '00', MN: '01', FR: '11' }[k]);
+});
+$('#pnMute').onclick = alternarMuteGeral;
+$('#pnTap').onclick = tap;
+// v26.1 — O BPM DIGITADO NO PAINEL: o Enter (no celular, o "enviar" do teclado) ou sair do campo manda o "Tnnn",
+// como o Enviar do balão Andamento (de 30 a 300; o número fora disso vai pro limite). Vazio não manda nada. O Enter
+// e o change do mesmo número, juntos, mandam uma vez só.
+let pnBpmUltimo = { v: null, t: 0 };
+function enviarBpmPainel(){
+  const el = $('#pnBpmInput');
+  if (String(el.value).trim() === ''){ renderPainel(); return; }
+  const bpm = sanearBpmRep(el.value);
+  if (pnBpmUltimo.v === bpm && Date.now() - pnBpmUltimo.t < 1000) return;
+  pnBpmUltimo = { v: bpm, t: Date.now() };
+  el.value = bpm;
+  if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
+  state.bpm = bpm; renderTempo(); send('T' + pad(bpm, 3)); avisoStatus('BPM ' + bpm + ' enviado', 'on');
+}
+{
+  const bi = $('#pnBpmInput');
+  const selecionar = () => setTimeout(() => { if (document.activeElement === bi) try { bi.select(); } catch(e){} }, 0);   // só com o foco nele: o select() traz o foco de volta
+  bi.addEventListener('focus', selecionar);
+  bi.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); enviarBpmPainel(); bi.blur(); } });
+  bi.addEventListener('change', enviarBpmPainel);
+  bi.addEventListener('blur', () => setTimeout(renderPainel, 0));   // saiu sem número: volta o do pedal
+}
+$('#pnOneBtn').onclick = () => pedirOne(oneMostrado().ativo ? 0 : 1);
+$('#pnPadBtn').onclick = () => { const pb = $('#padBtn'); if (pb && !pb.disabled) pb.click(); };
+
+/* ---------- v26.0 — A JANELA DO VOLUME GERAL ----------
+   Tocar no "V12" da barra de status (ou no número do volume no Painel) abre o – / + / MUTE e o fader do volume
+   geral, com os comandos de sempre ("M-", "M+", "M0" e "Mnn"). Fecha no ✕ ou tocando fora. */
+const vgDlg = $('#volGeralDlg');
+function abrirVolumeGeral(){
+  renderMaster();
+  if (!vgDlg.open){ try { vgDlg.showModal(); } catch(e){ vgDlg.setAttribute('open', ''); } }
+  pintarFader('vgFader');
+}
+['#sbVol', '#pnVolVal'].forEach(q => {
+  const el = $(q);
+  el.addEventListener('click', abrirVolumeGeral);
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); abrirVolumeGeral(); } });
+});
+$('#vgFechar').onclick = () => vgDlg.close();
+vgDlg.addEventListener('click', e => {   // tocar fora da janela fecha
+  const r = vgDlg.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) vgDlg.close();
+});
+$('#vgMute').onclick = alternarMuteGeral;
+{
+  const f = $('#vgFader');
+  f.addEventListener('input', () => { $('#vgVal').textContent = f.value + '/16'; });
+  f.addEventListener('change', () => send('M' + f.value));
+}
 
 /* ---------- v9.1 — A ORDEM DAS SEÇÕES ----------
    Cada seção é o título (h2 com data-rec) e o que vem embaixo dele até o
@@ -5677,7 +6117,7 @@ document.querySelectorAll('h2[data-rec]').forEach(h => {
    não entra: fica sempre em cima. A ordem fica no aparelho
    (sb_ordemSecoes, que vai no arquivo de backup). */
 const CHAVE_ORDEM_SECOES = 'sb_ordemSecoes';
-const NOMES_SECOES = { favoritos: 'Favoritos', timbres: 'Timbres', presets: 'Presets',
+const NOMES_SECOES = { painel: 'Painel', favoritos: 'Favoritos', timbres: 'Timbres', presets: 'Presets',
   simulacao: 'Simulação do Pedal', modo: 'Modo da StompBox', volumegeral: 'Volume geral', andamento: 'Andamento',
   disparo: 'Disparo', volumetimbre: 'Volume por timbre', console: 'Console e ajustes', cena: 'Cena', calibracao: 'Calibração do pad' };
 function chavesDasSecoesNoDOM(){
@@ -5712,6 +6152,45 @@ function aplicarOrdemSecoes(ordem){
 }
 aplicarOrdemSecoes(lerJSON(CHAVE_ORDEM_SECOES, null));
 
+/* v26.0 — OCULTAR SEÇÕES: a seção oculta (o título e o bloco dela, os mesmos que a ordem move) ganha a classe
+   secaoOculta (display:none). A escolha fica no aparelho (sb_secoesOcultas, que vai no arquivo de backup). O
+   Console fica sempre: é nele que está o botão das seções. Com alguma oculta, a linha #secoesAviso, depois do
+   marcador do fim das seções, diz quais e abre a janela. */
+const CHAVE_SECOES_OCULTAS = 'sb_secoesOcultas';
+let secoesOcultas = [], ocultasTrabalho = [];
+const OLHO_ABERTO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1.8 12S5.6 5.2 12 5.2 22.2 12 22.2 12 18.4 18.8 12 18.8 1.8 12 1.8 12Z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="3.1" fill="currentColor"/></svg>';
+const OLHO_FECHADO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1.8 12S5.6 5.2 12 5.2 22.2 12 22.2 12 18.4 18.8 12 18.8 1.8 12 1.8 12Z" fill="none" stroke="currentColor" stroke-width="1.9" opacity=".6"/><path d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
+function ocultasValidas(lista){ return (Array.isArray(lista) ? lista : []).filter((k, i, a) => ORDEM_PADRAO_SECOES.includes(k) && k !== 'console' && a.indexOf(k) === i); }
+function aplicarOcultas(lista){
+  secoesOcultas = ocultasValidas(lista);
+  ORDEM_PADRAO_SECOES.forEach(k => { const oc = secoesOcultas.includes(k); blocoDaSecao(k).forEach(el => el.classList.toggle('secaoOculta', oc)); });
+  const av = $('#secoesAviso'), n = secoesOcultas.length;
+  av.hidden = !n;
+  $('#secoesAvisoTxt').textContent = n ? (n === 1 ? '1 seção oculta: ' : n + ' seções ocultas: ') + listaPt(secoesOcultas.map(k => NOMES_SECOES[k] || k)) + '.' : '';
+}
+aplicarOcultas(lerJSON(CHAVE_SECOES_OCULTAS, []));
+$('#secoesAvisoBtn').onclick = () => $('#secoesAbrir').click();
+
+/* v26.1 — OCULTAR OS TÍTULOS DAS SEÇÕES: a caixinha no fim da página põe a classe semTitulos no <body>. O título
+   da seção aberta vira um espaço de 10 px (o conteúdo fica); a fechada some inteira; o Console fechado também.
+   Os botões que moram nos títulos (editar favoritos, editar catálogo, ler do pedal, + novo) somem junto. A escolha
+   fica no aparelho (sb_semTitulos, no arquivo de backup). */
+const CHAVE_SEM_TITULOS = 'sb_semTitulos';
+function aplicarSemTitulos(on){
+  document.body.classList.toggle('semTitulos', on);
+  const c = $('#optSemTitulos'); if (c) c.checked = on;
+}
+{
+  let on = false;
+  try { on = localStorage.getItem(CHAVE_SEM_TITULOS) === '1'; } catch(e){ on = false; }
+  aplicarSemTitulos(on);
+  $('#optSemTitulos').onchange = e => {
+    aplicarSemTitulos(e.target.checked);
+    try { if (e.target.checked) localStorage.setItem(CHAVE_SEM_TITULOS, '1'); else localStorage.removeItem(CHAVE_SEM_TITULOS); } catch(_){}
+    agendarVisor();
+  };
+}
+
 const secoesDlg = $('#secoesDlg');
 let secoesTrabalho = [];
 function renderSecoesLista(){
@@ -5721,10 +6200,18 @@ function renderSecoesLista(){
     const row = document.createElement('div');
     row.className = 'orderRow'; row.dataset.k = k;
     row.innerHTML = '<span class="alca" aria-hidden="true">≡</span><span class="num mono"></span><span class="nome"></span>' +
+      '<button class="olho"></button>' +   // v26.0 — mostrar / ocultar
       '<button data-dir="up" aria-label="Mover para cima">▲</button>' +
       '<button data-dir="down" aria-label="Mover para baixo">▼</button>';
     row.querySelector('.num').textContent = pad(pos + 1, 2);
     row.querySelector('.nome').textContent = NOMES_SECOES[k] || k;
+    const oculta = ocultasTrabalho.includes(k), olho = row.querySelector('.olho');   // v26.0
+    row.classList.toggle('oculta', oculta);
+    olho.innerHTML = oculta ? OLHO_FECHADO : OLHO_ABERTO;
+    olho.setAttribute('aria-pressed', oculta ? 'false' : 'true');
+    olho.setAttribute('aria-label', (oculta ? 'Mostrar ' : 'Ocultar ') + (NOMES_SECOES[k] || k));
+    if (k === 'console'){ olho.disabled = true; olho.title = 'O Console fica sempre: é nele que está este botão'; }
+    olho.onclick = () => { ocultasTrabalho = oculta ? ocultasTrabalho.filter(x => x !== k) : ocultasTrabalho.concat(k); renderSecoesLista(); };
     const up = row.querySelector('[data-dir="up"]'), down = row.querySelector('[data-dir="down"]');
     up.disabled = (pos === 0);
     down.disabled = (pos === secoesTrabalho.length - 1);
@@ -5763,16 +6250,19 @@ function renderSecoesLista(){
   window.addEventListener('pointerup', soltar);
   window.addEventListener('pointercancel', soltar);
 })();
-$('#secoesAbrir').onclick = () => { secoesTrabalho = chavesDasSecoesNoDOM(); renderSecoesLista(); secoesDlg.showModal(); };
-$('#secoesPadrao').onclick = () => { secoesTrabalho = ORDEM_PADRAO_SECOES.slice(); renderSecoesLista(); };
+$('#secoesAbrir').onclick = () => { secoesTrabalho = chavesDasSecoesNoDOM(); ocultasTrabalho = secoesOcultas.slice(); renderSecoesLista(); secoesDlg.showModal(); };   // v26.0: + as ocultas
+$('#secoesPadrao').onclick = () => { secoesTrabalho = ORDEM_PADRAO_SECOES.slice(); ocultasTrabalho = []; renderSecoesLista(); };   // v26.0: "Como veio" = a ordem original e todas à mostra
 $('#secoesCancelar').onclick = () => secoesDlg.close();
 $('#secoesSalvar').onclick = () => {
   aplicarOrdemSecoes(secoesTrabalho);
   const padrao = secoesTrabalho.join() === ORDEM_PADRAO_SECOES.join();
   try { if (padrao) localStorage.removeItem(CHAVE_ORDEM_SECOES); else localStorage.setItem(CHAVE_ORDEM_SECOES, JSON.stringify(secoesTrabalho)); } catch(e){}
+  aplicarOcultas(ocultasTrabalho);   // v26.0
+  try { if (!secoesOcultas.length) localStorage.removeItem(CHAVE_SECOES_OCULTAS); else localStorage.setItem(CHAVE_SECOES_OCULTAS, JSON.stringify(secoesOcultas)); } catch(e){}
   secoesDlg.close();
   agendarVisor();
-  avisoStatus(padrao ? 'Seções na ordem original' : 'Ordem das seções salva');
+  const nOc = secoesOcultas.length;   // v26.0: o aviso conta as ocultas (ATÉ A v25.1: só a ordem)
+  avisoStatus((padrao ? 'Seções na ordem original' : 'Ordem das seções salva') + (nOc ? ' · ' + nOc + (nOc === 1 ? ' oculta' : ' ocultas') : ''));
 };
 
 /* ---------- v9.1 — A GRADE COM 2, 3 OU 4 COLUNAS ----------
@@ -6592,6 +7082,7 @@ function renderCalib(){
       pi.textContent = 'Toque em PAD para ativar ou desativar o pad (firmware v49+)';
   }
   renderBatidas();
+  renderPainel();   // v26.0 — o PAD do Painel
 }
 function renderBatidas(){
   const pc = v => (Math.max(0, Math.min(4095, v)) / 4095 * 100).toFixed(2) + '%';
@@ -6670,6 +7161,7 @@ function renderSwing(){
   $('#gravarSwing').disabled = !ok;
   $('#apagarSwing').disabled = !ok;
   renderRitmo();   // v16.1
+  renderPainel();   // v26.0 — o swing embaixo do BPM
 }
 // v16.1 — a chave do reconhecimento de ritmo: precisa do firmware v51.2 (o que responde "RITMO=")
 function renderRitmo(){
@@ -6817,6 +7309,7 @@ montarCalib();             // v9.0 — os campos da calibração do pad
 loadCena();   // v3.15
 $('#term').value = localStorage.getItem('sb_term') || '';
 ticks($('#mTicks'), MAX_M);
+ticks($('#vgTicks'), MAX_M);   // v26.0
 ticks($('#vTicks'), 9);
 renderSortBar();
 renderSlots(); renderGrid(); renderTempo(); renderSwing(); renderMaster();
