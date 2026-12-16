@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v29.3 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
+ STOMPBOX REMOTE — v29.4 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -50,7 +50,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v29.3_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v29.4_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -610,6 +610,36 @@ input[type=text]{flex:1;min-width:0}
 textarea{width:100%;height:230px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5}
 .note{font-size:10px;color:var(--textoNota);margin:0}
 .fireNota{margin-top:7px}   /* v3.14 — o que o 8888 faz em cada modo */
+/* v29.4 — OS DISPAROS COMO NA STOMPBOX: um painel escuro como o gabinete, e botões redondos e pequenos como o botão
+   preto dela, com o aro na cor do slot (tracejado nos auxiliares). Da esquerda pra direita: o pedal 2, a coluna do slot
+   3 (o disparo em cima, o auxiliar embaixo), a do slot 4 e o pedal 1. O nome do que dispara fica embaixo de cada botão,
+   fora dele: o espaço entre os botões e os nomes rola a página com o dedo. */
+.fire2 .fireLinha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;align-items:center;padding:12px 4px 10px;
+  border-radius:12px;border:1px solid #403c47;background:linear-gradient(180deg,#34303a,#27242c);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.fire2 .fireCol{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.fire2 .fireItem{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;min-width:0}
+.fire2 .fireBtn{--cor:#6b7178;width:52px;height:52px;border-radius:50%;padding:0;flex:none;position:relative;
+  background:radial-gradient(circle at 38% 32%,#5d626c 0,#1b1d22 48%,#090a0c 100%);border:3px solid var(--cor);
+  box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.18);color:#d9dade;
+  font:600 12px/1 ui-monospace,Menlo,Consolas,monospace;display:flex;align-items:center;justify-content:center;
+  transition:transform .06s,box-shadow .06s}
+.fire2 .fireBtn.ped{width:60px;height:60px;font-size:14px}
+.fire2 .fireBtn.aux{width:44px;height:44px;border-style:dashed;font-size:11px}
+.fire2 .fireBtn.d1{--cor:var(--slot1)}.fire2 .fireBtn.d2{--cor:var(--slot2)}
+.fire2 .fireBtn.d3,.fire2 .fireBtn.d5{--cor:var(--slot3)}.fire2 .fireBtn.d4,.fire2 .fireBtn.d6{--cor:var(--slot4)}
+.fire2 .fireBtn:active,.fire2 .fireBtn.pisado{transform:translateY(1px) scale(.95);
+  background:radial-gradient(circle at 38% 32%,#7d838d 0,#2a2d33 50%,#101114 100%);box-shadow:0 0 12px var(--cor)}
+.fire2 .fireBtn.segurando{border-color:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.fire2 .fireBtn.para{color:#ff8a8a;font-size:16px}
+.fire2 .fireItem.fora{opacity:.38;filter:grayscale(1)}
+.fire2 .fireItem.fora .fireBtn{pointer-events:none}
+.fire2 .fireItem .fnome{font-size:11.5px;color:#eeeef0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;line-height:1.15}
+.fire2 .fireItem .fslot{font-size:9.5px;color:#a3a1a8;max-width:100%;text-align:center;line-height:1.2;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.fire2 .fireItem:has(.fireBtn.segurando) .fslot::before{content:'SEGURANDO · ';color:var(--cyan);font-weight:700}
+.fire2 .fireItem.para .fslot{color:#ff8a8a}
+.fire2 button.wide{display:block;width:100%;margin-top:8px;border:1px solid var(--largaBorda);border-radius:7px;color:#ffd38a;
+  background:linear-gradient(180deg,var(--largaFundo1),var(--largaFundo2));padding:11px 0;font-size:12px}
 
 
 /* ---------- andamento manual / repertório ---------- */
@@ -1511,8 +1541,9 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 </section>
 
 <h2 data-rec="disparo">Disparo</h2>
-<section class="fire" id="fire"></section>
+<section class="fire2" id="fire"></section><!-- v29.4: fire2, os botões redondos como na StompBox (ATÉ A v29.3: class="fire") -->
 <p class="note fireNota">O 8888 larga o metrônomo (ou reseta, com ele tocando) no MN — e no FR, com firmware anterior à v45. No FR da v45 ele é o TAP/Start do slot 2, como o D2. No 00 e no 10, dispara o Pedal 2.</p>
+<p class="note fireNota">OS DISPAROS (página v29.4) ficam como na StompBox: o pedal 2 na ponta esquerda, o slot 3 e o auxiliar dele numa coluna, o slot 4 e o dele na outra, e o pedal 1 na ponta direita. O espaço em volta dos botões redondos rola a página.</p>
 <p class="note fireNota">O HOLD PELA PÁGINA (firmware v62): os botões de disparo (estes, os de baixo dos cartões e os auxiliares) funcionam como o pé no pedal — o som sai quando o dedo desce, e segurar faz o que o hold do pé faz: no MN e no FR, os taps e o último segurado largam (1 s segurado zera); no AT e no LOOPER, com o verde aceso, segurar o último toque larga a volta e grava a camada; um slot em MUTE segurado também larga. Passados os 300 ms o botão mostra SEGURANDO. Quem decide é o pedal, com as mesmas regras do pé. Com firmware anterior à v62, o toque dispara como antes, sem hold. Desde a página v29.1, no SB (onde o pé não tem hold) e na LARGADA do MN o toque manda uma mensagem só, o "Dn" de sempre, e o som sai quando o dedo desce em qualquer firmware; o sampler também toca na descida do dedo. Desde a v29.2 o Sampler é seco: ligado, a página mostra só os cartões, os favoritos e os timbres, sem rolar (desligar volta tudo).</p>
 
 <h2 data-rec="volumetimbre">Volume por timbre</h2>
@@ -1694,7 +1725,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
-    <p class="note versaoNota">StompBox Remote v29.3 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62)</p>
+    <p class="note versaoNota">StompBox Remote v29.4 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62)</p>
   </div>
 </details>
 
@@ -4010,7 +4041,64 @@ function renderVpt(){
 
 // (v16.0: renderPresets unificado fica no bloco PRESETS UNIFICADOS abaixo)
 
+/* v29.4 — OS DISPAROS COMO NA STOMPBOX (pedido do Saulo). Quatro colunas: o pedal 2 (na ponta esquerda, como o botão
+   preto da StompBox simulada), o slot 3 com o auxiliar dele embaixo, o slot 4 com o dele, e o pedal 1 (na ponta direita).
+   Cada botão é redondo e pequeno; embaixo, o nome do que ele dispara e o slot (como até a v29.3, nos cartões). O hold, o
+   "Dn" do SB, o ONE, o ■ da volta e o cinza do que não vale são os mesmos de antes. */
 function renderFire(){
+  const wrap = $('#fire');
+  wrap.innerHTML = '';
+  const linha = document.createElement('div');
+  linha.className = 'fireLinha';
+  const item = (n) => {
+    const it = document.createElement('div'), b = document.createElement('button');
+    it.className = 'fireItem';
+    b.type = 'button';
+    b.className = 'fireBtn d' + n + (n <= 2 ? ' ped' : '') + (n >= 5 ? ' aux aux' + (n - 2) : '');
+    const nm = document.createElement('span'), sl = document.createElement('span');
+    nm.className = 'fnome'; sl.className = 'fslot';
+    let vale, antigo;
+    if (n <= 4){
+      const desvio = n === 1 && oneVale() && one.slot !== 1;   // o ONE PEDAL: o pedal 1 toca outro slot
+      const d = desvio ? (state.slots[one.slot] || {}) : dadosDoSlot(n);
+      const fn = funcaoDoDisparo(n);
+      vale = !!fn;
+      nm.textContent = fn && fn.nome ? fn.nome : ((d && d.n != null) ? nomeDoNumero(d.n) : '—');
+      sl.textContent = fn && fn.para ? '■ na volta · para tudo' : fn && fn.det ? fn.det : (desvio ? nomeDoSlot(1) + ' → ' + SLOT_NAMES[one.slot] : nomeDoSlot(n));
+      b.textContent = fn && fn.para ? '■' : String(n);
+      b.classList.toggle('para', !!(fn && fn.para)); it.classList.toggle('para', !!(fn && fn.para));
+      b.setAttribute('aria-label', fn && fn.para ? 'Parar a volta: ' + (SLOT_NAMES[n] || 'slot ' + n) + ' está nela'
+        : fn && fn.nome ? fn.nome + ' — ' + fn.det : 'Disparar ' + (SLOT_NAMES[n] || 'slot ' + n) + ' (' + nm.textContent + ')');
+      antigo = () => dispararSlot(n);
+    } else {
+      const s = n - 2, id = timbreDoAux(s);
+      vale = pedalV61() && modoPedal !== '01' && modoPedal !== '11';
+      nm.textContent = id == null ? '—' : id === TIMBRE_MUTE_N ? 'MUTE' : nomeDoNumero(id);
+      sl.textContent = 'Aux ' + s + ' · ' + SLOT_NAMES[s];
+      b.textContent = 'A' + s;
+      b.title = pedalV61() ? 'Dispara o auxiliar ' + s + ' ("D' + n + '")' : 'Os auxiliares pela página precisam do firmware v61';
+      b.setAttribute('aria-label', 'Auxiliar ' + s + ' de ' + SLOT_NAMES[s] + ' (' + nm.textContent + ')');
+      antigo = () => send('D' + n);
+    }
+    b.disabled = !vale; it.classList.toggle('fora', !vale);
+    ligarDisparo(b, n, antigo);
+    it.appendChild(b); it.appendChild(nm); it.appendChild(sl);
+    return it;
+  };
+  [[2], [3, 5], [4, 6], [1]].forEach(ns => {
+    const c = document.createElement('div');
+    c.className = 'fireCol';
+    ns.forEach(n => c.appendChild(item(n)));
+    linha.appendChild(c);
+  });
+  wrap.appendChild(linha);
+  const l = document.createElement('button');
+  l.className = 'wide'; l.textContent = frDois() ? 'TAP/Start do FR 2 (8888)' : 'Largada / reset do metrônomo (8888)';
+  l.onclick = () => send('8888');
+  wrap.appendChild(l);
+}
+// (ATÉ A v29.3) os disparos em cartões, 2 por linha — sem uso desde a v29.4
+function renderFireAteV29_3(){
   const wrap = $('#fire');
   wrap.innerHTML = '';
   [1,2,3,4].forEach(s => {
@@ -4516,7 +4604,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v29.3';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v29.4';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
