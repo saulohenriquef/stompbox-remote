@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v28.2 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
+ STOMPBOX REMOTE — v29.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -39,7 +39,9 @@
  CONGA H M no 4 e responde o T3 e o T4; o "K?" manda a linha "KJnn aa bb" (o conjunto nn põe o aa
  no slot 3 e o bb no 4), e o "140", o "240" e o "A40" dão "ERR". Na v61 o CONGA U fica no slot ("T3=40
  CONGA U" e, escolhido no 3 ou no 4, "T4=40" também) e o disparo toca a conga do slot; vale nos slots 1 e 2
- (só naquele slot); e os auxiliares disparam pelo "D5" (o do slot 3) e o "D6" (o do slot 4). Firmware anterior à
+ (só naquele slot); e os auxiliares disparam pelo "D5" (o do slot 3) e o "D6" (o do slot 4). Na v62, o HOLD pela
+ página: o botão de disparo manda "D1P".."D6P" quando o dedo desce e "D1S".."D6S" quando sobe, e o pedal trata
+ como o pé no pedal (1 e 2 = os pedais, 3 = o pedal de zona, 4 = o gatilho 4, 5 e 6 = os auxiliares). Firmware anterior à
  v34 ignora o M0 e o Vnn; o "s00", nele, ainda é o antigo "volta um timbre" — a página mostra o
  que o pedal responder.
 
@@ -48,7 +50,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v28.2_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v29.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -924,6 +926,14 @@ h2 .editaSlot button.one{text-decoration:underline;text-underline-offset:2px}   
 #lpVolta.verde #lpEstado{color:var(--ink)}
 #lpGravar{white-space:nowrap;flex:0 0 auto}
 #lpGravar[hidden]{display:none}
+/* v29.0 — O HOLD PELA PÁGINA (firmware v62): o dedo no disparo (pisado) e, passados os 300 ms, SEGURANDO. Sem rolar a
+   tela, sem selecionar texto e sem o menu do toque longo no botão. */
+.comHold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.slotFire button.pisado{background:var(--slotFireAtivo);color:var(--ink)}
+.fire button.pisado{background:linear-gradient(180deg,color-mix(in srgb, var(--cyan) 22%, var(--ctrlFundo) 78%),var(--ctrlFundo2))}
+.fire button.pisado::after,.slotFire button.pisado::after{background:var(--cyan)}
+.slotFire button.segurando,.fire button.segurando{box-shadow:inset 0 0 0 2px var(--cyan)}
+.fire button.segurando .fslot::before{content:'SEGURANDO · ';color:var(--cyan);font-weight:700}
 .slotFire button.para,#fire button.para{color:var(--ink);font-weight:700}
 .lpModo.ligado #lpInfo,.lpModo.armado #lpInfo{color:var(--ink)}
 .lpModo.armado .oneBtn{box-shadow:0 0 0 2px #f59e0b}
@@ -1407,7 +1417,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   </div>
   <p class="note" style="margin-top:8px">Mexer numa chave do pedal troca o modo de novo — as chaves físicas podem ficar diferentes do que aparece aqui. Precisa do firmware v37.</p>
   <p class="note" style="margin-top:6px">ONE PEDAL: ligado, os botões 1 a 4 do pedal escolhem o slot que o pedal 1 toca, em vez de trocar o timbre (no visor e no cartão, o número fica invertido). Aqui na página, um toque no cartão também escolhe (até a v23.0 eram dois toques); para trocar o timbre de outro slot sem mudar o instrumento, toque na faixa de baixo do cartão (ela só aparece com o ONE ligado; a acesa é a do slot que a grade edita). No pedal, três toques rápidos no shift ligam e desligam. Vale no SB e no AT. Precisa do firmware v41.</p>
-  <p class="note" style="margin-top:6px">LOOPER, AT COMUM E O SHIFT (firmware v45.5): o pedal GUARDA qual dos dois vale na posição AT — a chave no AT volta pro guardado. O botão SHIFT faz o papel do shift do pedal: com a chave no AT, tocar nele troca na hora (LOOPER ⇄ AT comum); fora do AT, ele arma, e a próxima ida da chave pro AT troca. A troca fica guardada no pedal (vale também pra alavanca, e depois de desligar). No looper você toca a levada nos botões do pedal; quando o LED verde acender (ele entendeu a repetição), segure o último toque e a máquina assume a volta. Qualquer botão de slot para. Daqui da página dá pra entrar, tocar (os ▶) e parar, mas não pra largar: isso é o hold no pedal. Com o firmware v45.4 (sem a memória) a chave no AT liga o looper e o SHIFT armado dá o AT comum; com o v45.0 a v45.3 a página faz igual, só a alavanca do pedal é que ainda é ao contrário. Os comandos são os de sempre ("CL" é o looper, "C10" o AT comum).</p>
+  <p class="note" style="margin-top:6px">LOOPER, AT COMUM E O SHIFT (firmware v45.5): o pedal GUARDA qual dos dois vale na posição AT — a chave no AT volta pro guardado. O botão SHIFT faz o papel do shift do pedal: com a chave no AT, tocar nele troca na hora (LOOPER ⇄ AT comum); fora do AT, ele arma, e a próxima ida da chave pro AT troca. A troca fica guardada no pedal (vale também pra alavanca, e depois de desligar). No looper você toca a levada nos botões do pedal; quando o LED verde acender (ele entendeu a repetição), segure o último toque e a máquina assume a volta. Qualquer botão de slot para. Daqui da página dá pra entrar, tocar (os ▶) e parar, mas não pra largar: isso é o hold no pedal (até o firmware v61; com o v62, dá: segure o ▶ do último toque, como o pé). Com o firmware v45.4 (sem a memória) a chave no AT liga o looper e o SHIFT armado dá o AT comum; com o v45.0 a v45.3 a página faz igual, só a alavanca do pedal é que ainda é ao contrário. Os comandos são os de sempre ("CL" é o looper, "C10" o AT comum).</p>
   <p class="note" style="margin-top:6px">AT E LOOPER (firmware v46; MUTE como tempo + hold na v49): a posição AT tem dois loopers — o AT, de uma camada, e o LOOPER, com camadas; o SHIFT troca entre os dois e o pedal guarda a escolha. Nos dois você toca a levada no pedal; quando o LED verde acender, segure o último toque e a máquina assume a volta. Com o firmware v50, se a levada tocada no AT ou no LOOPER for um dos ritmos do FR (<b>Vaneira</b> e <b>Samba</b> num timbre de bumbo — CAJON B, BUMBO 24, 22, 20, 808 ou FSA; até o firmware v51.2, em qualquer timbre —, <b>Forró</b> só no triângulo, <b>Moda</b> com os blocos e <b>Moda B</b> com os blocos e um bumbo nos dois tempos), o pedal reconhece sozinho e aplica os <b>acentos e o Swing</b>; desde a v51.2, por cima da força que você tocou (o volume do smart e a dinâmica do pad ficam), e dá pra desligar no Andamento, em <b>Ritmo no AT/LOOPER</b>. E desde a v49, um pedal em <b>00 MUTE</b> conta tempo em silêncio (vira um Tap Tempo ao vivo na tela sem mudar de modo) e serve de pedal de <b>hold</b> pra quem está tocando o PAD (tanto pra largar uma frase tocada só no PAD quanto pra lançar uma grade silenciosa e gravar camadas de PAD por cima). Com a volta tocando, o slot que está nela PARA tudo (aqui o ▶ dele vira ■) e os outros tocam por cima, como o pad. No LOOPER, o que você toca por cima vira uma CAMADA: quando o verde acender de novo, segure o último toque (ou um pedal MUTE livre), ou o shift por meio segundo, ou toque em GRAVAR CAMADA — até 3 camadas por cima da volta. O T+ e o T− mudam o andamento de tudo junto; o "Tnnn" não vale no looper.</p>
   <p class="note" style="margin-top:6px">FR (firmware v59): o ritmo de cada pedal é escolhido, como num teclado arranjador. Os cartões são os botões do pedal: Ritmo 1 e Ritmo 2 (a grade vira a lista dos ritmos: RETO, VANEIRA, SAMBA, FORRO, FORRO 2, MODA e MODA B) e Timbre 1 e Timbre 2. O timbre vem com o ritmo (VANEIRA = CAJON B, SAMBA = BUMBO 24, FORRO = TRI ABERTO, FORRO 2 = TRI ABAFADO, MODA = BLOCO L, MODA B = BLOCO H, RETO = COWBELL); só no RETO dá pra escolher outro, que toca reto. No pedal: botão 1 e 2 = o ritmo (o SHIFT volta), segurar o 1 por 1 s = TAP SOM / TAP MUDO, botão 3 e 4 = o timbre. Ao ligar sem cena: VANEIRA no pedal 1 e FORRO no pedal 2. A cena guarda os ritmos.</p>
 </section>
@@ -1485,6 +1495,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <h2 data-rec="disparo">Disparo</h2>
 <section class="fire" id="fire"></section>
 <p class="note fireNota">O 8888 larga o metrônomo (ou reseta, com ele tocando) no MN — e no FR, com firmware anterior à v45. No FR da v45 ele é o TAP/Start do slot 2, como o D2. No 00 e no 10, dispara o Pedal 2.</p>
+<p class="note fireNota">O HOLD PELA PÁGINA (firmware v62): os botões de disparo (estes, os de baixo dos cartões e os auxiliares) funcionam como o pé no pedal — o som sai quando o dedo desce, e segurar faz o que o hold do pé faz: no MN e no FR, os taps e o último segurado largam (1 s segurado zera); no AT e no LOOPER, com o verde aceso, segurar o último toque larga a volta e grava a camada; um slot em MUTE segurado também larga. Passados os 300 ms o botão mostra SEGURANDO. Quem decide é o pedal, com as mesmas regras do pé. Com firmware anterior à v62, o toque dispara como antes, sem hold.</p>
 
 <h2 data-rec="volumetimbre">Volume por timbre</h2>
 <section class="box">
@@ -1665,7 +1676,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
-    <p class="note versaoNota">StompBox Remote v28.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2)</p>
+    <p class="note versaoNota">StompBox Remote v29.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62)</p>
   </div>
 </details>
 
@@ -2340,6 +2351,9 @@ function pedalV60(){ try { return versaoPedal >= VERSAO_MIN_V60 - 1e-9; } catch(
 // v28.0 — o firmware v61: o CONGA U fica no slot e o disparo toca a conga dele; os auxiliares pelo "D5" e o "D6"
 const VERSAO_MIN_V61 = 61;
 function pedalV61(){ try { return versaoPedal >= VERSAO_MIN_V61 - 1e-9; } catch(e){ return false; } }
+// v29.0 — o firmware v62: o HOLD pela página ("DnP" quando o dedo desce no disparo, "DnS" quando sobe)
+const VERSAO_MIN_V62 = 62;
+function pedalV62(){ try { return versaoPedal >= VERSAO_MIN_V62 - 1e-9; } catch(e){ return false; } }
 const CONJ_PADRAO = { 39: [35, 37] };
 function tabelaConjuntos(){ try { if (catPedal && catPedal.conj && Object.keys(catPedal.conj).length && catPedal.n >= OFF_NUM) return catPedal.conj; } catch(e){} let v = null; try { v = versaoPedal; } catch(e){} return (v == null || pedalV60()) ? CONJ_PADRAO : {}; }   // sem a versão lida: a lista embutida (a da v60)
 // o conjunto i (0-based): [a identidade que vai pro slot 3, a do slot 4]; null = não é conjunto
@@ -2539,7 +2553,7 @@ function send(cmd, cru){   // v17.0 — cru: o console (vai como foi digitado, s
     log('não enviado: ' + cmd + ' — "Z" com número precisa do firmware v42 (no antigo ele trocaria timbre)', 'er');
     return queue;
   }
-  visorComando(cmd);   // v5.0 — LARGADA / PISAR e os avisos de volume, pro visor simulado
+  visorComando(/^D[1-6]P$/.test(cmd) ? cmd.slice(0, 2) : cmd);   // v5.0 — LARGADA / PISAR e os avisos de volume, pro visor simulado (v29.0: o "DnP" conta como o "Dn")
   { const mps = /^PS\d{1,2}[\s=:]*\d{8}[\s:]+(.+)$/i.exec(String(cmd).trim()); if (mps) psNomeVisor = mps[1].trim().toUpperCase().slice(0, 10).trim(); }   // v27.0
   queue = queue.then(async () => {
     const fio = cru ? cmd : trocarNumerosDoComando(cmd, numVisor);   // v17.0 — a identidade vira o número do visor do pedal
@@ -2899,8 +2913,9 @@ function funcaoDoDisparo(s){
   // ritmo (decisão do Saulo: complicação à toa) — por isso o rótulo é um só: "TAP/Start".
   if (frDois() && (s === 1 || s === 2))
     return { cmd: 'D' + s, curto: 'TAP/Start', nome: 'TAP/Start', tapStart: true,
-             det: 'taps aqui · o outro slot larga o ritmo · tocando: para, ou toca o timbre' };
-  if (metro && s === 1) return { cmd: 'D1', curto: 'PISAR', nome: 'Pisar', det: 'pedal 1: tap · tocando, para' };
+             det: pedalV62() ? 'taps aqui · segure o último: larga · tocando: para, ou toca o timbre'   // v29.0 (firmware v62): o hold, como o pé
+                             : 'taps aqui · o outro slot larga o ritmo · tocando: para, ou toca o timbre' };
+  if (metro && s === 1) return { cmd: 'D1', curto: 'PISAR', nome: 'Pisar', det: pedalV62() ? 'pedal 1: tap · segure o último: larga · tocando, para' : 'pedal 1: tap · tocando, para' };   // v29.0: o hold
   if (metro && s === 2) return { cmd: 'D2', curto: 'LARGADA', nome: 'Largada', det: 'começa no BPM (8888)' };
   if (frRitmo() && s > 2) return null;   // v23.0 — o 3 e o 4 do FR da v59 são os timbres: sem disparo
   if (!slotVale(s)) return null;
@@ -2925,6 +2940,60 @@ function timbreDoAux(s){
 function dispararSlot(s){
   const f = funcaoDoDisparo(s);
   if (f) send(f.cmd);
+}
+/* v29.0 — O HOLD PELA PÁGINA (firmware v62). Pedido do Saulo: "Lembra que a gente colocou o comando hold no botão do
+   TapTempo? Vamos levar isso também para a nossa página para ficar parecido com o hold que fazemos no pé. [...] Tudo que
+   tem hold a gente faz dando hold pelo botão de disparo na página."
+   Com o firmware v62, o botão de disparo não manda mais o "Dn" no toque: manda "DnP" (pisou) quando o dedo DESCE e
+   "DnS" (soltou) quando SOBE. Entre os dois, o pedal faz de conta que o pé está no pedal daquele disparo, e todas as
+   regras do pé valem: os 300 ms do hold largam o MN, o FR, o AT e o LOOPER e gravam a camada; o MUTE vira hold; 1 s
+   zera. Quem decide é o pedal: a página só marca o botão (SEGURANDO, passados os 300 ms). Os disparos: 1 a 4 = os dos
+   slots (embaixo dos cartões e na seção Disparo), 5 e 6 = os auxiliares (Aux 3 e Aux 4). O dedo é seguido pela janela
+   inteira (os botões são refeitos a cada resposta do pedal e o dedo pode sair do botão): soltar em qualquer lugar
+   solta; trocar de aba ou perder o foco também. Firmware anterior à v62: o toque manda o "Dn" de sempre. */
+const HOLD_PAGINA_MS = 300;   // o HOLD_INICIA_MS do firmware: só pra marcar o botão (quem decide é o pedal)
+const dedoNoDisparo = {};     // n -> { id: o pointerId (ou 'tecla'), t0, timer, segurando }
+function marcarDisparos(){
+  document.querySelectorAll('[data-disparo]').forEach(b => {
+    const d = dedoNoDisparo[b.dataset.disparo];
+    b.classList.toggle('pisado', !!d); b.classList.toggle('segurando', !!(d && d.segurando));
+  });
+}
+function disparoPisar(n, id){
+  if (dedoNoDisparo[n]) disparoSoltar(n);
+  const d = { id: id, t0: Date.now(), timer: null, segurando: false };
+  dedoNoDisparo[n] = d;
+  d.timer = setTimeout(() => { if (dedoNoDisparo[n] === d){ d.segurando = true; marcarDisparos(); } }, HOLD_PAGINA_MS);
+  send('D' + n + 'P');
+  marcarDisparos();
+}
+function disparoSoltar(n){
+  const d = dedoNoDisparo[n]; if (!d) return;
+  clearTimeout(d.timer); delete dedoNoDisparo[n];
+  send('D' + n + 'S');
+  marcarDisparos();
+}
+function soltarDedo(id){ Object.keys(dedoNoDisparo).forEach(n => { if (dedoNoDisparo[n].id === id) disparoSoltar(+n); }); }
+function soltarTodosDisparos(){ Object.keys(dedoNoDisparo).forEach(n => disparoSoltar(+n)); }
+window.addEventListener('pointerup', e => soltarDedo(e.pointerId), true);
+window.addEventListener('pointercancel', e => soltarDedo(e.pointerId), true);
+window.addEventListener('blur', soltarTodosDisparos);
+document.addEventListener('visibilitychange', () => { if (document.hidden) soltarTodosDisparos(); });
+// o botão b é o disparo n: com o firmware v62, pisou/soltou; antes, o toque faz o antigo()
+function ligarDisparo(b, n, antigo){
+  b.dataset.disparo = n;
+  if (!pedalV62()){ b.onclick = antigo; return; }
+  b.classList.add('comHold');
+  b.addEventListener('pointerdown', e => {
+    if (b.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    disparoPisar(n, e.pointerId);
+  });
+  b.addEventListener('contextmenu', e => e.preventDefault());   // segurar no celular não abre menu
+  b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat){ e.preventDefault(); disparoPisar(n, 'tecla'); } });
+  b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); soltarDedo('tecla'); } });
+  const d = dedoNoDisparo[n];
+  b.classList.toggle('pisado', !!d); b.classList.toggle('segurando', !!(d && d.segurando));
 }
 
 function renderSlots(){
@@ -3002,7 +3071,7 @@ function renderSlots(){
       f.setAttribute('aria-label', fn && fn.para ? 'Parar a volta: ' + (SLOT_NAMES[s] || 'slot ' + s) + ' está nela'
         : fn && fn.nome ? fn.nome + ' — ' + fn.det
         : 'Disparar ' + (SLOT_NAMES[s] || 'slot ' + s) + (s === 1 && oneVale() && one.slot !== 1 ? ' (ONE PEDAL: toca ' + SLOT_NAMES[one.slot] + ')' : ''));
-      f.onclick = () => dispararSlot(s);
+      ligarDisparo(f, s, () => dispararSlot(s));   // v29.0: o hold (firmware v62). ATÉ A v28.2: f.onclick = () => dispararSlot(s);
       sf.appendChild(f);
     });
     // v3.20 — embaixo do Sampler: toca de novo o último sample disparado
@@ -3874,7 +3943,7 @@ function renderFire(){
     b.querySelector('.fslot').textContent = fn && fn.para ? '■ na volta · para tudo' : fn && fn.det ? fn.det : (desvio ? nomeDoSlot(1) + ' → ' + SLOT_NAMES[one.slot] : nomeDoSlot(s));   // v11.0 — o ■
     b.classList.toggle('para', !!(fn && fn.para));
     b.disabled = !fn; b.classList.toggle('fora', !fn);   // v4.6 — slot que não vale: cinza
-    b.onclick = () => dispararSlot(s);
+    ligarDisparo(b, s, () => dispararSlot(s));   // v29.0: o hold (firmware v62). ATÉ A v28.2: b.onclick = () => dispararSlot(s);
     wrap.appendChild(b);
   });
   // v28.0 (firmware v61.0) — OS AUXILIARES: o aux da Pele ("D5") e o do Aro ("D6"), o timbre SEGUINTE ao do slot
@@ -3888,7 +3957,7 @@ function renderFire(){
     b.querySelector('.fslot').textContent = 'Aux ' + s + ' · ' + SLOT_NAMES[s];
     b.title = pedalV61() ? 'Dispara o auxiliar ' + s + ' ("D' + (s + 2) + '")' : 'Os auxiliares pela página precisam do firmware v61';
     b.disabled = !vale; b.classList.toggle('fora', !vale);
-    b.onclick = () => send('D' + (s + 2));
+    ligarDisparo(b, s + 2, () => send('D' + (s + 2)));   // v29.0: o hold ("D5P"/"D6P"). ATÉ A v28.2: b.onclick = () => send('D' + (s + 2));
     wrap.appendChild(b);
   });
   const l = document.createElement('button');
@@ -4365,7 +4434,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v28.2';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v29.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -5947,6 +6016,7 @@ function pedalFalsoResponde(p, bruto){
 function offComandoValido(p, c){
   const EXATOS = ['PING', 'E?', 'VER?', 'K?', 'AUD?', 'TAPTEMPO', 'RST', 'C?', 'CL', 'CG', 'CS', 'CX', 'CS?', 'C00', 'C01', 'C10', 'C11',
     'S+', 'S-', '+', '-', 'D', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', '9999', '8888', 'O0', 'O1', 'O2', 'O3', 'O4', 'O?', 'P?', 'PX',
+    'D1P', 'D2P', 'D3P', 'D4P', 'D5P', 'D6P', 'D1S', 'D2S', 'D3S', 'D4S', 'D5S', 'D6S',   // v29.0: o hold (firmware v62)
     'M+', 'M-', 'M?', 'V+', 'V-', 'V++', 'V--', 'V?', 'VS', 'VX', 'W?', 'WS', 'WX', 'W+', 'W-', 'WR0', 'WR1', 'WR?',
     'Z?', 'ZS', 'ZX', 'ZP', 'ZD0', 'ZD1', 'ZD?', 'ZM0', 'ZM1'];
   if (EXATOS.includes(c) || /^PIN( |$)/.test(c)) return true;
@@ -6089,6 +6159,9 @@ function pedalFalsoRespondeId(p, bruto){
     p.nivel = n;
     return [offVolGeral(p)];
   }
+  // v29.0 (firmware v62) — o hold pela página: o "DnS" (soltou) não faz nada aqui; o "DnP" (pisou) cai no "Dn" abaixo.
+  // A mentira não mede taps nem tem looper: o hold mesmo (largar, gravar a camada, zerar) só o pedal faz.
+  if (c0 === 'D' && /^D[1-6]S$/.test(c)) return [];
   if (c0 === 'D'){                                      // disparo: não responde (o visor e o LED já acompanham)
     if (c1 >= '1' && c1 <= '4'){
       p.ultimoSlot = +c1;
@@ -6236,7 +6309,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v61.2';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
+const OFF_FIRMWARE = 'v62.0';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
