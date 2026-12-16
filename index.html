@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v26.2 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel"
+ STOMPBOX REMOTE — v28.2 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -34,7 +34,12 @@
  "RF1=n"/"RF2=n" de 0 a 6, "RF1+"/"RF1-", "RF?", e a linha "RF1=1 VANEIRA", também no "E?"; o "1nn" e
  o "2nn" no FR só valem no RETO) e o mix e o smart sem volume próprio (o "Vnn?" de um mix ou smart
  responde uma linha "VOL" por peça, o "Vnn=vvv" é o volume do grupo e o "K?" manda as linhas
- "KXnn aa bb", as peças). Firmware anterior à
+ "KXnn aa bb", as peças). A v60 traz as 4 congas (31 a 34) e o CONGA U (40), o primeiro
+ timbre "conjunto": escolhido no slot 3 ou no 4 ("340"/"440"), o pedal põe a CONGA L no 3 e a
+ CONGA H M no 4 e responde o T3 e o T4; o "K?" manda a linha "KJnn aa bb" (o conjunto nn põe o aa
+ no slot 3 e o bb no 4), e o "140", o "240" e o "A40" dão "ERR". Na v61 o CONGA U fica no slot ("T3=40
+ CONGA U" e, escolhido no 3 ou no 4, "T4=40" também) e o disparo toca a conga do slot; vale nos slots 1 e 2
+ (só naquele slot); e os auxiliares disparam pelo "D5" (o do slot 3) e o "D6" (o do slot 4). Firmware anterior à
  v34 ignora o M0 e o Vnn; o "s00", nele, ainda é o antigo "volta um timbre" — a página mostra o
  que o pedal responder.
 
@@ -43,7 +48,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v26.2_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v28.2_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -233,6 +238,12 @@ button:active{transform:translateY(1px)}
 }
 .slot:nth-child(1)::before{background:var(--slot1)}
 .slot:nth-child(2)::before{background:var(--slot2)}
+/* v28.2 — O LINK DA PELE E DO ARO (o CONGA U nos dois): o traço de baixo dos dois cartões vai da cor da Pele pra do Aro,
+   e um elo fica entre eles, por cima da junta (o cartão da Pele deixa ele sair pela borda) */
+.slot.conjPar::before{background:linear-gradient(90deg,var(--slot3),var(--slot4)) !important}
+.slot.conjElo{overflow:visible}
+.slot .elo{position:absolute;right:-10px;top:50%;transform:translateY(-50%);z-index:2;width:16px;height:16px;border-radius:50%;
+  background:var(--slotFundo1);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1}
 .slot:nth-child(3)::before{background:var(--slot3)}
 .slot:nth-child(4)::before{background:var(--slot4)}
 .slot:nth-child(5)::before{background:var(--sampler)}   /* v3.17 */
@@ -264,6 +275,12 @@ button:active{transform:translateY(1px)}
 #volDlg .note{margin-top:6px}
 /* v3.17.1 — no sampler, o 00 MUTE fica só de enfeite: segura o lugar na grade, apagado */
 .tim.mute.enfeite{opacity:.35;pointer-events:none}
+/* v27.0 — o CONGA U (o conjunto, firmware v60): a borda tracejada diz "escolhe dois slots"; fora da Pele e do Aro, apagado */
+.tim.conj{border-style:dashed}
+.tim.conj .t::after{content:' · 3+4';font-size:10px;color:var(--textoNum);font-weight:400}
+.tim.conj.conjOff{opacity:.38}
+.tim.conj.conjOff:active{background:var(--timFundo)}
+.meuPreNotaConj{font-size:11px;color:var(--textoNota);margin:-4px 0 8px}
 #grid.sampler .tim.mute.enfeite .t{color:#ff8c95}
 .tim.tocando{background:var(--sampler);border-color:var(--sampler)}
 .tim.tocando .t,.tim.tocando .n{color:var(--sobreCor) !important}
@@ -540,6 +557,9 @@ h2.fechado .seta{transform:rotate(-90deg)}
 
 /* Disparo */
 .fire{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+/* v28.0 — os auxiliares (Aux 3 e Aux 4): a cor do slot, tracejada */
+.fire button.aux::after{background:repeating-linear-gradient(90deg,var(--slot3) 0 6px,transparent 6px 10px)}
+.fire button.aux4::after{background:repeating-linear-gradient(90deg,var(--slot4) 0 6px,transparent 6px 10px)}
 .fire button{
   min-height:58px;background:linear-gradient(180deg,var(--ctrlFundo),var(--ctrlFundo2));
   border:1px solid var(--bordaBotao);border-radius:7px;padding:16px 0;
@@ -1093,6 +1113,41 @@ button.diagCmd:active{background:var(--headBotaoAtivo);border-color:var(--headBo
 .pnModos[data-pos="FR"] .pnKnob{left:calc(3px + 4*(100% - 6px)/5)}
 .pnModos.pend{opacity:.5}
 .pnModos.pend button[aria-checked="true"]{opacity:1}
+/* v26.3 — O TRADUTOR: cada linha do pedal como veio (azul, mono) e, embaixo, o que ela quer dizer */
+.diagResp .diagL{padding:3px 0;border-bottom:1px solid color-mix(in srgb, var(--logBorda) 70%, transparent 30%)}
+.diagResp .diagL:last-child{border-bottom:0}
+.diagResp{max-height:380px}   /* v26.3: com a tradução embaixo de cada linha (ATÉ A v26.2: 200 px) */
+.diagResp .diagCru{display:block;color:#62b7ff;white-space:pre-wrap}
+.diagResp .diagTrad{display:block;font-family:inherit;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:11.5px;line-height:1.35;color:var(--ink);margin-top:1px}
+.diagResp .diagTrad.ok{color:#5fd38d}
+.diagResp .diagTrad.atencao{color:var(--amber)}
+.diagResp .diagTrad.sem{color:var(--muted)}
+/* v26.3 — O FIRMWARE E O CATÁLOGO NO CONSOLE */
+.panel .cenaCartao{margin-top:0}
+/* v26.3 — OS VOLUMES NO PEDAL, NO VOLUME POR TIMBRE: a lista dos timbres fora da tabela e o gravar/apagar */
+.volFlash{border-top:1px solid var(--line);margin-top:11px;padding-top:9px}
+.volAlterados{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.volAlterados .volChip{font-size:11px;line-height:1.3;padding:4px 7px;border-radius:6px;background:var(--ctrlFundo);border:1px solid var(--ctrlBorda);color:var(--textoItem)}
+.volAlterados .volChip b{font-weight:700;color:var(--ink)}
+.volAlterados .volChip i{font-style:normal;color:var(--muted)}
+.volAlterados .volVazio{font-size:11px;color:var(--muted)}
+/* v26.4 — O BOTÃO GRAVAR TUDO NO PEDAL, no alto da Cena: grande, verde, com a luz de "gravar" */
+.gravarTudo{margin:12px 0 10px}
+#gravarTudoBtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:10px 14px;border-radius:12px;
+  border:1px solid #2f9d5c;background:linear-gradient(180deg,#2ec46b,#1f8f4c);color:#fff;font-size:16px;font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;box-shadow:0 4px 16px rgba(46,196,107,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+#gravarTudoBtn:active{transform:translateY(1px);box-shadow:0 2px 8px rgba(46,196,107,.3)}
+#gravarTudoBtn:disabled{filter:grayscale(.6);opacity:.55}
+#gravarTudoBtn .gtLuz{width:12px;height:12px;border-radius:50%;background:#ff4d5a;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 10px rgba(255,77,90,.9);flex:none}
+#gravarTudoBtn.gravando .gtLuz{animation:gtPisca .6s infinite alternate}
+@keyframes gtPisca{from{opacity:1}to{opacity:.25}}
+.gravarTudo .gtSub{font-size:11px;color:var(--muted);margin:6px 2px 0;line-height:1.35;text-align:center}
+#gravarTudoInfo{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:7px}
+#gravarTudoInfo:empty{display:none}
+#gravarTudoInfo span{font-size:11px;padding:3px 8px;border-radius:10px;background:var(--ctrlFundo);border:1px solid var(--ctrlBorda);color:var(--dim)}
+#gravarTudoInfo span.ok{color:#5fd38d;border-color:#2f7d50}
+#gravarTudoInfo span.espera{color:var(--amber);border-color:#7a5a22}
+#gravarTudoInfo span.err{color:var(--red);border-color:var(--red)}
 .panel details.ajuda summary{padding:0;text-transform:none;letter-spacing:0;font-size:11px;color:var(--dim)}   /* o .panel summary (o título do Console) não vale aqui */
 </style>
 <script>
@@ -1447,14 +1502,35 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <button class="mono" id="vAsk">V?</button>
   </div>
   <p class="note" style="margin-top:6px">MIX E SMART (firmware v59): eles não têm mais volume próprio — cada peça toca no volume dela, que vale pra tudo (sozinha, no mix e no smart). Com um mix ou smart no slot, aparece um fader por peça; o de baixo (🔗) leva as duas juntas, na mesma proporção. Segurar o nome na grade abre os mesmos faders.</p>
+  <!-- v26.3 — OS VOLUMES NO PEDAL (vieram da Cena, ATÉ A v26.2) e a lista dos timbres com o volume fora da tabela -->
+  <div class="volFlash">
+    <div class="cenaCartaoTit">Volumes fora da tabela</div>
+    <div class="volAlterados" id="volAlterados"></div>
+    <div class="cenaBtns">
+      <button class="btn" id="gravarVolumes">Gravar volumes no pedal</button>
+      <button class="btn perigo" id="apagarVolumes" aria-label="Apagar volumes gravados">Apagar</button>
+    </div>
+    <p id="volGravInfo"></p>
+    <details class="ajuda"><summary>como funciona</summary>
+        <p class="note">Grava na flash do pedal os volumes de timbre diferentes da tabela do firmware — eles valem ao ligar, sem celular. "Apagar" tira todos da flash e volta os volumes aos da tabela na hora. Os dois cortam o som do pedal por um instante: use entre músicas. Gravar precisa do firmware v38; apagar, da v38.1.</p>
+      <p class="note">A lista mostra os timbres que a página sabe que estão com o volume diferente da tabela do firmware: os que você mudou por aqui (que vão também na cena) e os que o pedal respondeu nesta conexão. Depois do "Apagar", todos voltam à tabela e a lista fica vazia.</p>
+    </details>
+  </div>
 </section>
 
 <h2 data-rec="cena">Cena</h2>
 <section class="box cena">
   <!-- v26.0 — A CENA ARRUMADA EM QUATRO CARTÕES: neste celular, no pedal, o arquivo de backup e o firmware e o catálogo.
+       (ATÉ A v26.2; desde a v26.3 são três: o firmware e o catálogo foi pro Console, e os volumes do pedal pro Volume por timbre)
        Os ids e o que cada botão faz não mudaram; os textos de antes foram, iguais, para o "como funciona" de cada cartão.
        ATÉ A v25.1 era tudo um bloco só, nesta ordem: a cena da página, o "Restaurar do arquivo", o "esquecer volumes
        alterados", os volumes gravados no pedal, a cena na inicialização do pedal e o firmware e o catálogo. -->
+  <!-- v26.4 — GRAVAR TUDO NO PEDAL: a cena, os volumes, o swing e a calibração, com uma pergunta só -->
+  <div class="gravarTudo">
+    <button type="button" id="gravarTudoBtn"><span class="gtLuz" aria-hidden="true"></span>Gravar tudo no pedal</button>
+    <p class="gtSub">A cena de inicialização, os volumes de timbre, o swing e a calibração do pad, na flash da StompBox, de uma vez. Corta o som por um instante: use entre músicas.</p>
+    <div id="gravarTudoInfo" aria-live="polite"></div>
+  </div>
   <div class="cenaCartao">
     <div class="cenaCartaoTit">Neste celular</div>
     <p class="cenaCartaoSub">A cena da página: os timbres dos 4 slots, o volume geral e os volumes de timbre mudados aqui.</p>
@@ -1475,7 +1551,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <!-- v13.0 — CENA DE INICIALIZAÇÃO NO FIRMWARE DO PEDAL ("CS" e "CX", firmware v48) -->
   <div class="cenaCartao">
     <div class="cenaCartaoTit">No pedal</div>
-    <p class="cenaCartaoSub">Fica na flash da StompBox e vale ao ligar, sem celular. Gravar e apagar cortam o som por um instante: use entre músicas.</p>
+    <p class="cenaCartaoSub">Fica na flash da StompBox e vale ao ligar, sem celular. Gravar e apagar cortam o som por um instante: use entre músicas. (Os volumes de timbre gravados no pedal ficam no Volume por timbre desde a v26.3.)</p>
     <div class="cenaItem">
       <div class="cenaItemTit">Cena na inicialização</div>
       <div class="cenaBtns">
@@ -1484,17 +1560,8 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
       </div>
       <p id="cenaPedalInfo"></p>
     </div>
-    <div class="cenaItem">
-      <div class="cenaItemTit">Volumes de timbre</div>
-      <div class="cenaBtns">
-        <button class="btn" id="gravarVolumes">Gravar volumes no pedal</button>
-        <button class="btn perigo" id="apagarVolumes" aria-label="Apagar volumes gravados">Apagar</button>
-      </div>
-      <p id="volGravInfo"></p>
-    </div>
     <details class="ajuda"><summary>como funciona</summary>
       <p class="note">Grava na flash (NVS) exatamente o estado completo de palco da StompBox — os 6 slots (4 principais + os 2 do FR; com o firmware v59, também o ritmo de cada pedal no FR), modo atual (SB, MN, AT, LP ou FR), escolha SHIFT do AT, ONE PEDAL, PAD ON/OFF, submodos (rota do click e TAP SOM), volume geral (inclusive MUTE), todos os 35 volumes de timbre ao vivo, o Swing e o BPM armado — para que ao ligar ela já abra direto nesse estado, sem celular. "Apagar" tira a cena da flash sem desmontar o som de agora (no próximo boot volta ao padrão das chaves). Os dois cortam o som por um instante: use entre músicas. Precisa do firmware v48.</p>
-      <p class="note">Grava na flash do pedal os volumes de timbre diferentes da tabela do firmware — eles valem ao ligar, sem celular. "Apagar" tira todos da flash e volta os volumes aos da tabela na hora. Os dois cortam o som do pedal por um instante: use entre músicas. Gravar precisa do firmware v38; apagar, da v38.1.</p>
     </details>
   </div>
   <!-- v7.0 — O ARQUIVO COM TODAS AS CONFIGURAÇÕES (baixa junto a cada "Salvar cena") -->
@@ -1506,17 +1573,6 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <input type="file" id="backupArquivo" style="display:none">
     <details class="ajuda"><summary>como funciona</summary>
       <p class="note">Salvar cena também salva no celular, na pasta Download, um arquivo com todas as configurações da página: catálogo, presets, categorias, favoritos, ordem, repertório e a cena. Se os dados do navegador se perderem, ou num celular novo, toque em "Restaurar do arquivo" e escolha o arquivo mais novo.</p>
-    </details>
-  </div>
-  <!-- v9.0 — FIRMWARE E CATÁLOGO DO PEDAL ("VER?" e "K?", firmware v42) -->
-  <div class="cenaCartao">
-    <div class="cenaCartaoTit">Firmware e catálogo do pedal</div>
-    <p class="cenaCartaoSub">O que o pedal diz de si: a versão do firmware e o catálogo dos timbres.</p>
-    <p class="cenaTxt" id="catPedalInfo">—</p>
-    <p id="catPedalAviso" hidden></p>
-    <button class="btn inteiro" id="catPedalLer">Ler versão e catálogo do pedal</button>
-    <details class="ajuda"><summary>como funciona</summary>
-      <p class="note">Ao conectar, a página só pede o estado e o volume. Este botão pergunta a versão do firmware ("VER?") e pede o catálogo ao pedal ("K?"): nomes, nomes curtos, volumes da tabela, rótulos dos smart e presets — toque nele depois de gravar outro firmware (até lá vale a versão da última leitura). O visor e o modo offline desenham com ele, e timbre novo entra na grade com o nome do pedal — os nomes que você editou no catálogo da página continuam valendo. Precisa do firmware v42.</p>
     </details>
   </div>
 </section>
@@ -1570,7 +1626,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <!-- v26.1 — A TABELA DOS COMANDOS DE DIAGNÓSTICO E DE CONSULTA: um toque manda (como o comando manual), e a resposta aparece embaixo da linha e no registro -->
     <div class="diagBloco" id="diagBloco">
       <div class="diagTit">Comandos de diagnóstico e consulta</div>
-      <p class="note">Toque no comando para mandar. A resposta aparece embaixo dele, e no registro aqui em cima.</p>
+      <p class="note">Toque no comando para mandar. A resposta aparece embaixo dele, cada linha como o pedal mandou e, embaixo dela, o que ela quer dizer; e no registro aqui em cima.</p>
       <div class="diagTabela" id="diagTabela"></div>
       <details class="ajuda"><summary>o que diz cada linha do AUD?</summary>
         <p class="note"><b>AUD=n</b> — quantas paradas do áudio houve (0 = nenhuma). <b>AUD2</b> a <b>AUD8</b> — os detalhes da última parada (só se houve).</p>
@@ -1579,6 +1635,18 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
         <p class="note"><b>AUDT X= M=</b> — o envio da tela, o mais lento e a média, em µs (~3.000: a displaytask não vale). <b>AUDA X= M=</b> — o bloco de áudio, em µs (ele dura ~363 µs: perto disso, o som picotaria).</p>
         <p class="note"><b>AUDL W= F= M=</b> — escritas do som na saída que demoraram (o M é a mais lenta, em ms). <b>AUDN</b> — o núcleo e as prioridades agora. <b>AUD9</b> — a versão do ESP-IDF.</p>
         <p class="note"><b>AUDP N= G=</b> — o limitador: quantas vezes entrou desde o boot e o menor ganho, em % (100 = nunca agiu). <b>AUDU U=</b> — os segundos de ligado agora.</p>
+      </details>
+    </div>
+    <!-- v26.3 — o cartão do firmware e do catálogo veio da Cena (ATÉ A v26.2 era o quarto cartão dela) -->
+    <!-- v9.0 — FIRMWARE E CATÁLOGO DO PEDAL ("VER?" e "K?", firmware v42) -->
+    <div class="cenaCartao">
+      <div class="cenaCartaoTit">Firmware e catálogo do pedal</div>
+      <p class="cenaCartaoSub">O que o pedal diz de si: a versão do firmware e o catálogo dos timbres.</p>
+      <p class="cenaTxt" id="catPedalInfo">—</p>
+      <p id="catPedalAviso" hidden></p>
+      <button class="btn inteiro" id="catPedalLer">Ler versão e catálogo do pedal</button>
+      <details class="ajuda"><summary>como funciona</summary>
+        <p class="note">Ao conectar, a página só pede o estado e o volume. Este botão pergunta a versão do firmware ("VER?") e pede o catálogo ao pedal ("K?"): nomes, nomes curtos, volumes da tabela, rótulos dos smart e presets — toque nele depois de gravar outro firmware (até lá vale a versão da última leitura). O visor e o modo offline desenham com ele, e timbre novo entra na grade com o nome do pedal — os nomes que você editou no catálogo da página continuam valendo. Precisa do firmware v42.</p>
       </details>
     </div>
     <div class="row">
@@ -1597,7 +1665,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
-    <p class="note versaoNota">StompBox Remote v26.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59)</p>
+    <p class="note versaoNota">StompBox Remote v28.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2)</p>
   </div>
 </details>
 
@@ -1793,7 +1861,8 @@ const CAT_PADRAO = [
  'B Cajon','Bumbo 24','Bumbo 22','Bumbo 20','Bumbo 808','Carrilhão','Pandeirola','Cowbell',
  'Afoxé','Aro de caixa','Chimbal','Bloco L','Bloco H','Tri aberto','Tri abafado','Maraca',
  'Surdo','Crash 16','Splash 10','Crash 18','Bumbo FSA','Violão B','Violão A','Caixa reverb',
- 'Caixa Zezé','Carrilhão 2','Laser Gun','Gun Reload','Chicote','Nextel','Cajón+Cr16','Cajón+Cr18','Cajón+Pand','Blocos S','Triângulo S'
+ 'Caixa Zezé','Carrilhão 2','Laser Gun','Gun Reload','Chicote','Nextel','Cajón+Cr16','Cajón+Cr18','Cajón+Pand','Blocos S','Triângulo S',
+ 'Conga L','Conga H','Conga H M','Conga H Slap','Conga U'   // v27.0 (firmware v60.0): as 4 congas e o CONGA U (o conjunto)
 ];
 const SLOT_NAMES = {1:'Pedal 1', 2:'Pedal 2', 3:'Pele', 4:'Aro', 5:'Metrônomo'};
 const SLOT_COLORS = {1:'var(--slot1)', 2:'var(--slot2)', 3:'var(--slot3)', 4:'var(--slot4)'};
@@ -1878,10 +1947,16 @@ const pad = (n,w) => String(n).padStart(w,'0');
    comandos com timbre; o handleLine() troca a posição pela identidade nas respostas. O console manda o que
    foi digitado, sem trocar. Na tela, o número mostrado é sempre o do visor do pedal (numVisor).
    A ordem vem das linhas "KO" do catálogo (K?); sem elas, a do firmware v52.0, embutida (ORDEM_V52).
+   (v27.0: do firmware v60 em diante, a ORDEM_V60, com as congas antes dos mix e o CONGA U no fim.)
    Firmware anterior à v52: posição = identidade, e nada muda. */
 const VERSAO_ORDEM_NOVA = 52;
 const ORDEM_V52 = [0, 4, 1, 2, 3, 20, 16, 22, 21, 23, 24, 9, 11, 12, 7, 8, 10, 15, 6, 19, 17, 18, 14, 13, 5,
                    25, 28, 27, 26, 29, 32, 31, 30, 33, 34];   // posição -> identidade (0-based): a ORDEM_EXIBICAO da v52.0
+// v27.0 — a ORDEM_EXIBICAO do firmware v60.0: as congas (identidades 35 a 38) nos números 31 a 34, os mix e os
+// smart nos 35 a 39 e o CONGA U (39) no 40. Sem as identidades novas, ela é a ORDEM_V52.
+const VERSAO_MIN_V60 = 60;
+const ORDEM_V60 = [0, 4, 1, 2, 3, 20, 16, 22, 21, 23, 24, 9, 11, 12, 7, 8, 10, 15, 6, 19, 17, 18, 14, 13, 5,
+                   25, 28, 27, 26, 29, 35, 36, 37, 38, 32, 31, 30, 33, 34, 39];
 let ordemPedal = [], posicaoDe = [];   // posição -> identidade e identidade -> posição (0-based); vazias = a identidade
 let ordemAoVivo = null;                // a ordem que o pedal conectado mandou nas linhas KO (vale até a conexão cair)
 function ordemValida(o){               // uma permutação de 0..n-1
@@ -1904,16 +1979,16 @@ function versaoDaOrdem(){              // a versão desta conexão; sem ela, a d
 }
 // a ordem da StompBox simulada (ela imita a v52.0): a do último catálogo lido de uma v52, senão a embutida
 function ordemFalsa(){
-  return (catPedal && ordemValida(catPedal.ordem) && catPedal.ordem.length === OFF_NUM) ? catPedal.ordem.slice() : ordemComTodos(ORDEM_V52, OFF_NUM);
+  return (catPedal && ordemValida(catPedal.ordem) && catPedal.ordem.length === OFF_NUM) ? catPedal.ordem.slice() : ordemComTodos(ORDEM_V60, OFF_NUM);   // v27.0: a da v60
 }
-const offOrdem = p => (p && ordemValida(p.ordem) && p.ordem.length === OFF_NUM) ? p.ordem : ordemComTodos(ORDEM_V52, OFF_NUM);
+const offOrdem = p => (p && ordemValida(p.ordem) && p.ordem.length === OFF_NUM) ? p.ordem : ordemComTodos(ORDEM_V60, OFF_NUM);   // v27.0: a da v60
 function ordemQueVale(){
   if (offline.ativo && offline.pedal) return offOrdem(offline.pedal).slice();   // a simulada sabe a dela
   if (ordemValida(ordemAoVivo)) return ordemAoVivo.slice();                       // as linhas KO desta conexão
   const n = OLED_NOMES.length;
   if (!(versaoDaOrdem() >= VERSAO_ORDEM_NOVA)) return ordemComTodos([], n);       // antes da v52: a identidade
   if (catPedal && ordemValida(catPedal.ordem) && catPedal.ordem.length === catPedal.n) return catPedal.ordem.slice();
-  return ordemComTodos(ORDEM_V52, n);
+  return ordemComTodos(versaoDaOrdem() >= VERSAO_MIN_V60 ? ORDEM_V60 : ORDEM_V52, n);   // v27.0: a v60 tem a dela
 }
 function recalcularOrdem(){            // true = mudou (quem chama redesenha)
   const o = ordemQueVale();
@@ -1952,6 +2027,7 @@ function trocarNumerosDaLinha(line, f){
   if ((m = line.match(/^A(\d+)(\s.*)?$/))) return 'A' + t(m[1]) + (m[2] || '');        // Ann CURTO
   if ((m = line.match(/^K([NCS])(\d+)(\s.*)?$/))) return 'K' + m[1] + t(m[2]) + (m[3] || '');   // KN, KC, KS
   if ((m = line.match(/^KX(\d+)((?:\s+\d+)+)$/))) return 'KX' + t(m[1]) + m[2].replace(/\d+/g, x => t(x));   // v23.0: KX (o mix/smart e as peças)
+  if ((m = line.match(/^KJ(\d+)((?:\s+\d+)+)$/))) return 'KJ' + t(m[1]) + m[2].replace(/\d+/g, x => t(x));   // v27.0: KJ (o conjunto e o que ele põe no 3 e no 4)
   if ((m = line.match(/^([KP]Q\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)$/)))                 // KQ/PQ: os 4 slots
     return m[1] + ' ' + [m[2], m[3], m[4], m[5]].map(t).join(' ');
   return line;
@@ -1964,6 +2040,8 @@ function loadCat(){
   let salvo = null;
   try { salvo = JSON.parse(localStorage.getItem('sb_cat') || 'null'); } catch(e){}
   TIMBRES = (Array.isArray(salvo) && salvo.length) ? salvo.slice() : CAT_PADRAO.slice();
+  // v27.0 — um catálogo salvo por uma página anterior (35 timbres) ganha no fim os que a página conhece a mais (as congas)
+  for (let i = TIMBRES.length; i < CAT_PADRAO.length; i++) TIMBRES.push(CAT_PADRAO[i]);
 }
 function saveCat(lista){
   TIMBRES = lista.slice();
@@ -1983,7 +2061,7 @@ function garanteTamanho(n){
   let mudou = false;
   while (TIMBRES.length < n){   // v9.0: com o catálogo do pedal, o nome dele
     const i = TIMBRES.length;
-    TIMBRES.push(OLED_NOMES[i] ? nomeBonito(OLED_NOMES[i]) : 'Timbre ' + pad(i + 1, 2)); mudou = true;
+    TIMBRES.push(i < CAT_PADRAO.length ? CAT_PADRAO[i] : OLED_NOMES[i] ? nomeBonito(OLED_NOMES[i]) : 'Timbre ' + pad(i + 1, 2)); mudou = true;   // v27.0: o nome embutido primeiro
   }
   if (mudou) renderGrid();
 }
@@ -2045,7 +2123,8 @@ const CATEGORIAS_PRONTAS = [
   ['Blocos e cowbell', [12, 13, 34, 8]],             // Bloco L, Bloco H, Blocos S, Cowbell
   ['Carrilhões', [6, 26]],                           // Carrilhão, Carrilhão 2
   ['Violão', [22, 23]],                              // Violão B, Violão A
-  ['Efeitos', [27, 28, 29, 30]]                      // Laser Gun, Gun Reload, Chicote, Nextel
+  ['Efeitos', [27, 28, 29, 30]],                     // Laser Gun, Gun Reload, Chicote, Nextel
+  ['Congas', [36, 37, 38, 39, 40]]                   // v27.0: Conga L, H, H M, H Slap e o Conga U
 ];
 function categoriasProntas(){
   const lista = [], mapa = {};
@@ -2247,10 +2326,28 @@ function frRitmo(){ return modoPedal === '11' && pedalV59(); }
 function frTimbreLivre(lado){ return ritmoFR[lado] == null || ritmoFR[lado] === 0; }
 // v23.0 — as PEÇAS de cada mix e smart (identidade 0-based): o "KX" do catálogo do firmware v59, ou estas, que são
 // as do firmware v59 (CAJON+CR16 = CAJON B e CRASH 16; CAJON+CR18; CAJON+PAND; BLOCOS L/H; TRI SMART = abafado e aberto)
-const PECAS_PADRAO = { 30: [0, 17], 31: [0, 19], 32: [0, 6], 33: [11, 12], 34: [14, 13] };
-function tabelaPecas(){ try { if (catPedal && catPedal.pecas && Object.keys(catPedal.pecas).length) return catPedal.pecas; } catch(e){} return PECAS_PADRAO; }
+const PECAS_PADRAO = { 30: [0, 17], 31: [0, 19], 32: [0, 6], 33: [11, 12], 34: [14, 13],
+                       39: [35, 37] };   // v27.0 (firmware v60): o volume do CONGA U é o das peças (a CONGA L e a CONGA H M)
+function tabelaPecas(){ try { if (catPedal && catPedal.pecas && Object.keys(catPedal.pecas).length && catPedal.n >= OFF_NUM) return catPedal.pecas; } catch(e){} return PECAS_PADRAO; }   // v27.1: + o tamanho (um catálogo v59 não tem o CONGA U)
 // as peças do timbre i (0-based), só com o firmware v59, que tirou o volume próprio do mix e do smart; null = timbre comum
 function pecasDe(i){ if (!pedalV59()) return null; const p = tabelaPecas()[i]; return (Array.isArray(p) && p.length) ? p : null; }
+/* v27.0 (firmware v60.0) — O CONJUNTO (o CONGA U): um timbre sem som que, escolhido no slot 3 ou no 4, põe um timbre
+   no slot 3 e outro no 4 de uma vez (o CONGA U: a CONGA L e a CONGA H M; com os auxiliares, as quatro congas ficam
+   nos quatro botões). O pedal responde o T3 e o T4 com os timbres de verdade. Ele só vale nos slots 3 e 4 (a Pele e
+   o Aro), fora do FR: no 1 e no 2 o pedal recusa ("ERR 140"), e o sampler também ("ERR A40"). A tabela vem das
+   linhas "KJnn aa bb" do K?; sem elas, a da v60.0 (pela identidade, 0-based: o 39 põe o 35 e o 37). */
+function pedalV60(){ try { return versaoPedal >= VERSAO_MIN_V60 - 1e-9; } catch(e){ return false; } }
+// v28.0 — o firmware v61: o CONGA U fica no slot e o disparo toca a conga dele; os auxiliares pelo "D5" e o "D6"
+const VERSAO_MIN_V61 = 61;
+function pedalV61(){ try { return versaoPedal >= VERSAO_MIN_V61 - 1e-9; } catch(e){ return false; } }
+const CONJ_PADRAO = { 39: [35, 37] };
+function tabelaConjuntos(){ try { if (catPedal && catPedal.conj && Object.keys(catPedal.conj).length && catPedal.n >= OFF_NUM) return catPedal.conj; } catch(e){} let v = null; try { v = versaoPedal; } catch(e){} return (v == null || pedalV60()) ? CONJ_PADRAO : {}; }   // sem a versão lida: a lista embutida (a da v60)
+// o conjunto i (0-based): [a identidade que vai pro slot 3, a do slot 4]; null = não é conjunto
+function conjuntoDe(i){ const c = tabelaConjuntos()[i]; return (Array.isArray(c) && c.length === 2) ? c : null; }
+// o conjunto vale no slot s agora? (a Pele ou o Aro, fora do FR, do MN e do sampler)
+function conjuntoVale(s){ return !modoSampler && (s === 3 || s === 4) && modoPedal !== '11' && modoPedal !== '01'; }   // (ATÉ A v27.1; sem uso desde a v28.0)
+// v28.0 (firmware v61.0) — o conjunto vale em qualquer slot, fora do FR (lá é o som do metrônomo)
+function conjuntoValeNoSlot(s){ return s != null && modoPedal !== '11' && modoPedal !== '01'; }
 const volSabido = {};          // v23.0 — o último volume que o pedal disse de cada timbre ("VOL nn ...=vvv"), pela identidade
 let volGrupoPedido = null;     // v23.0 — o "Vnn=vvv" de um mix/smart que a página mandou: { n, ate } (o aviso do grupo no visor)
 let modoLooper = false;   // o pedal está no looper: a linha do modo veio "C10 LP"
@@ -2432,6 +2529,7 @@ function zerarLooperConexao(){
 
 /* ---------- envio ---------- */
 let queue = Promise.resolve();
+let psNomeVisor = '';   // v27.0 — o nome do último "PSnn ... NOME" mandado: vai no aviso GRAVADO do visor, como no pedal
 function send(cmd, cru){   // v17.0 — cru: o console (vai como foi digitado, sem trocar a identidade pela posição)
   /* v9.0 — "Z" COM NÚMERO SÓ VAI PRA FIRMWARE v42 OU MAIS NOVO. No antigo não
      existe o ramo do Z, e o filtro de dígitos lê "ZTR=2300" como "230" (pedal
@@ -2442,6 +2540,7 @@ function send(cmd, cru){   // v17.0 — cru: o console (vai como foi digitado, s
     return queue;
   }
   visorComando(cmd);   // v5.0 — LARGADA / PISAR e os avisos de volume, pro visor simulado
+  { const mps = /^PS\d{1,2}[\s=:]*\d{8}[\s:]+(.+)$/i.exec(String(cmd).trim()); if (mps) psNomeVisor = mps[1].trim().toUpperCase().slice(0, 10).trim(); }   // v27.0
   queue = queue.then(async () => {
     const fio = cru ? cmd : trocarNumerosDoComando(cmd, numVisor);   // v17.0 — a identidade vira o número do visor do pedal
     if (!rx) { log('sem conexão: ' + mascararPin(fio), 'er'); return; }
@@ -2462,6 +2561,7 @@ function onNotify(ev){
 function handleLine(line){
   log('← ' + line, 'rx');   // v18.0: tudo aparece, o catálogo inteiro também (até a v17.0 virava uma linha só)
   diagCaptura(line);        // v26.1 — a resposta embaixo da linha da tabela de diagnóstico (como chegou)
+  gravarTudoLinha(line);    // v26.4 — as respostas do Gravar tudo
   line = trocarNumerosDaLinha(line, idDoVisor);   // v17.0 — o número do visor do pedal vira a identidade (o log fica como chegou)
   conferirEsperas(line);   // v3.15 — o carregamento da cena espera respostas
   visorLinha(line);        // v5.0 — BPM, avisos e trocas de modo pro visor simulado
@@ -2514,6 +2614,9 @@ function handleLine(line){
       : '✓ Apagados do pedal ' + horaAgora() + ' — ' + m[1] + (m[1] === '1' ? ' volume' : ' volumes') + '; valem os da tabela', false);
     avisoStatus(m[1] === '0' ? 'Não havia volumes gravados — o pedal está nos volumes da tabela'
       : 'Volumes gravados apagados (' + m[1] + ') — o pedal voltou aos volumes da tabela', 'on', 5000);
+    Object.keys(volSabido).forEach(k => { volSabido[k] = OFF_VOL[k - 1] || 256; });   // v26.3 — o pedal voltou todos à tabela
+    Object.keys(mesaVolumes).forEach(k => { volSabido[k] = OFF_VOL[k - 1] || 256; });
+    renderVolAlterados();
     if (vpt.timbre != null && vpt.timbre !== TIMBRE_MUTE_N) send('V' + pad(vpt.timbre, 2) + '?');          // relê o painel
     if (volJanela.n != null) send('V' + pad(volJanela.n, 2) + '?');                                     // e a janela do segurar
     return;
@@ -2679,6 +2782,7 @@ function handleLine(line){
   if ((m = line.match(/^VOL\s+(\d+)\s+(.*?)\s*=\s*(\d+)\s*$/i))){
     const n = +m[1], v = +m[3];
     volSabido[n] = v;   // v23.0 — o aviso do grupo no visor lê daqui
+    renderVolAlterados();   // v26.3
     // v3.15 — volume DEFINIDO pela página e confirmado: entra na lista da cena
     if (volPedidos[n] != null){ delete volPedidos[n]; mesaVolumes[n] = v; salvarMesa(); renderCena(); }
     // o painel só olha a resposta do timbre que ele está mostrando
@@ -2808,6 +2912,16 @@ function funcaoDoDisparo(s){
   }
   return { cmd: 'D' + s, curto: '▶', nome: null, det: null };
 }
+// v28.0 — o timbre que o auxiliar do slot s (3 ou 4) toca: o seguinte da IDENTIDADE (o firmware: proximoTimbreZona), com
+// o conjunto trocado pela peça do slot e pulando o conjunto; o MUTE fica MUTE. Devolve o número (identidade + 1).
+function timbreDoAux(s){
+  const d = state.slots[s]; if (!d || d.n == null) return null;
+  if (d.n === TIMBRE_MUTE_N) return TIMBRE_MUTE_N;
+  let i = d.n - 1; const cj = conjuntoDe(i); if (cj) i = s === 4 ? cj[1] : cj[0];
+  const N = OLED_NOMES.length || TIMBRES.length;
+  for (let k = 0; k <= N; k++){ i = (i + 1) % N; if (!conjuntoDe(i)) break; }
+  return i + 1;
+}
 function dispararSlot(s){
   const f = funcaoDoDisparo(s);
   if (f) send(f.cmd);
@@ -2836,6 +2950,12 @@ function renderSlots(){
     b.classList.toggle('pend', !!p);
     const mudo = !p && d.n === TIMBRE_MUTE_N;   // v3.15
     b.classList.toggle('mudo', mudo);
+    // v28.2 (firmware v61.1+) — o LINK: a Pele e o Aro com o mesmo conjunto (o CONGA U), fora do FR
+    const parConj = modoPedal !== '11' && state.slots[3] && state.slots[4] && state.slots[3].n != null && state.slots[3].n > 0 &&
+                    state.slots[3].n === state.slots[4].n && !!conjuntoDe(state.slots[3].n - 1) && !pendentes[3] && !pendentes[4];
+    b.classList.toggle('conjPar', parConj && (s === 3 || s === 4));
+    b.classList.toggle('conjElo', parConj && s === 3);
+    if (parConj && s === 3){ const elo = document.createElement('span'); elo.className = 'elo'; elo.textContent = '🔗'; elo.title = 'A Pele e o Aro estão em link (o ' + nomeDoNumero(state.slots[3].n) + ')'; elo.setAttribute('aria-hidden', 'true'); b.appendChild(elo); }
     b.querySelector('.num').textContent = p ? pad(numVisor(p.n), 2) : (d.n != null ? pad(numVisor(d.n), 2) : '--');   // v17.0: o número do visor
     b.querySelector('.nm').textContent = p ? 'aguardando o pedal…'
       : mudo ? 'MUTE'
@@ -3021,6 +3141,8 @@ function pedirSubmodo(sinal){
 
 // Botão de um timbre (índice 0-based em TIMBRES) — usado na grade e na barra de favoritos.
 function criarBotaoTimbre(i){
+  const cjB = conjuntoDe(i);   // v27.0 — o CONGA U: só na Pele e no Aro (nem no sampler); nos outros, apagado e com o porquê
+  if (cjB && modoPedal === '11') return criarBotaoConjunto(i, cjB);   // v28.0: só no FR ele fica apagado (até a v27.1: fora da Pele e do Aro)
   const n = i + 1, nome = TIMBRES[i];
   const b = document.createElement('button');
   if (modoSampler){
@@ -3040,6 +3162,7 @@ function criarBotaoTimbre(i){
   b.innerHTML = '<span class="n mono"></span><span class="t"></span>';
   b.querySelector('.n').textContent = pad(numVisor(n), 2);   // v17.0: o número do visor
   b.querySelector('.t').textContent = nome;
+  if (cjB) b.classList.add('conj');   // v28.0 — o CONGA U: a borda tracejada continua dizendo "conjunto"
   const outros = [1,2,3,4].filter(s => s !== ativo && slotVale(s) && dadosDoSlot(s).n === n);   // v10.0: dadosDoSlot (no FR, o T5 e o T6)
   if (outros.length){
     const tag = document.createElement('span');
@@ -3417,6 +3540,7 @@ function tocarAmostra(n, botao){
    pedido fica PENDENTE até a resposta; sem ela em PENDENTE_MS, a tela volta
    ao que o pedal de fato tem, e a barra avisa. */
 function pedirTimbre(s, n){
+  if (n !== TIMBRE_MUTE_N && conjuntoDe(n - 1) && !pedalV61()){ pedirConjunto(s, n); return; }   // v27.0 — o CONGA U (v28.0: só com o firmware v60; na v61 ele é um timbre comum, e o pedal responde o T3 e o T4)
   if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
   if (modoPedal === '01'){   // v4.4 — no MN o click é fixo
     avisoStatus('O MN não usa os slots — pra tocar um timbre, ligue o Sampler');
@@ -3440,6 +3564,22 @@ function pedirTimbre(s, n){
     if (pendentes[s] === pedido) pedido.timer = setTimeout(() => expirarPendente(s), PENDENTE_MS);
   });
 }
+/* v27.0 (firmware v60.0) — ESCOLHER O CONJUNTO na Pele ou no Aro: "340" (ou "440"). O pedal põe os dois slots e
+   responde o T3 e o T4; a troca dos dois fica pendente até essas duas linhas, como uma troca de timbre comum. */
+function pedirConjunto(s, n){
+  const cj = conjuntoDe(n - 1);
+  if (!cj) return;
+  if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
+  if (!conjuntoVale(s)){ avisoStatus(nomeDoNumero(n) + ' só vale na Pele e no Aro (os slots 3 e 4)', '', 4500); return; }
+  if (!slotVale(s)) return;
+  [3, 4].forEach(k => { if (pendentes[k]) clearTimeout(pendentes[k].timer); });
+  const p3 = { n: cj[0] + 1, timer: null, conj: n }, p4 = { n: cj[1] + 1, timer: null, conj: n };
+  pendentes[3] = p3; pendentes[4] = p4;
+  renderSlots(); renderGrid();
+  send(String(s) + pad(n, 2)).then(() => {
+    [[3, p3], [4, p4]].forEach(([k, p]) => { if (pendentes[k] === p) p.timer = setTimeout(() => expirarPendente(k), PENDENTE_MS); });
+  });
+}
 function resolverPendente(s){
   if (!pendentes[s]) return;
   clearTimeout(pendentes[s].timer);
@@ -3451,6 +3591,7 @@ function expirarPendente(s){
   delete pendentes[s];
   renderSlots(); renderGrid();
   if (p.fr && frRitmo() && s > 2 && !frTimbreLivre(s - 2)){ avisoTimbreDoRitmo(s - 2); return; }   // v23.0
+  if (p.conj){ avisoStatus('O pedal não aplicou o ' + pad(numVisor(p.conj), 2) + ' ' + nomeDoNumero(p.conj) + ' — ele precisa do firmware v60 (e, no looper tocando, da Pele e do Aro fora da volta)', 'err', 6000); return; }   // v27.0
   avisoStatus(nomeDoSlot(s) + ': o pedal não trocou pro ' + pad(numVisor(p.n), 2) +
               ' — neste modo ele não aceita troca nesse slot', 'err', 5000);
 }
@@ -3496,6 +3637,35 @@ function criarBotaoVazio(){
   b.textContent = '+';
   b.title = 'Editar favoritos';
   b.onclick = () => abrirEditorFavoritos();
+  return b;
+}
+/* v27.0 (firmware v60.0) — O BALÃO DO CONJUNTO (o CONGA U). Com a Pele ou o Aro ativos, um toque manda "340" ou "440"
+   e espera o T3 e o T4 (as duas congas). Nos outros casos fica apagado: um toque só diz por quê. A marca "34" no
+   canto aparece quando a Pele e o Aro estão com os timbres dele. Segurar abre o volume (o das peças). */
+function criarBotaoConjunto(i, cj){
+  const n = i + 1, b = document.createElement('button');
+  const ativo = slotAtivo(), vale = ativo != null && conjuntoValeNoSlot(ativo);   // v28.0
+  const pend = (pendentes[3] && pendentes[3].conj === n) || (pendentes[4] && pendentes[4].conj === n);
+  b.className = 'tim conj' + (vale ? '' : ' conjOff') + (pend ? ' pend' : '');
+  b.innerHTML = '<span class="n mono"></span><span class="t"></span>';
+  b.querySelector('.n').textContent = pad(numVisor(n), 2);
+  b.querySelector('.t').textContent = TIMBRES[i];
+  b.title = TIMBRES[i] + ': põe o ' + pad(numVisor(cj[0] + 1), 2) + ' ' + nomeDoNumero(cj[0] + 1) + ' na Pele (slot 3) e o ' +
+            pad(numVisor(cj[1] + 1), 2) + ' ' + nomeDoNumero(cj[1] + 1) + ' no Aro (slot 4)';
+  if (!modoSampler && state.slots[3] && state.slots[4] && state.slots[3].n === cj[0] + 1 && state.slots[4].n === cj[1] + 1 && modoPedal !== '11'){
+    const tag = document.createElement('span'); tag.className = 'badge mono'; tag.textContent = '34'; b.appendChild(tag);
+  }
+  b.onclick = () => {
+    if (b.dataset.segurou){ b.dataset.segurou = ''; return; }
+    const s = slotAtivo();
+    if (modoSampler){ tocarAmostra(n, b); return; }   // v28.0: o "A40" toca a CONGA L
+    if (s == null || !conjuntoValeNoSlot(s)){   // v28.0: só o FR (e o MN) chegam aqui
+      avisoStatus(TIMBRES[i] + ' não vale no FR: é o som do metrônomo', '', 4500);
+      return;
+    }
+    pedirConjunto(s, n);
+  };
+  ligarSegurar(b, n);
   return b;
 }
 
@@ -3705,6 +3875,20 @@ function renderFire(){
     b.classList.toggle('para', !!(fn && fn.para));
     b.disabled = !fn; b.classList.toggle('fora', !fn);   // v4.6 — slot que não vale: cinza
     b.onclick = () => dispararSlot(s);
+    wrap.appendChild(b);
+  });
+  // v28.0 (firmware v61.0) — OS AUXILIARES: o aux da Pele ("D5") e o do Aro ("D6"), o timbre SEGUINTE ao do slot
+  // (com o CONGA U, o seguinte da conga do slot: a CONGA H e a CONGA H SLAP). Fora do MN e do FR.
+  [3, 4].forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'aux aux' + s;
+    const id = timbreDoAux(s), vale = pedalV61() && modoPedal !== '01' && modoPedal !== '11';
+    b.innerHTML = '<span class="fnome"></span><span class="fslot"></span>';
+    b.querySelector('.fnome').textContent = id == null ? '—' : id === TIMBRE_MUTE_N ? 'MUTE' : nomeDoNumero(id);
+    b.querySelector('.fslot').textContent = 'Aux ' + s + ' · ' + SLOT_NAMES[s];
+    b.title = pedalV61() ? 'Dispara o auxiliar ' + s + ' ("D' + (s + 2) + '")' : 'Os auxiliares pela página precisam do firmware v61';
+    b.disabled = !vale; b.classList.toggle('fora', !vale);
+    b.onclick = () => send('D' + (s + 2));
     wrap.appendChild(b);
   });
   const l = document.createElement('button');
@@ -4119,6 +4303,34 @@ async function carregarCena(){
 }
 function progressoCena(k, total){ $('#cenaCarregar').textContent = 'Carregando ' + k + '/' + total + '…'; }
 
+/* v26.3 — OS VOLUMES FORA DA TABELA (no Volume por timbre): os timbres que a página sabe que estão com o volume
+   diferente da tabela do firmware (OFF_VOL, que o catálogo do pedal atualiza). O que o pedal respondeu nesta conexão
+   (volSabido) vale por cima do que a página mudou e guardou (mesaVolumes, a lista da cena). Tudo pela identidade. */
+function volumesForaDaTabela(){
+  const ns = new Set(Object.keys(mesaVolumes).concat(Object.keys(volSabido)).map(Number));
+  const lista = [];
+  ns.forEach(n => {
+    if (!(n >= 1) || n === TIMBRE_MUTE_N) return;
+    const v = volSabido[n] != null ? volSabido[n] : mesaVolumes[n], t = OFF_VOL[n - 1] || 256;
+    if (v != null && v !== t) lista.push({ n: n, v: v, t: t, pagina: mesaVolumes[n] != null });
+  });
+  return lista.sort((a, b) => numVisor(a.n) - numVisor(b.n));
+}
+function renderVolAlterados(){
+  const box = document.getElementById('volAlterados'); if (!box) return;
+  const lista = volumesForaDaTabela();
+  box.innerHTML = '';
+  if (!lista.length){ const p = document.createElement('span'); p.className = 'volVazio'; p.textContent = 'Nenhum que a página saiba: todos na tabela do firmware.'; box.appendChild(p); return; }
+  lista.forEach(x => {
+    const c = document.createElement('span'); c.className = 'volChip';
+    c.innerHTML = '<b></b> <span></span> · <b></b> <i></i>';
+    const [b1, b2] = c.querySelectorAll('b');
+    b1.textContent = pad(numVisor(x.n), 2); c.querySelector('span').textContent = nomeDoNumero(x.n);
+    b2.textContent = x.v; c.querySelector('i').textContent = '(tabela ' + x.t + ')';
+    c.title = x.pagina ? 'Mudado pela página (vai na cena)' : 'O pedal respondeu este volume';
+    box.appendChild(c);
+  });
+}
 function renderCena(){
   const r = $('#cenaResumo');
   if (!cenaSalva){
@@ -4140,6 +4352,7 @@ function renderCena(){
   $('#cenaLimpar').disabled = carregandoCena || !ks.length;
   $('#cenaVer').disabled = !cenaSalva;   // v3.16
   if (!carregandoCena) $('#cenaCarregar').textContent = 'Carregar cena';
+  renderVolAlterados();   // v26.3 — a lista do Volume por timbre muda junto com a da cena
 }
 
 /* ---------- eventos ---------- */
@@ -4152,7 +4365,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v26.2';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v28.2';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -4341,12 +4554,214 @@ const DIAG_COMANDOS = [
   { c: 'CS?', d: 'Se há cena de inicialização gravada no pedal', re: /^CS\?=/ },
   { c: 'P?', d: 'A lista dos presets do pedal (a página atualiza a lista dela, como o "ler do pedal")', re: /^P(=|P|Q| FIM)/ },
 ];
+/* v26.3 — O TRADUTOR. traduzirResposta(linha) diz em português o que uma linha do pedal quer dizer, pelos formatos
+   do firmware v59.0 (os snprintf do .ino e o COMANDOS_BLUETOOTH). Devolve { t: texto, c: '' | 'ok' | 'atencao' }; a
+   linha que ele não conhece volta { t: '', c: 'sem' } e aparece só como veio. Os números de timbre são os do visor
+   (como o pedal manda). */
+function tempoLigado(seg){
+  seg = +seg; const h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), s = seg % 60;
+  return h ? h + ' h ' + m + ' min' : m ? m + ' min ' + s + ' s' : s + ' s';
+}
+const plural = (n, um, varios) => n + ' ' + (+n === 1 ? um : varios);
+const FONTE_CGM = { C: 'o do código (de fábrica)', G: 'gravado no pedal', M: 'mudado, ainda não gravado' };
+const CALIB_NOMES = { PL: 'Pele, limiar de disparo', PN: 'Pele, batida mais fraca', PX: 'Pele, batida mais forte (= volume 256)', PV: 'Pele, volume da batida mais fraca',
+  AL: 'Aro, limiar de disparo', AN: 'Aro, batida mais fraca', AX: 'Aro, batida mais forte (= volume 256)', AV: 'Aro, volume da batida mais fraca', TR: 'Triângulo, separação entre fraco e forte' };
+const BOOT_NOMES = { POWERON: 'ligado da tomada (o normal)', BROWNOUT: 'queda de tensão na alimentação', PANIC: 'pane do programa', WDT: 'o watchdog reiniciou (algo travou)',
+  SOFTWARE: 'reinício pelo próprio programa', EXTERNO: 'o pino/botão de reset', DEEPSLP: 'volta do sono profundo', AUDIO: 'o vigia do áudio reiniciou o pedal (o som tinha parado)' };
+function traduzirResposta(l){
+  let m;
+  const R = (t, c) => ({ t: t, c: c || '' });
+  try {
+    // ---- o vigia do áudio (AUD?)
+    if ((m = l.match(/^AUD=(\d+)(?: E=(\S) F=(\S) M=(\S) K=(\S)(\S))?$/))){
+      if (+m[1] === 0) return R('Nenhuma parada do áudio registrada: tudo certo.', 'ok');
+      const E = { X: 'rodando', R: 'pronta, mas sem vez no processador', B: 'parada, esperando (o som ou alguém que não a acordou)', S: 'suspensa', D: 'apagada' }[m[2]];
+      return R(plural(m[1], 'parada do áudio registrada', 'paradas do áudio registradas') + (m[2] ? '. Na última, a tarefa do som estava ' + (E || 'num estado desconhecido') +
+        (m[3] && m[3] !== '?' ? ' (fase ' + m[3] + ')' : '') + '; a saída do som (DMA) ' + ({ V: 'andava', P: 'estava parada' }[m[4]] || 'sem leitura') +
+        '; ' + (m[5] === '?' ? 'os núcleos sem leitura' : 'o núcleo 0 ' + (m[5] === '1' ? 'andava' : 'parado') + ', o núcleo 1 ' + (m[6] === '1' ? 'andava' : 'parado')) : '') + '. Os detalhes vêm nas linhas AUD2 a AUD8.', 'atencao');
+    }
+    if ((m = l.match(/^AUD2 L=(\d+) A=(\d+) C=(\S) T=(\d+)$/))){
+      const C = { P: 'subir a prioridade do loop', Y: 'o empurrão no escalonador (a prioridade do loop)', F: 'uma leitura da flash', G: 'uma gravação na flash (como o VS)',
+                  S: 'retomar a tarefa suspensa', I: 'religar a saída do som (I2S)', R: 'nenhum: o pedal teve de reiniciar', '?': 'nenhum registrado' }[m[3]] || m[3];
+      return R('Na parada: prioridade do loop ' + m[1] + ' e do áudio ' + m[2] + '. O socorro que resolveu: ' + C + ', ' + plural(m[4], 'tentativa', 'tentativas') + '.');
+    }
+    if ((m = l.match(/^AUD3 D=(\d+) X=(\d+) R=(\d+)$/))) return R('A parada durou ' + m[1] + ' ms; ' + plural(m[2], 'escrita do som perdida', 'escritas do som perdidas') + '; a saída do som foi religada ' + plural(m[3], 'vez', 'vezes') + '.');
+    if ((m = l.match(/^AUD4 B=(\d+) Q=(\d+) G=(\d+)$/))) return R('Na parada: ' + (+m[1] === 9999 ? 'sem conexão Bluetooth' : tempoLigado(m[1]) + ' desde a conexão') + '; ' + plural(m[2], 'mensagem', 'mensagens') + ' na fila de saída; o catálogo ' + (+m[3] ? 'estava saindo' : 'não estava saindo') + '.');
+    if ((m = l.match(/^AUD5 U=(.*)$/))) return R('O último comando que chegou antes da parada: ' + (m[1] || '(nenhum)') + '.');
+    if ((m = l.match(/^AUD6 H=(\d+) M=(\d+)$/))) return R('Na parada: memória livre ' + m[1] + ' bytes (a menor desde que ligou: ' + m[2] + ').');
+    if ((m = l.match(/^AUD7 SA=(\d+) SL=(\d+)$/))) return R('Na parada: sobravam ' + m[1] + ' bytes de pilha na tarefa do som e ' + m[2] + ' no loop.');
+    if ((m = l.match(/^AUD8 U=(\d+) O=(\S) N=(\d+)$/))) return R('A parada foi com ' + tempoLigado(m[1]) + ' de ligado; o registro é ' +
+      ({ S: 'desta vez que ligou', R: 'de antes de um reinício pelo vigia', N: 'antigo, guardado na flash (de outra vez que ligou; o AUDX apaga)' }[m[2]] || m[2]) + '; o loop rodava no núcleo ' + m[3] + '.');
+    if ((m = l.match(/^AUDL W=(\d+) F=(\d+) M=(\d+)$/))) return +m[1] === 0 ? R('Nenhuma escrita do som na saída demorou: ótimo.', 'ok')
+      : R(plural(m[1], 'escrita do som demorou', 'escritas do som demoraram') + ' (' + m[2] + ' fora das gravações na flash); a mais lenta levou ' + m[3] + ' ms.', 'atencao');
+    if ((m = l.match(/^AUDN N=(\d+) L=(\d+) A=(\d+)$/))) return R('Agora: o loop no núcleo ' + m[1] + ', prioridade do loop ' + m[2] + ' e do áudio ' + m[3] + (+m[3] === 23 ? ' (a certa)' : ' (devia ser 23)') + '.', +m[3] === 23 ? 'ok' : 'atencao');
+    if ((m = l.match(/^AUD9 I=(.*)$/))) return R('A versão do ESP-IDF (o sistema por baixo do Arduino): ' + m[1] + '.');
+    if ((m = l.match(/^AUDK N=(\d+) R=(\d+) D=(\d+)$/))) return +m[1] === 0 ? R('Nenhum cutucão do vigia desde que ligou: ótimo (tem de ficar 0).', 'ok')
+      : R(plural(m[1], 'cutucão do vigia', 'cutucões do vigia') + ' desde que ligou (tinha de ficar 0): o último voltou na ' + m[2] + 'ª tentativa, com o som parado ' + m[3] + ' ms.', 'atencao');
+    if ((m = l.match(/^AUDK2 B=(\d+) G=(\d+)$/))) return (+m[1] === 0 && +m[2] === 0) ? R('Sem cutucão para descrever.')
+      : R('No último cutucão: ' + tempoLigado(m[1]) + ' desde a conexão; o catálogo ' + (+m[2] ? 'estava saindo' : 'não estava saindo') + '.');
+    if ((m = l.match(/^AUDB R=(\d+) P=(\d+) C=(\d+)$/))){
+      const bom = +m[2] === 0 && +m[3] === 0;
+      return R('Bluetooth: ' + plural(m[1], 'mensagem recusada', 'mensagens recusadas') + ' (e mandadas de novo), ' + plural(m[2], 'perdida', 'perdidas') + ', ' + m[3] + ' sem lugar na fila. ' + (bom ? 'Perdidas e sem lugar em 0: ótimo.' : 'Perdidas e sem lugar tinham de ficar em 0.'), bom ? 'ok' : 'atencao');
+    }
+    if ((m = l.match(/^AUDT X=(\d+) M=(\d+)$/))) return R('A tela: o envio mais lento levou ' + (m[1] / 1000).toFixed(1).replace('.', ',') + ' ms e a média ' + (m[2] / 1000).toFixed(1).replace('.', ',') + ' ms (desde que ligou).');
+    if ((m = l.match(/^AUDA X=(\d+) M=(\d+)$/))){
+      const pc = Math.round(m[1] / 363 * 100);
+      return R('O bloco de áudio (16 amostras, dura ~363 µs): o mais lento levou ' + m[1] + ' µs (' + pc + '% do bloco) e a média ' + m[2] + ' µs. ' + (pc >= 80 ? 'Perto do limite: o som pode picotar.' : 'Folga boa.'), pc >= 80 ? 'atencao' : 'ok');
+    }
+    if ((m = l.match(/^AUDR D=(\d+)$/))) return +m[1] === 0 ? R('Nenhum comando se perdeu na fila de entrada: ótimo (tem de ficar 0).', 'ok')
+      : R(plural(m[1], 'comando não coube', 'comandos não couberam') + ' na fila de entrada desde que ligou (tinha de ficar 0).', 'atencao');
+    if ((m = l.match(/^AUDU U=(\d+)$/))) return R('Ligado há ' + tempoLigado(m[1]) + '.');
+    if ((m = l.match(/^AUDP N=(\d+) G=(\d+)$/))){
+      if (+m[1] === 0) return R('O limitador não entrou nenhuma vez desde que ligou (o som nunca passou do teto).', 'ok');
+      const db = +m[2] > 0 ? (20 * Math.log10(m[2] / 100)).toFixed(1).replace('.', ',') : null;
+      return R('O limitador entrou ' + plural(m[1], 'vez', 'vezes') + ' desde que ligou; o menor ganho foi ' + m[2] + '%' + (db ? ' (baixou ' + db.replace('-', '') + ' dB no pior pico)' : '') + '.');
+    }
+    if ((m = l.match(/^AUDX=([01])$/))) return m[1] === '1' ? R('O registro da última parada foi apagado: o AUD? volta a dizer AUD=0.', 'ok') : R('Não havia registro de parada para apagar.');
+    if ((m = l.match(/^LS=(\d+)$/))) return R('A volta do limitador: ' + ({ 11: '46 ms (a de sempre)', 10: '23 ms', 9: '12 ms', 8: '6 ms' }[m[1]] || m[1]) + '. Não fica gravada: ao ligar, volta a 46 ms.');
+    // ---- estado e consultas
+    if ((m = l.match(/^VER=(.+)$/))) return R('O firmware do pedal é o v' + m[1] + '.');
+    if ((m = l.match(/^PONG (\d+)$/))) return R('O pedal respondeu: ligado há ' + tempoLigado(Math.floor(m[1] / 1000)) + ' (o relógio dele: ' + m[1] + ' ms).', 'ok');
+    if ((m = l.match(/^BOOT=(.+)$/))) return R('Por que o pedal ligou: ' + (BOOT_NOMES[m[1]] || m[1]) + '.', m[1] === 'POWERON' ? 'ok' : 'atencao');
+    if ((m = l.match(/^C(\d\d)\s*(.*)$/)) && MODOS[m[1]]){
+      const x = m[2].trim().split(/\s+/).filter(Boolean), nome = x[0] === 'LP' ? 'LP · Looper' : (MODOS[m[1]][0] + ' · ' + MODOS[m[1]][1]);
+      const resto = x.filter(y => y !== 'LP' && y !== MODOS[m[1]][0]).join(' ');
+      const ROTAS = { 'MUDO': 'o click mudo', 'CLICK LR': 'o click nos dois lados', 'CLICK L': 'o click só no lado esquerdo', 'TAP SOM': 'o TAP com som', 'TAP MUDO': 'o TAP mudo' };
+      return R('Modo: ' + nome + (resto ? ', com ' + (ROTAS[resto] || resto) : '') + '.');
+    }
+    if ((m = l.match(/^T([1-6])=(\d+)\s*(.*)$/))){
+      const slot = { 1: 'Pedal 1', 2: 'Pedal 2', 3: 'Pele', 4: 'Aro', 5: 'o timbre do pedal 1 no MN/FR', 6: 'o timbre do pedal 2 no FR' }[m[1]];
+      return R(slot.charAt(0).toUpperCase() + slot.slice(1) + ': ' + (+m[2] === 0 ? 'MUTE' : 'timbre ' + m[2] + ' (' + (m[3] || '?') + ')') + '.');
+    }
+    if ((m = l.match(/^RF([12])=(\d+)\s*(.*)$/))) return R('O ritmo do pedal ' + m[1] + ' no FR: ' + (m[3] || m[2]) + '.');
+    if ((m = l.match(/^ONE=(\d)$/))) return +m[1] === 0 ? R('ONE PEDAL desligado: os botões trocam o timbre de cada slot.') : R('ONE PEDAL ligado: o pedal 1 toca o slot ' + m[1] + ' (' + (SLOT_NAMES[+m[1]] || m[1]) + ').');
+    if ((m = l.match(/^ATSALVO=(LP|AT)$/))) return R('A chave no AT abre o ' + (m[1] === 'LP' ? 'LOOPER' : 'AT comum') + ' (a escolha do SHIFT, guardada no pedal).');
+    if ((m = l.match(/^ZPAD=([01])$/))) return R(m[1] === '1' ? 'PAD armado: o pad toca.' : 'PAD desarmado: o pad não toca.');
+    if ((m = l.match(/^ZCAL=([01])$/))) return R(m[1] === '1' ? 'O pedal está no modo calibração.' : 'O pedal não está no modo calibração.');
+    if ((m = l.match(/^ZP=(\d+)$/))) return R(+m[1] === 0 ? 'Fora do modo calibração.' : 'Modo calibração na página ' + m[1] + '.');
+    if ((m = l.match(/^ZM=([01])$/))) return R(m[1] === '1' ? 'O pedal está mandando as batidas do pad (monitor ligado).' : 'O monitor das batidas está desligado.');
+    if ((m = l.match(/^Z([A-Z]{2})=(\d+)(?: (\d+))?(?: ([CGM]))?$/)) && CALIB_NOMES[m[1]])
+      return R(CALIB_NOMES[m[1]] + ': ' + m[2] + (m[3] ? ' (o do código é ' + m[3] + ')' : '') + (m[4] ? '; ' + FONTE_CGM[m[4]] : '') + '.');
+    if ((m = l.match(/^SWING=(-?\d+)\s*([CGM])?$/))){
+      const v = +m[1];
+      return R('Swing ' + (v === 0 ? '0%: reto' : (v > 0 ? '+' : '−') + Math.abs(v) + '%: ' + (v > 0 ? 'atrasando' : 'adiantando') + ' o contratempo') + (m[2] ? '; ' + FONTE_CGM[m[2]] : '') + '.');
+    }
+    if ((m = l.match(/^RITMO=([01])\s*([CGM])?$/))) return R('O reconhecimento de ritmo no AT e no LOOPER está ' + (m[1] === '1' ? 'ligado' : 'desligado') + (m[2] ? '; ' + FONTE_CGM[m[2]] : '') + '.');
+    if ((m = l.match(/^BPM=(\d+)$/))) return R('Andamento: ' + m[1] + ' BPM.');
+    if ((m = l.match(/^LOOP=(OUVE|TOCA) C(\d+) S([01]{4}) V([01])$/))){
+      const sl = [1, 2, 3, 4].filter(i => m[3][i - 1] === '1');
+      return R('Looper ' + (m[1] === 'OUVE' ? 'ouvindo' : 'tocando') + ': ' + plural(m[2], 'camada', 'camadas') + '; na volta: ' + (sl.length ? 'os slots ' + listaPt(sl.map(String)) : 'nenhum slot') + '; LED verde ' + (m[4] === '1' ? 'aceso (dá pra largar ou gravar camada)' : 'apagado') + '.');
+    }
+    if ((m = l.match(/^LPR=(.+)$/))) return R(m[1] === '-' ? 'Nenhum ritmo reconhecido.' : 'Ritmo reconhecido: ' + m[1] + ' (com os acentos e o swing dele).');
+    if ((m = l.match(/^VOL\s+GERAL\s+(\d+)\s*\/\s*16\s*(.*)$/))) return +m[1] === 0 ? R('Volume geral: mudo (MUTE).') : R('Volume geral: ' + m[1] + ' de 16' + (m[2] ? ' (' + m[2].trim() + ')' : '') + '.');
+    if ((m = l.match(/^VOL\s+(\d+)\s+(.*?)\s*=\s*(\d+)$/))) return R('Volume do timbre ' + m[1] + ' (' + m[2] + '): ' + m[3] + ' de 256.');
+    if ((m = l.match(/^CS\?=([01])$/))) return R(m[1] === '1' ? 'Há uma cena de inicialização gravada: o pedal liga nela.' : 'Não há cena gravada: o pedal liga pelo padrão das chaves.');
+    if ((m = l.match(/^CS=(\S+)$/))) return R({ '1': 'A cena foi gravada no pedal.', '0': 'A cena já era essa: nada foi regravado.', 'ERRO': 'Erro ao gravar a cena.' }[m[1]] || l, m[1] === 'ERRO' ? 'atencao' : 'ok');
+    if ((m = l.match(/^CX=([01])$/))) return R(m[1] === '1' ? 'A cena gravada foi apagada.' : 'Não havia cena gravada.');
+    if ((m = l.match(/^VS=(\S+)$/))) return m[1] === 'ERRO' ? R('Erro ao gravar os volumes.', 'atencao') : R(plural(m[1], 'volume diferente da tabela gravado', 'volumes diferentes da tabela gravados') + ' na flash.', 'ok');
+    if ((m = l.match(/^VX=(\d+)$/))) return R(+m[1] === 0 ? 'Nenhum volume estava gravado.' : plural(m[1], 'volume gravado apagado', 'volumes gravados apagados') + ': valem os da tabela.');
+    if ((m = l.match(/^P=(\d+)$/))) return R(plural(m[1], 'preset', 'presets') + ' no pedal; a lista vem a seguir.');
+    if ((m = l.match(/^PP(\d+) (.*)$/))) return R('Preset ' + m[1] + ': ' + m[2] + '.');
+    if ((m = l.match(/^PQ(\d+) (\d+) (\d+) (\d+) (\d+)$/))) return R('Preset ' + m[1] + ', os timbres: Pedal 1 = ' + m[2] + ', Pedal 2 = ' + m[3] + ', Pele = ' + m[4] + ', Aro = ' + m[5] + '.');
+    if (l === 'P FIM') return R('Fim da lista de presets.');
+    if ((m = l.match(/^P(\d+) (.*)$/))) return R('Preset ' + m[1] + ' carregado: ' + m[2] + '.');
+    if (l === 'TAP') return R('Uma pisada no pedal (o TAP do metrônomo).');
+    if ((m = l.match(/^L\s+\d+\s+(\d+)$/))) return R('A grade do metrônomo: um tempo a cada ' + (m[1] / 1000).toFixed(1).replace('.', ',') + ' ms (' + Math.round(60000000 / m[1]) + ' BPM).');
+    // ---- avisos e erros
+    if (l === 'PIN?') return R('O pedal pede o PIN: sem ele, só atende o VER? e o PING. O PIN fica aqui no Console.', 'atencao');
+    if (l === 'PIN=OK') return R('PIN aceito.', 'ok');
+    if (l === 'PIN=ERRO') return R('PIN errado.', 'atencao');
+    if (l === 'FLASH=ESPERA') return R('Com som tocando: o pedal grava na flash quando ficar quieto (1 s sem som).', 'atencao');
+    if ((m = l.match(/^ERR AUDIO (.+)$/))) return R({ 'PAROU': 'O vigia percebeu o som parado!', 'VOLTOU': 'O som voltou (o resumo vem nas linhas AUD).', 'I2S RELIGADO': 'O vigia religou a saída do som.', 'REINICIANDO': 'Sem cura: o pedal vai reiniciar.' }[m[1]] || ('Uma escrita do som demorou: ' + m[1].replace(/^LENTO\s*/, '') + '.'), 'atencao');
+    if ((m = l.match(/^ERR FILA (\d+)$/))) return R(plural(m[1], 'comando chegou', 'comandos chegaram') + ' junto demais e não coube na fila: perdido.', 'atencao');
+    if ((m = l.match(/^ERR (\S+) TOCANDO$/))) return R('Recusado: o pedal estava tocando (' + m[1] + ').', 'atencao');
+    if ((m = l.match(/^ERR (T\d+) (modo 00|no AT|no LP)$/))) return R('O andamento "' + m[1] + '" não vale ' + (m[2] === 'modo 00' ? 'no SB' : m[2]) + '.', 'atencao');
+    if ((m = l.match(/^ERR (.+)$/))) return R('O pedal não aceitou "' + m[1] + '": o comando não existe nessa forma ou não vale agora.', 'atencao');
+  } catch(e){}
+  return { t: '', c: 'sem' };
+}
 let diagAlvo = null;   // { el, re, ate, vazio }: a linha que espera a resposta
+
+/* ---------- v26.4 — GRAVAR TUDO NO PEDAL ----------
+   Uma pergunta só e as quatro gravações de sempre, uma atrás da outra: "WS" (o swing e o reconhecimento de ritmo),
+   "ZS" (a calibração do pad, firmware v42), "VS" (os volumes de timbre) e "CS" (a cena de inicialização: o estado de
+   palco inteiro, os 35 volumes ao vivo inclusive). Cada uma espera o silêncio no pedal ("FLASH=ESPERA") e responde
+   "XX=..."; a linha embaixo do botão mostra cada resposta. Os handlers de sempre de cada resposta continuam valendo
+   (a linha da calibração, a do swing, a dos volumes e a da cena no pedal também se atualizam). Os presets não
+   entram: o pedal já grava cada um quando ele é salvo. */
+const GRAVAR_TUDO = [['WS', 'Swing'], ['ZS', 'Calibração'], ['VS', 'Volumes'], ['CS', 'Cena']];
+let gravarTudo = null;   // { estado: { WS: 'pede'|'espera'|'ok'|'err', ... }, timer }
+function renderGravarTudo(){
+  const box = $('#gravarTudoInfo'), btn = $('#gravarTudoBtn'); if (!box || !btn) return;
+  box.innerHTML = '';
+  if (!gravarTudo){ btn.classList.remove('gravando'); return; }
+  const fim = GRAVAR_TUDO.every(([c]) => gravarTudo.estado[c] === 'ok' || gravarTudo.estado[c] === 'err');
+  btn.classList.toggle('gravando', !fim);
+  GRAVAR_TUDO.forEach(([c, nome]) => {
+    const e = gravarTudo.estado[c], sp = document.createElement('span');
+    sp.className = e === 'ok' ? 'ok' : e === 'err' ? 'err' : e === 'espera' ? 'espera' : '';
+    sp.textContent = nome + (e === 'ok' ? ' ✓' + (gravarTudo.nota[c] ? ' ' + gravarTudo.nota[c] : '') : e === 'err' ? ' ✕' + (gravarTudo.nota[c] ? ' ' + gravarTudo.nota[c] : '') : e === 'espera' ? ': esperando o silêncio…' : '…');
+    box.appendChild(sp);
+  });
+}
+function gravarTudoNoPedal(){
+  if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
+  if (!confirm('Gravar TUDO na flash do pedal?\n\nA cena de inicialização (os slots, os ritmos do FR, o modo, o ONE, o PAD, o volume geral, os volumes de timbre, o swing e o BPM), os volumes de timbre, o swing e a calibração do pad. Ao ligar, a StompBox abre neste estado, sem celular.\n\nO som do pedal corta por um instante — faça entre músicas.')) return;
+  clearTimeout(gravarTudo && gravarTudo.timer);
+  gravarTudo = { estado: {}, nota: {}, timer: null };
+  const semCalib = versaoPedal != null && versaoPedal > 0 && versaoPedal < VERSAO_MIN_CALIB && !offline.ativo;
+  GRAVAR_TUDO.forEach(([c]) => {
+    if (c === 'ZS' && semCalib){ gravarTudo.estado[c] = 'err'; gravarTudo.nota[c] = '(precisa do firmware v42)'; return; }
+    gravarTudo.estado[c] = 'pede'; send(c);
+  });
+  avisoStatus('Gravando tudo no pedal…', 'busy', 4000);
+  const conferir = () => {
+    if (!gravarTudo) return;
+    if (Date.now() < flashEsperandoAte){ gravarTudo.timer = setTimeout(conferir, 1000); return; }   // o pedal ainda espera o silêncio
+    GRAVAR_TUDO.forEach(([c]) => { if (gravarTudo.estado[c] === 'pede' || gravarTudo.estado[c] === 'espera'){ gravarTudo.estado[c] = 'err'; gravarTudo.nota[c] = '(sem resposta)'; } });
+    renderGravarTudo(); fecharGravarTudo();
+  };
+  gravarTudo.timer = setTimeout(conferir, 4000);
+  renderGravarTudo();
+}
+function fecharGravarTudo(){
+  if (!gravarTudo || !GRAVAR_TUDO.every(([c]) => gravarTudo.estado[c] === 'ok' || gravarTudo.estado[c] === 'err')) return;
+  clearTimeout(gravarTudo.timer); gravarTudo.timer = null;
+  const erros = GRAVAR_TUDO.filter(([c]) => gravarTudo.estado[c] === 'err').map(([, n]) => n);
+  avisoStatus(erros.length ? 'Gravar tudo: não confirmou ' + listaPt(erros) : 'Tudo gravado no pedal ' + horaAgora(), erros.length ? 'err' : 'on', 6000);
+  renderGravarTudo();
+}
+function gravarTudoLinha(line){
+  if (!gravarTudo) return;
+  let m;
+  if (line === 'FLASH=ESPERA'){
+    const c = GRAVAR_TUDO.map(([c]) => c).find(c => gravarTudo.estado[c] === 'pede');   // o pedal responde na ordem dos pedidos
+    if (c){ gravarTudo.estado[c] = 'espera'; renderGravarTudo(); }
+    return;
+  }
+  if ((m = line.match(/^(WS|ZS|VS|CS)=(\S+)/)) && gravarTudo.estado[m[1]] && gravarTudo.estado[m[1]] !== 'ok'){
+    const ok = m[2] !== 'ERRO';
+    gravarTudo.estado[m[1]] = ok ? 'ok' : 'err';
+    gravarTudo.nota[m[1]] = !ok ? '(erro)' : m[1] === 'VS' ? '(' + m[2] + (m[2] === '1' ? ' fora da tabela)' : ' fora da tabela)') : (m[1] === 'CS' && m[2] === '0') ? '(já era essa)' : '';
+    renderGravarTudo(); fecharGravarTudo();
+    return;
+  }
+  if ((m = line.match(/^ERR (WS|ZS|VS|CS)\b/)) && gravarTudo.estado[m[1]]){
+    gravarTudo.estado[m[1]] = 'err'; gravarTudo.nota[m[1]] = '(recusado)';
+    renderGravarTudo(); fecharGravarTudo();
+  }
+}
+$('#gravarTudoBtn').onclick = gravarTudoNoPedal;
 function diagCaptura(line){
   const a = diagAlvo;
   if (!a || Date.now() > a.ate) return;
   if (!a.re.test(line) && !/^(ERR |PIN|FLASH=)/.test(line)) return;
-  a.el.textContent = (a.vazio ? '' : a.el.textContent + '\n') + line;
+  // v26.3 — a linha como veio e, embaixo, a tradução (ATÉ A v26.2: só o texto da linha: a.el.textContent += line)
+  if (a.vazio) a.el.textContent = '';
+  const div = document.createElement('div'), cru = document.createElement('span'), tr = document.createElement('span'), t = traduzirResposta(line);
+  div.className = 'diagL'; cru.className = 'diagCru mono'; cru.textContent = line;
+  tr.className = 'diagTrad' + (t.c ? ' ' + t.c : ''); tr.textContent = t.t || 'sem tradução: a linha é essa aí em cima';
+  div.appendChild(cru); div.appendChild(tr); a.el.appendChild(div);
   a.el.classList.remove('vazio');
   a.vazio = false;
   a.ate = Math.max(a.ate, Date.now() + 800);
@@ -4694,8 +5109,10 @@ faderSoPelaAlca($('#volFader'));   // v3.18
 
 const OLED_FONTE_CLASSICA = 'AAAAAAA+W09bPj5rT2s+HD58PhwYPH48GBxXfVccHF5/XhwAGDwYAP/nw+f/ABgkGAD/59vn/zBIOgYOJil5KSZAfwUFB0B/BSU/WjznPFp/PhwcCAgcHD5/FCJ/IhRfXwBfXwYJfwF/AGaJlWpgYGBgYJSi/6KUCAR+BAgQIH4gEAgIKhwICBwqCAgeEBAQEAweDB4MMDg+ODAGDj4OBgAAAAAAAABfAAAABwAHABR/FH8UJCp/KhIjEwhkYjZJViBQAAgHAwAAHCJBAABBIhwAKhx/HCoICD4ICACAcDAACAgICAgAAGBgACAQCAQCPlFJRT4AQn9AAHJJSUlGIUFJTTMYFBJ/ECdFRUU5PEpJSTFBIREJBzZJSUk2RklJKR4AABQAAABANAAAAAgUIkEUFBQUFABBIhQIAgFZCQY+QV1ZTnwSERJ8f0lJSTY+QUFBIn9BQUE+f0lJSUF/CQkJAT5BQVFzfwgICH8AQX9BACBAQT8BfwgUIkF/QEBAQH8CHAJ/fwQIEH8+QUFBPn8JCQkGPkFRIV5/CRkpRiZJSUkyAwF/AQM/QEBAPx8gQCAfP0A4QD9jFAgUYwMEeAQDYVlJTUMAf0FBQQIECBAgAEFBQX8EAgECBEBAQEBAAAMHCAAgVFR4QH8oREQ4OERERCg4REQofzhUVFQYAAh+CQIYpKSceH8IBAR4AER9QAAgQEA9AH8QKEQAAEF/QAB8BHgEeHwIBAR4OERERDj8GCQkGBgkJBj8fAgEBAhIVFRUJAQEP0QkPEBAIHwcIEAgHDxAMEA8RCgQKERMkJCQfERkVExEAAg2QQAAAHcAAABBNggAAgECBAI8JiMmPB6hoWESOkBAIHo4VFRVWSFVVXlBIlRUeEIhVVR4QCBUVXlADB5SchI5VVVVWTlUVFRZOVVUVFgAAEV8QQACRX1CAAFFfEB9EhESffAoJSjwfFRVRQAgVFR8VHwKCX9JMklJSTI6REREOjJKSEgwOkFBIXo6QkAgeACdoKB9PUJCQj09QEBAPTwk/yQkSH5JQ2YrL/wvK/8JKfYgwIh+CQMgVFR5QQAARH1BMEhISjI4QEAiegB6CgpyfQ0ZMX0mKSkvKCYpKSkmMEhNQCA4CAgICAgICAg4LxDIrLovECg0+gAAewAACBQqFCIiFCoUCFUAVQBVqlWqVar/Vf9V/wAAAP8AEBAQ/wAUFBT/ABAQ/wD/EBDwEPAUFBT8ABQU9wD/AAD/AP8UFPQE/BQUFxAfEBAfEB8UFBQfABAQEPAAAAAAHxAQEBAfEBAQEPAQAAAA/xAQEBAQEBAQEP8QAAAA/xQAAP8A/wAAHxAXAAD8BPQUFBcQFxQU9AT0AAD/APcUFBQUFBQU9wD3FBQUFxQQEB8QHxQUFPQUEBDwEPAAAB8QHwAAAB8UAAAA/BQAAPAQ8BAQ/xD/FBQU/xQQEBAfAAAAAPAQ///////w8PDw8P///wAAAAAA//8PDw8PDzhERDhE/EpKSjR+AgIGBgJ+An4CY1VJQWM4REQ8BEB+IB4gBgJ+AgKZpeelmRwqSSocTHIBckwwSk1NMDBIeEgwvGJaRj0+SUlJAH4BAQF+KioqKipERF9EREBRSkRAQERKUUAAAP8BA+CA/wAACAhrawg2EjYkNgYPCQ8GAAAYGAAAABAQADBA/wEBAB8BAR4AGR0XEgA8PDw8AAAAAAA=';
 const OLED_SLOT13 = { bitmap: '/+PAmZASFv8kJP7+SEgQT/TT48Xf4QQwizNkbQegScFISRkiPBh8YGBx29/O7nvgLW22zZDJtttvYBBXzNxAGBgY//8YGBj+/PATIiZEyDD7Nmz58+b88PLDDDDDP/xz+MMMYxj/8HPww3nww9/gOHHizZ//jBj/DD6cMPf4GPuGD92z5uzw/DHGGMMcYDP883/8883wM+zzz/fDn+DwPPA/gAEPPODwPAcB/wAA/4DgPAcPOOCAZ8YzOYBjAB4YZAp5kmyZLn7AGEPwHA8NhsNzGfzHwYD9nx/v2PH//Bj/jgwYMGB+fP7Ox8PDw8f+/P8MP/8MP/z/DD//DDDAHH7iwMDPw8N/PsPDw///w8PDw///wDMzMzMz/MfM2PDw+NzOx8MMMMMMP/zj/P8/X9/3fN8HwcDj4/PT28vPx8cYfufDw8PDw/58/Z8eP/8wYMAYfufDw8PDw/58Dgb8zs7M+NzOxsc5+xYPj4OH/fj/GBgYGBgYGBjHjx48ePG/fOOxmM5jYbD4OBwAznnPKeU/vPec845xwMbZscOPm2PG42Y+PBwYGBgY/hhwwww4f/7/zMzMzP/ERGIjEf2222/wcWhA/ND6M//PfsDBgwfu+PHj7fg91jhh08AMMN/PPPP98DzNn/YMT4A72f+xjGMAfzzzz/fD/cDDDD/vPPPPMPP/8Gw22238wYMGbZ48fN2c///w//u8zzPM8zzM/7zzzzzAPGZm52Z+PP3fHjx9v2DBgH8888/3wwww//GMYwD+cfHP4GM/9jGPOM8888/3wMbNm2PHBgDZ7vd6tXO5nM9njHtswMbNmWPHBgxw4P/M7n/gHPMMM88MMMOH////wOPDDDDxzDDDPPue', glifos: [[0,0,0,4,0,0],[0,2,9,5,2,-10],[3,4,3,6,1,-10],[5,8,9,10,1,-10],[14,6,12,8,1,-10],[23,11,10,12,0,-10],[37,8,10,10,1,-10],[47,1,3,4,1,-10],[48,3,12,5,1,-10],[53,3,12,5,1,-10],[58,6,6,6,0,-10],[63,8,8,10,1,-9],[71,2,4,4,1,-3],[72,3,2,5,1,-5],[73,2,2,4,1,-3],[74,4,10,4,0,-10],[79,7,10,8,1,-10],[88,6,9,8,1,-10],[95,6,10,8,1,-10],[103,6,10,8,1,-10],[111,7,9,8,1,-10],[119,6,9,8,1,-10],[126,7,10,8,1,-10],[135,6,9,8,1,-10],[142,6,10,8,1,-10],[150,6,10,8,1,-10],[158,2,7,5,1,-8],[160,2,9,5,1,-8],[163,8,8,10,1,-8],[171,8,4,10,1,-7],[175,8,8,10,1,-8],[183,5,10,7,1,-10],[190,10,11,12,1,-10],[204,9,9,9,0,-10],[215,7,9,9,1,-10],[223,7,10,9,1,-10],[232,8,9,10,1,-10],[241,6,9,8,1,-10],[248,6,9,8,1,-10],[255,8,10,10,1,-10],[265,8,9,10,1,-10],[274,2,9,4,1,-10],[277,4,12,4,-1,-10],[283,8,9,9,1,-10],[292,6,9,7,1,-10],[299,10,9,12,1,-10],[311,8,9,10,1,-10],[320,8,10,10,1,-10],[330,7,9,9,1,-10],[338,8,12,10,1,-10],[350,8,9,9,1,-10],[359,7,10,8,1,-10],[368,8,9,8,0,-10],[377,7,9,10,1,-10],[385,9,9,9,0,-10],[396,11,9,13,1,-10],[409,7,9,9,1,-10],[417,8,9,8,-1,-10],[426,7,9,8,1,-10],[434,4,12,5,1,-10],[440,4,10,4,0,-10],[445,3,12,5,1,-10],[450,6,3,10,2,-10],[453,6,1,6,0,2],[454,2,2,6,1,-11],[455,6,7,8,1,-8],[461,7,10,8,1,-10],[470,6,7,7,0,-8],[476,6,10,8,1,-10],[484,7,7,8,0,-8],[491,5,10,5,0,-10],[498,6,10,8,1,-8],[506,6,10,8,1,-10],[514,2,10,4,1,-10],[517,3,13,4,-1,-10],[522,7,10,8,1,-10],[531,2,10,4,1,-10],[534,10,7,12,1,-8],[543,6,7,8,1,-8],[549,8,7,8,0,-8],[556,7,10,8,1,-8],[565,6,10,8,1,-8],[573,5,7,6,1,-8],[578,5,7,7,1,-8],[583,5,9,6,0,-10],[589,6,7,8,1,-8],[595,7,7,8,0,-8],[602,9,7,11,1,-8],[610,6,7,8,1,-8],[616,7,10,8,0,-8],[625,5,7,7,1,-8],[630,6,12,8,1,-10],[639,2,13,4,1,-10],[643,6,12,8,1,-10],[652,8,2,10,1,-6]], primeiro: 32, ultimo: 126, avanco: 15 };
-const OLED_NOMES = ["CAJON B", "BUMBO 24", "BUMBO 22", "BUMBO 20", "BUMBO 808", "CARRILHAO", "PANDEIROLA", "COWBELL", "AFOXE", "ARO DE CAIXA", "CHIMBAL", "BLOCO L", "BLOCO H", "TRI ABERTO", "TRI ABAFADO", "MARACA", "SURDO", "CRASH 16", "SPLASH 10", "CRASH 18", "BUMBO FSA", "VIOLAO B", "VIOLAO A", "CAIXA REVERB", "CAIXA ZEZE", "CARRILHAO 2", "LASER GUN", "GUN RELOAD", "CHICOTE", "NEXTEL", "CAJON+CR16", "CAJON+CR18", "CAJON+PAND", "BLOCOS L/H", "TRI SMART"];
-const OLED_CURTOS = ["CAJON B", "BB 24", "BB 22", "BB 20", "BE 808", "CARRILL", "PANDEIL", "COWBELL", "AFOX3", "ARO CX", "CHIMBAL", "BLOCO L", "BLOCO H", "TRI ABE", "TRI ABA", "MARACA", "SURDO", "CRASH16", "SPLAS10", "CRASH18", "B FSA", "VIOL B", "VIOL A", "CX REV", "CX ZEZE", "CARRIL2", "LASER", "RELOAD", "CHICOTE", "NEXTEL", "CAJ+C16", "CAJ+C18", "CAJ+PAN", "BLOCOS", "TRI S"];
+const OLED_NOMES = ["CAJON B", "BUMBO 24", "BUMBO 22", "BUMBO 20", "BUMBO 808", "CARRILHAO", "PANDEIROLA", "COWBELL", "AFOXE", "ARO DE CAIXA", "CHIMBAL", "BLOCO L", "BLOCO H", "TRI ABERTO", "TRI ABAFADO", "MARACA", "SURDO", "CRASH 16", "SPLASH 10", "CRASH 18", "BUMBO FSA", "VIOLAO B", "VIOLAO A", "CAIXA REVERB", "CAIXA ZEZE", "CARRILHAO 2", "LASER GUN", "GUN RELOAD", "CHICOTE", "NEXTEL", "CAJON+CR16", "CAJON+CR18", "CAJON+PAND", "BLOCOS L/H", "TRI SMART",
+                    "CONGA L", "CONGA H", "CONGA H M", "CONGA H SLAP", "CONGA U"];   // v27.0: o CATALOGO do firmware v60.0
+const OLED_CURTOS = ["CAJON B", "BB 24", "BB 22", "BB 20", "BE 808", "CARRILL", "PANDEIL", "COWBELL", "AFOX3", "ARO CX", "CHIMBAL", "BLOCO L", "BLOCO H", "TRI ABE", "TRI ABA", "MARACA", "SURDO", "CRASH16", "SPLAS10", "CRASH18", "B FSA", "VIOL B", "VIOL A", "CX REV", "CX ZEZE", "CARRIL2", "LASER", "RELOAD", "CHICOTE", "NEXTEL", "CAJ+C16", "CAJ+C18", "CAJ+PAN", "BLOCOS", "TRI S",
+                     "CONGA L", "CONGA H", "CONG HM", "CG SLAP", "CONGA U"];   // v27.0
 /* ---------- v5.0 — SIMULAÇÃO DO PEDAL: O VISOR ----------
    O OLED da StompBox desenhado AQUI, pixel a pixel, com o mesmo desenho do
    firmware v39.1: as duas fontes dele (a clássica 5x7 da Adafruit GFX e a
@@ -4897,6 +5314,13 @@ function oledTelaSB(t, e){                            // atualizarDisplay()
     // v8.1 (firmware v41.1) — ONE PEDAL: só o número invertido, na caixinha das colunas 1 a 17
     // e das linhas y a y+11 (ONE_NUMERO_X/L/A); o resto da linha fica como sempre
     if (e.one === i + 1) t.inverter(1, y, 17, 12);
+  }
+  // v28.2 (firmware v61.2) — O LINK DO CONJUNTO: o CONGA U na pele e no aro, um colchete fino na borda direita (colunas
+  // 122 a 126, das linhas 42 a 57); com o BPM grande no canto, uma linha na coluna 0. A mesma conta do firmware.
+  if (e.slots[2] != null && e.slots[2] > 0 && e.slots[2] === e.slots[3] && conjuntoDe(e.slots[2] - 1)){
+    const yA = OLED_STATUS + 2 * OLED_LINHA + 5, yB = OLED_STATUS + 3 * OLED_LINHA + 6;
+    if (bpmCanto > 0) t.retCheio(0, yA, 1, yB - yA + 1, 1);
+    else { t.retCheio(122, yA, 5, 1, 1); t.retCheio(122, yB, 5, 1, 1); t.retCheio(126, yA, 1, yB - yA + 1, 1); }
   }
   // v11.2 (firmware v46.2) — o BPM grande, por cima do que estiver no canto (v11.3: o fim dos nomes também)
   if (bpmCanto > 0){
@@ -5128,8 +5552,10 @@ function visorLinha(line){
   }
   else if ((m = line.match(/^PS=(\S+)(?:\s+(\d+))?$/)) && !calib.cal){
     const v = m[1];
+    // v27.0 — o nome do preset que acabou de ir (a lista da página só muda depois do "PS="): como o pedal, "P11 CONGAS"
+    const nomePs = psNomeVisor || (presetsLista[+v - 1] ? presetsLista[+v - 1].nome : ''); psNomeVisor = '';
     visorAviso(t => v === 'ERRO' ? oledAvisoFlash(t, 'ERRO', 'NAO GRAVOU', 'PRESETS NA FLASH')
-      : oledAvisoFlash(t, 'GRAVADO', 'P' + pad(+v, 2) + (presetsLista[+v - 1] ? ' ' + presetsLista[+v - 1].nome : ''), 'PRESETS NA FLASH'), 1500);
+      : oledAvisoFlash(t, 'GRAVADO', 'P' + pad(+v, 2) + (nomePs ? ' ' + nomePs : ''), 'PRESETS NA FLASH'), 1500);
   }
   else if ((m = line.match(/^PD=(\S+)(?:\s+(\d+))?$/)) && !calib.cal){
     const v = m[1], qtd = m[2] ? +m[2] : presetsLista.length;
@@ -5275,7 +5701,7 @@ function ledSimComando(cmd){
    Não roda firmware nem toca som: é só a tela. Os números abaixo vêm do
    firmware v40 (presets, volumes da tabela, rota do click), iguais na v41. */
 const TEXTO_OFFLINE = 'Modo offline · a página faz o papel da StompBox';
-let OFF_NUM = 35, OFF_MUTE = 35;              // timbres do firmware; o 00 MUTE é a posição depois do último (v9.0: let — o catálogo do pedal muda)
+let OFF_NUM = 40, OFF_MUTE = 40;              // timbres do firmware; o 00 MUTE é a posição depois do último (v9.0: let — o catálogo do pedal muda) · v27.0: 40 (eram 35)
 const PRESETS_FABRICA_PADRAO = [
   { nome: 'FORRO',     slots: [1, 7, 15, 14] },
   { nome: 'BAIAO',     slots: [2, 6, 14, 15] },
@@ -5290,7 +5716,23 @@ const PRESETS_FABRICA_PADRAO = [
 ];
 const OFF_PRESETS = PRESETS_FABRICA_PADRAO.map(p => [p.nome, ...p.slots]);
 const OFF_VOL = [200, 256, 256, 256, 200, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256,
-                 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 250, 250, 250, 256, 256];   // VOLUME_TIMBRE
+                 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 250, 250, 250, 256, 256,
+                 256, 256, 256, 256, 256];   // VOLUME_TIMBRE (v27.0: + as congas e o CONGA U)
+// v27.1 — AS TABELAS EMBUTIDAS, guardadas antes de um catálogo salvo (o do pedal de verdade) escrever por cima delas.
+// A StompBox simulada imita sempre o firmware v60.0: ao ligar, se o catálogo que vale é menor (o de um pedal v59, com
+// 35 timbres), ela volta a estas — sem isso, as congas não existiam pra ela ("o pedal não trocou pro 36").
+const EMBUTIDO_V60 = { nomes: OLED_NOMES.slice(), curtos: OLED_CURTOS.slice(), vol: OFF_VOL.slice(), smart: JSON.parse(JSON.stringify(OLED_SMART)) };
+function simuladaComCatalogoEmbutido(){
+  if (OFF_NUM >= EMBUTIDO_V60.nomes.length) return false;
+  OLED_NOMES.length = 0; OLED_NOMES.push(...EMBUTIDO_V60.nomes);
+  OLED_CURTOS.length = 0; OLED_CURTOS.push(...EMBUTIDO_V60.curtos);
+  OFF_VOL.length = 0; OFF_VOL.push(...EMBUTIDO_V60.vol);
+  Object.keys(OLED_SMART).forEach(k => { delete OLED_SMART[k]; });
+  Object.keys(EMBUTIDO_V60.smart).forEach(k => { OLED_SMART[k] = EMBUTIDO_V60.smart[k].slice(); });
+  OFF_NUM = OFF_MUTE = EMBUTIDO_V60.nomes.length;
+  garanteTamanho(OFF_NUM);
+  return true;
+}
 const OFF_ROTA = ['MUDO', 'CLICK LR', 'CLICK L'], OFF_ROTA_PROX = [1, 2, 0];   // CLICK_ROT_NOME, CLICK_PROXIMO (v16.3: sem o CLICK BT, como o firmware v51.4)
 const OFF_SIGLA = { '00': 'SB', '01': 'MN', '10': 'AT', '11': 'FR' };
 
@@ -5311,7 +5753,7 @@ function pedalFalsoNovo(){   // como o pedal ao ligar (se houver cena gravada po
   const swIni = swingFlashOffline != null ? swingFlashOffline : 0;
   const preIni = (presetsFlashOffline || PRESETS_FABRICA_PADRAO).map(x => ({ nome: x.nome, slots: x.slots.slice() }));
   // v23.0 — como o firmware v59.0: o FR liga com a VANEIRA (CAJON B) no pedal 1 e o FORRO (TRI ABERTO) no pedal 2
-  const base = { slots: [null, 0, 5, 12, 11], ordem: ordemFalsa(), metro: 0, metro2: 13, ritmoFR: [1, 3], looper: false, calibModo: false, calibPag: 0, atSalvo: 'LP',
+  const base = { slots: [null, 0, 5, 12, 11], prox: [null, null, null, null, null], ordem: ordemFalsa(), metro: 0, metro2: 13, ritmoFR: [1, 3], looper: false, calibModo: false, calibPag: 0, atSalvo: 'LP',   // v27.0: + prox (onde a lista de cada slot está, com o conjunto)
                  modo: '00', rota: 0, tapSom: false, pad: false, padAntesCalib: false,
                  nivel: 16, antesMute: 16, swing: swIni, swingGravado: swingFlashOffline,
                  ritmo: ritmoFlashOffline != null ? ritmoFlashOffline : true, ritmoGravado: ritmoFlashOffline, frDono: 0,
@@ -5400,6 +5842,9 @@ function offCatalogo(p){
   // v23.0 — como o firmware v59.0: as peças de cada mix e smart ("KXnn aa bb"), antes do fim
   const pecasK = tabelaPecas();
   Object.keys(pecasK).forEach(k => linhas.push('KX' + pad(+k + 1, 2) + pecasK[k].map(i => ' ' + pad(i + 1, 2)).join('')));
+  // v27.0 — como o firmware v60.0: os conjuntos ("KJnn aa bb"), depois das peças
+  const conjK = tabelaConjuntos();
+  Object.keys(conjK).forEach(k => linhas.push('KJ' + pad(+k + 1, 2) + ' ' + pad(conjK[k][0] + 1, 2) + ' ' + pad(conjK[k][1] + 1, 2)));
   linhas.push('K FIM');
   return linhas;
 }
@@ -5431,18 +5876,55 @@ function offTrocarTimbre(p, slot, delta, abs){
   const o = offOrdem(p), pos = i => o.indexOf(i);
   const prox = i => i === OFF_MUTE ? o[0] : (pos(i) + 1 >= OFF_NUM ? OFF_MUTE : o[pos(i) + 1]);
   const ant = i => i === OFF_MUTE ? o[OFF_NUM - 1] : (pos(i) <= 0 ? OFF_MUTE : o[pos(i) - 1]);
+  // v27.0 — como o firmware v60.0: o CONJUNTO (o CONGA U) só vale no slot 3 e no 4; nos outros, o relativo pula ele
+  // e o absoluto é recusado. Escolhido, põe os dois slots, e o slot dele fica parado nele na lista (p.prox).
+  const conj = i => i !== OFF_MUTE && !!conjuntoDe(i);
+  const passo = i => delta > 0 ? prox(i) : ant(i);
+  if (!p.prox) p.prox = [null, null, null, null, null];
   if (p.modo === '01') return [];                       // MN: não há timbre — o pedal descarta
   if (p.modo === '11'){                                 // FR: o 1 (T5) e, v10.0, o 2 (T6) — sem MUTE
     if (slot !== 1 && slot !== 2) return [];
     const campo = slot === 2 ? 'metro2' : 'metro';
     if (p.ritmoFR[slot - 1] !== 0) return [offLinhaT(slot === 2 ? 6 : 5, p[campo])];   // v23.0 — como a v59: fora do RETO, o timbre é o do ritmo
     let i = abs != null ? abs : (delta > 0 ? prox(p[campo]) : ant(p[campo]));
-    if (abs == null && i === OFF_MUTE) i = delta > 0 ? prox(i) : ant(i);
-    if (i === OFF_MUTE) return [];
+    for (let k = 0; k <= OFF_NUM && abs == null && (i === OFF_MUTE || conj(i)); k++) i = passo(i);   // v27.0: pula o MUTE e o conjunto
+    if (i === OFF_MUTE || conj(i)) return [];
     p[campo] = i;
     return [offLinhaT(slot === 2 ? 6 : 5, i)];
   }
-  p.slots[slot] = abs != null ? abs : (delta > 0 ? prox(p.slots[slot]) : ant(p.slots[slot]));
+  const base = (p.prox[slot] != null) ? p.prox[slot] : p.slots[slot];   // v27.0: a lista segue de onde o slot parou
+  let i = abs != null ? abs : passo(base);
+  const aceita = true;   // v28.0 (firmware v61.0): o conjunto vale em qualquer slot (até a v27.1: só no 3 e no 4)
+  if (conj(i) && (slot === 3 || slot === 4)){   // v28.0: no 3 ou no 4, os DOIS slots ficam com ele ("T3=40" e "T4=40")
+    // v28.1 (firmware v61.1) — guarda o timbre de cada slot (se ainda não era o conjunto), pra quando ele sair
+    if (!p.antes) p.antes = [null, null, null, null, null];
+    if (!conj(p.slots[3])) p.antes[3] = p.slots[3];
+    if (!conj(p.slots[4])) p.antes[4] = p.slots[4];
+    p.slots[3] = i; p.slots[4] = i; p.prox[3] = null; p.prox[4] = null;
+    return [offLinhaT(3, i), offLinhaT(4, i)];
+  }
+  if (conj(i)){ p.slots[slot] = i; p.prox[slot] = null; return [offLinhaT(slot, i)]; }   // v28.0: no 1 e no 2, só ele
+  if (conj(i) && !aceita){
+    if (abs != null) return [offLinhaT(slot, p.slots[slot])];       // v27.0: "140": recusado, responde o de sempre
+    for (let k = 0; k <= OFF_NUM && conj(i); k++) i = passo(i);
+  }
+  if (conj(i)){                                       // v27.0: o CONGA U no 3 ou no 4
+    const cj = conjuntoDe(i);
+    p.slots[3] = cj[0]; p.slots[4] = cj[1];
+    p.prox[3] = slot === 3 ? i : null; p.prox[4] = slot === 4 ? i : null;
+    return [offLinhaT(3, p.slots[3]), offLinhaT(4, p.slots[4])];
+  }
+  const eraConj = (slot === 3 || slot === 4) && conj(p.slots[slot]);   // v28.1
+  p.slots[slot] = i; p.prox[slot] = null;
+  if (eraConj){   // v28.1 (firmware v61.1) — saiu do conjunto: o OUTRO volta ao timbre de antes (sem nada guardado, à peça dele)
+    const o = slot === 3 ? 4 : 3;
+    if (conj(p.slots[o])){
+      const cj = conjuntoDe(p.slots[o]), ant = p.antes ? p.antes[o] : null;
+      p.slots[o] = (ant != null && !conj(ant)) ? ant : (o === 3 ? cj[0] : cj[1]); p.prox[o] = null;
+      p.antes = [null, null, null, null, null];
+      return [offLinhaT(slot, p.slots[slot]), offLinhaT(o, p.slots[o])];
+    }
+  }
   return [offLinhaT(slot, p.slots[slot])];
 }
 // um comando da página -> as linhas que o pedal responderia
@@ -5464,7 +5946,7 @@ function pedalFalsoResponde(p, bruto){
 // v18.0 — o comandoBleValido() do firmware v53.0: o comando tem a forma de algum comando do pedal?
 function offComandoValido(p, c){
   const EXATOS = ['PING', 'E?', 'VER?', 'K?', 'AUD?', 'TAPTEMPO', 'RST', 'C?', 'CL', 'CG', 'CS', 'CX', 'CS?', 'C00', 'C01', 'C10', 'C11',
-    'S+', 'S-', '+', '-', 'D', 'D1', 'D2', 'D3', 'D4', '9999', '8888', 'O0', 'O1', 'O2', 'O3', 'O4', 'O?', 'P?', 'PX',
+    'S+', 'S-', '+', '-', 'D', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', '9999', '8888', 'O0', 'O1', 'O2', 'O3', 'O4', 'O?', 'P?', 'PX',
     'M+', 'M-', 'M?', 'V+', 'V-', 'V++', 'V--', 'V?', 'VS', 'VX', 'W?', 'WS', 'WX', 'W+', 'W-', 'WR0', 'WR1', 'WR?',
     'Z?', 'ZS', 'ZX', 'ZP', 'ZD0', 'ZD1', 'ZD?', 'ZM0', 'ZM1'];
   if (EXATOS.includes(c) || /^PIN( |$)/.test(c)) return true;
@@ -5475,7 +5957,10 @@ function offComandoValido(p, c){
   const qtdPresets = (p && p.presets) ? p.presets.length : 10;
   let m;
   if (/^[1-4][+-]$/.test(c)) return true;
-  if ((m = c.match(/^[1-4](\d\d)$/))) return +m[1] === 99 || +m[1] <= OFF_NUM;
+  if ((m = c.match(/^([1-4])(\d\d)$/))){   // v27.0: + o slot (o conjunto só no 3 e no 4)
+    // (ATÉ A v27.1: o "140" e o "240" davam ERR. v28.0, como o firmware v61.0: valem.)
+    return +m[2] === 99 || +m[2] <= OFF_NUM;
+  }
   if (c[0] === 'T'){
     if (n >= 2 && (c[1] === '+' || c[1] === '-')) return true;
     const r = c.slice(1).replace(/^ +/, '');
@@ -5496,7 +5981,7 @@ function offComandoValido(p, c){
     return dig(r) && num(r) >= 1 && num(r) <= qtdPresets;
   }
   if (c[0] === 'M') return dig(c.slice(1)) && num(c.slice(1)) <= 16;
-  if (c[0] === 'A') return /^A\d{1,2}$/.test(c) && +c.slice(1) >= 1 && +c.slice(1) <= OFF_NUM;
+  if (c[0] === 'A') return /^A\d{1,2}$/.test(c) && +c.slice(1) >= 1 && +c.slice(1) <= OFF_NUM;   // v28.0: o conjunto toca a peça do slot 3 (até a v27.1: ERR)
   if (c[0] === 'V'){
     if (!(m = c.match(/^V(\d{1,2})(\?|=(\d{1,4}))$/))) return false;
     return +m[1] >= 1 && +m[1] <= OFF_NUM;
@@ -5569,6 +6054,7 @@ function pedalFalsoRespondeId(p, bruto){
       if (pos < 1 || pos > 20 || !nome) return ['PS=ERRO'];
       const sl = [0, 1, 2, 3].map(k => +d.slice(k * 2, k * 2 + 2));
       if (sl.some(n => n < 0 || n > OFF_NUM)) return ['PS=ERRO'];
+      // (ATÉ A v27.1: no slot 1 e no 2 o conjunto virava MUTE. v28.0: fica.)
       let idx = -1;
       if (pos <= p.presets.length) idx = pos - 1;
       else if (p.presets.length < 20){ idx = p.presets.length; p.presets.push({ nome: nome, slots: sl }); }
@@ -5583,6 +6069,14 @@ function pedalFalsoRespondeId(p, bruto){
       const num = pr.slots[s - 1];
       p.slots[s] = (num <= 0 || num > OFF_NUM) ? OFF_MUTE : (num - 1);
     }
+    // v27.0 — como o firmware v60.0: o conjunto no 1 e no 2 vira MUTE; no 3 ou no 4 põe os dois (o do 3 vence)
+    p.prox = [null, null, null, null, null];
+    // (ATÉ A v27.1: o conjunto no 1 e no 2 virava MUTE. v28.0: fica.)
+    const c3 = p.slots[3] !== OFF_MUTE && conjuntoDe(p.slots[3]) ? p.slots[3] : null, c4 = p.slots[4] !== OFF_MUTE && conjuntoDe(p.slots[4]) ? p.slots[4] : null;
+    const cjP = c3 != null ? conjuntoDe(c3) : (c4 != null ? conjuntoDe(c4) : null);
+    p.antes = [null, null, null, null, null];   // v28.1: o que o preset pôs fora do conjunto, pra quando ele sair
+    if (cjP){ if (c3 == null) p.antes[3] = p.slots[3]; if (c4 == null) p.antes[4] = p.slots[4]; }
+    if (cjP){ const u = c3 != null ? c3 : c4; p.slots[3] = u; p.slots[4] = u; }   // v28.0: os dois ficam COM O CONJUNTO (até a v27.1: com as peças)
     return ['P' + pad(+m[1], 2) + ' ' + pr.nome, offLinhaT(1, p.slots[1]), offLinhaT(2, p.slots[2]), offLinhaT(3, p.slots[3]), offLinhaT(4, p.slots[4])];
   }
   if (c0 === 'M'){                                      // volume geral
@@ -5614,6 +6108,7 @@ function pedalFalsoRespondeId(p, bruto){
   }
   if (c0 === 'A'){                                      // sampler
     if (!(m = c.match(/^A(\d{1,2})/)) || +m[1] < 1 || +m[1] > OFF_NUM) return [];
+    // (ATÉ A v27.1: o conjunto não tocava. v28.0: toca a CONGA L e responde "A40 CONGA U".)
     return ['A' + pad(+m[1], 2) + ' ' + offNome(+m[1] - 1)];
   }
   if (c0 === 'C'){                                      // modo, camada do looper e cena na flash ("CS"/"CX"/"CS?", v48)
@@ -5741,7 +6236,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v59.0';                         // a versão que a StompBox de mentira imita (aparece no splash)
+const OFF_FIRMWARE = 'v61.2';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
@@ -5884,6 +6379,7 @@ function ligarOffline(){
                        masterDb: state.masterDb, boot: state.boot, modoPedal, modoExtra, ultimoNivelGeral,
                        presetsLista: JSON.parse(JSON.stringify(presetsLista)),
                        one: { conhecido: one.conhecido, ativo: one.ativo, slot: one.slot } };   // v8.0 / v16.0
+  if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v60.0 (40 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
   offline.pedal = pedalFalsoNovo();
   offline.ativo = true; offline.fase = 'splash'; offline.t0 = performance.now();
   ordemAoVivo = null; if (recalcularOrdem()) renderDaOrdem();   // v17.0 — a ordem da simulada (v52.0)
@@ -6568,11 +7064,11 @@ function linhaDosPresets(line){
   return false;
 }
 
-function opcoesDeTimbre(sel, atual){
+function opcoesDeTimbre(sel, atual, slot){   // v27.0: + slot (o conjunto só na Pele e no Aro)
   sel.innerHTML = '';
   const add = (n, nome) => { const o = document.createElement('option'); o.value = n; o.textContent = pad(numVisor(n), 2) + ' ' + nome; sel.appendChild(o); };   // v17.0: o valor é a identidade; o texto, o número do visor
   add(TIMBRE_MUTE_N, 'MUTE');
-  ordemPorPosicao(TIMBRES.length).forEach(i => add(i + 1, TIMBRES[i]));   // v17.0: na ordem do visor
+  ordemPorPosicao(TIMBRES.length).forEach(i => add(i + 1, TIMBRES[i]));   // v17.0: na ordem do visor (v28.0: o conjunto em qualquer slot; até a v27.1, só no 3 e no 4)
   if (atual > TIMBRES.length) add(atual, 'Timbre ' + pad(atual, 2));   // fora do catálogo: mantém
   sel.value = String(atual);
 }
@@ -6595,9 +7091,11 @@ function abrirMeuPreset(i){
     const sel = document.createElement('select');
     sel.dataset.slot = s;
     const atual = p ? p.slots[s - 1] : ((state.slots[s] && state.slots[s].n != null) ? state.slots[s].n : 1);
-    opcoesDeTimbre(sel, atual);
+    opcoesDeTimbre(sel, atual, s);   // v27.0: + o slot
+    if (s >= 3) sel.onchange = notaConjuntoPreset;   // v27.0
     wrap.appendChild(lab); wrap.appendChild(sel);
   });
+  notaConjuntoPreset();   // v27.0
   $('#meuPreDlg').showModal();
 }
 $('#lerPresetsPedal').onclick = pedirPresetsDoPedal;
@@ -6605,9 +7103,23 @@ $('#novoMeuPre').onclick = () => abrirMeuPreset(-1);
 $('#meuPreAgora').onclick = () => {
   $('#meuPreSlots').querySelectorAll('select').forEach(sel => {
     const d = state.slots[+sel.dataset.slot];
-    if (d && d.n != null) opcoesDeTimbre(sel, d.n);
+    if (d && d.n != null) opcoesDeTimbre(sel, d.n, +sel.dataset.slot);   // v27.0: + o slot
   });
+  notaConjuntoPreset();   // v27.0
 };
+// v27.0 (firmware v60.0) — com o CONGA U na Pele ou no Aro, o preset põe os dois timbres dele (o da Pele vence): a nota diz
+function notaConjuntoPreset(){
+  const wrap = $('#meuPreSlots'); if (!wrap) return;
+  let nota = $('#meuPreNotaConj');
+  if (!nota){ nota = document.createElement('p'); nota.id = 'meuPreNotaConj'; nota.className = 'meuPreNotaConj'; wrap.insertAdjacentElement('afterend', nota); }
+  let txt = '';
+  wrap.querySelectorAll('select').forEach(sel => {
+    const v = +sel.value, cj = (v > 0 && v <= TIMBRES.length) ? conjuntoDe(v - 1) : null;
+    if (cj && !txt && +sel.dataset.slot >= 3) txt = pad(numVisor(v), 2) + ' ' + nomeDoNumero(v) + ' na Pele ou no Aro: o preset põe ele nos dois (a Pele toca o ' +
+                          pad(numVisor(cj[0] + 1), 2) + ' ' + nomeDoNumero(cj[0] + 1) + ' e o Aro o ' + pad(numVisor(cj[1] + 1), 2) + ' ' + nomeDoNumero(cj[1] + 1) + ').';   // v28.0
+  });
+  nota.textContent = txt; nota.hidden = !txt;
+}
 $('#meuPreCancelar').onclick = () => $('#meuPreDlg').close();
 
 $('#meuPreExcluir').onclick = async () => {
@@ -6845,10 +7357,10 @@ function pedirCatalogo(){
 function linhaDoCatalogo(line){
   let m;
   if ((m = line.match(/^K=(\d+)\s+(\d+)$/))){
-    catRecebendo = { ver: versaoPedalTxt, n: +m[1], np: +m[2], nomes: [], curtos: [], vol: [], tipo: [], smart: {}, presets: [], ordem: null, pecas: {} };   // v17.0: + ordem (KO) · v23.0: + pecas (KX)
+    catRecebendo = { ver: versaoPedalTxt, n: +m[1], np: +m[2], nomes: [], curtos: [], vol: [], tipo: [], smart: {}, presets: [], ordem: null, pecas: {}, conj: {} };   // v17.0: + ordem (KO) · v23.0: + pecas (KX) · v27.0: + conj (KJ)
     renderCatalogoPedal(); return true;
   }
-  if (!/^K(N|C|S|P|Q|O|X)\d|^K FIM$/.test(line)) return false;   // v17.0: + KO · v23.0: + KX
+  if (!/^K(N|C|S|P|Q|O|X|J)\d|^K FIM$/.test(line)) return false;   // v17.0: + KO · v23.0: + KX · v27.0: + KJ
   const c = catRecebendo;
   if (!c) return true;                                 // pedaço de um catálogo que não está sendo lido
   // v17.0 (firmware v52.0) — "KOpp i1 .. i6": a partir da posição pp, a identidade de cada uma. Chegam antes
@@ -6860,7 +7372,7 @@ function linhaDoCatalogo(line){
     return true;
   }
   if ((m = line.match(/^KN(\d+) (.*)$/))){ c.nomes[+m[1] - 1] = m[2]; return true; }
-  if ((m = line.match(/^KC(\d+) (\d+) ([SM-]) (.*)$/))){
+  if ((m = line.match(/^KC(\d+) (\d+) ([SMC-]) (.*)$/))){   // v27.0: aceita também o C (o firmware v60 manda o conjunto como "-")
     const i = +m[1] - 1; c.vol[i] = +m[2]; c.tipo[i] = m[3]; c.curtos[i] = m[4];
     if (i % 5 === 4) renderCatalogoPedal();            // o progresso, sem redesenhar a cada linha
     return true;
@@ -6872,6 +7384,8 @@ function linhaDoCatalogo(line){
   }
   // v23.0 (firmware v59.0) — "KXnn aa bb": as peças do mix ou smart nn (o volume dele é o delas)
   if ((m = line.match(/^KX(\d+)((?:\s+\d+)+)$/))){ (c.pecas = c.pecas || {})[+m[1] - 1] = m[2].trim().split(/\s+/).map(x => +x - 1); return true; }
+  // v27.0 (firmware v60.0) — "KJnn aa bb": o conjunto nn põe o aa no slot 3 e o bb no 4
+  if ((m = line.match(/^KJ(\d+)\s+(\d+)\s+(\d+)$/))){ (c.conj = c.conj || {})[+m[1] - 1] = [+m[2] - 1, +m[3] - 1]; return true; }
   if (line === 'K FIM'){ fecharCatalogo(); return true; }
   return true;
 }
@@ -6925,7 +7439,7 @@ function aplicarCatalogoPedal(c, veioDeLeituraAoVivo){
   // catálogo da página: cresce até o tamanho do pedal; os nomes que já existem ficam
   if (TIMBRES.length < c.n){
     const lista = TIMBRES.slice();
-    for (let i = lista.length; i < c.n; i++) lista.push(nomeBonito(c.nomes[i]));
+    for (let i = lista.length; i < c.n; i++) lista.push(i < CAT_PADRAO.length ? CAT_PADRAO[i] : nomeBonito(c.nomes[i]));   // v27.0: o nome embutido primeiro (a identidade não muda)
     saveCat(lista);
   }
   agendarVisor();
