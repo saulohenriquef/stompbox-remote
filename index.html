@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v29.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
+ STOMPBOX REMOTE — v29.2 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -50,7 +50,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v29.1_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v29.2_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -1001,6 +1001,21 @@ h2 .editaSlot button.one{text-decoration:underline;text-underline-offset:2px}   
 .grid .tim{min-height:calc(78px - 7px * var(--cols));padding:6px calc(10px - 1px * var(--cols));display:flex;flex-direction:column;align-items:stretch}
 .grid .tim .n{line-height:12px}
 .grid .tim .t{line-height:1.1;margin:auto 0}
+/* v29.2 — O SAMPLER SECO: com o Sampler ligado, só o topo (a barra, os cartões e os disparos), os favoritos e a grade, e a
+   página travada (não rola). Os diálogos (o fader do timbre, segurando um balão) e os fundos fixos continuam valendo. A
+   grade ganha a altura que sobra na tela e as linhas dividem essa altura (o ajustarSamplerSeco() faz a conta). */
+html.samplerSeco,body.samplerSeco{overflow:hidden;overscroll-behavior:none}
+body.samplerSeco{height:100dvh;padding-bottom:0}
+body.samplerSeco > :not(.topStack):not(#favbar):not(#grid):not(dialog):not(script):not(#repertorioFundo):not(#gerenciarFundo){display:none !important}
+body.samplerSeco #favbar,body.samplerSeco #grid{display:grid !important}
+body.samplerSeco #favbar{margin-top:6px}
+body.samplerSeco #favbar .tim.vazio,body.samplerSeco #grid .catHdr{display:none !important}
+body.samplerSeco #grid{margin-top:6px;align-content:stretch}
+body.samplerSeco #grid .tim{min-height:0;padding:3px 6px;touch-action:none}
+body.samplerSeco #favbar .tim{touch-action:none}
+body.samplerSeco #grid .tim .n{font-size:9px;line-height:11px}
+body.samplerSeco #grid .tim .t.duas{white-space:normal;line-height:1.05;text-overflow:clip}   /* o nome em duas linhas */
+body.samplerSeco #grid.secoBaixo .tim .n{display:none}   /* a linha baixa: só o nome */
 .colBar{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:-2px 0 8px}
 .colBar span{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-right:3px}
 .colBar button{width:34px;height:28px;background:var(--ctrlFundo);border:1px solid var(--ctrlBorda);border-radius:6px;font-size:12px;color:var(--ctrlTexto)}
@@ -1495,7 +1510,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <h2 data-rec="disparo">Disparo</h2>
 <section class="fire" id="fire"></section>
 <p class="note fireNota">O 8888 larga o metrônomo (ou reseta, com ele tocando) no MN — e no FR, com firmware anterior à v45. No FR da v45 ele é o TAP/Start do slot 2, como o D2. No 00 e no 10, dispara o Pedal 2.</p>
-<p class="note fireNota">O HOLD PELA PÁGINA (firmware v62): os botões de disparo (estes, os de baixo dos cartões e os auxiliares) funcionam como o pé no pedal — o som sai quando o dedo desce, e segurar faz o que o hold do pé faz: no MN e no FR, os taps e o último segurado largam (1 s segurado zera); no AT e no LOOPER, com o verde aceso, segurar o último toque larga a volta e grava a camada; um slot em MUTE segurado também larga. Passados os 300 ms o botão mostra SEGURANDO. Quem decide é o pedal, com as mesmas regras do pé. Com firmware anterior à v62, o toque dispara como antes, sem hold. Desde a página v29.1, no SB (onde o pé não tem hold) e na LARGADA do MN o toque manda uma mensagem só, o "Dn" de sempre, e o som sai quando o dedo desce em qualquer firmware; o sampler também toca na descida do dedo.</p>
+<p class="note fireNota">O HOLD PELA PÁGINA (firmware v62): os botões de disparo (estes, os de baixo dos cartões e os auxiliares) funcionam como o pé no pedal — o som sai quando o dedo desce, e segurar faz o que o hold do pé faz: no MN e no FR, os taps e o último segurado largam (1 s segurado zera); no AT e no LOOPER, com o verde aceso, segurar o último toque larga a volta e grava a camada; um slot em MUTE segurado também larga. Passados os 300 ms o botão mostra SEGURANDO. Quem decide é o pedal, com as mesmas regras do pé. Com firmware anterior à v62, o toque dispara como antes, sem hold. Desde a página v29.1, no SB (onde o pé não tem hold) e na LARGADA do MN o toque manda uma mensagem só, o "Dn" de sempre, e o som sai quando o dedo desce em qualquer firmware; o sampler também toca na descida do dedo. Desde a v29.2 o Sampler é seco: ligado, a página mostra só os cartões, os favoritos e os timbres, sem rolar (desligar volta tudo).</p>
 
 <h2 data-rec="volumetimbre">Volume por timbre</h2>
 <section class="box">
@@ -1676,7 +1691,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
-    <p class="note versaoNota">StompBox Remote v29.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62)</p>
+    <p class="note versaoNota">StompBox Remote v29.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62)</p>
   </div>
 </details>
 
@@ -3759,8 +3774,50 @@ function criarBotaoConjunto(i, cj){
   return b;
 }
 
+/* v29.2 — O SAMPLER SECO (pedido do Saulo: "O modo sampler a hora que selecionar o slot vai ser só favoritos e timbres
+   seco. Aí com certeza não vou precisar rolar a tela para nada"). Ligar o Sampler guarda a rolagem, sobe pro topo e
+   trava a página; desligar devolve a rolagem. A grade fica com a altura que sobra embaixo dos favoritos; as linhas
+   dividem essa altura. Com as colunas escolhidas, se a linha ficar mais baixa que SAMPLER_SECO_MIN_PX, a grade ganha
+   colunas (até 6). A ordem é a escolhida (Índice, A–Z, Minha ordem ou Categoria, sem os nomes das categorias). */
+const SAMPLER_SECO_MIN_PX = 38;
+let samplerSecoAtivo = false, samplerSecoRolagem = 0;
+function samplerSecoTrocar(liga){
+  if (liga === samplerSecoAtivo) return;
+  if (liga) samplerSecoRolagem = window.scrollY || 0;
+  samplerSecoAtivo = liga;
+  document.documentElement.classList.toggle('samplerSeco', liga);
+  document.body.classList.toggle('samplerSeco', liga);
+  if (liga) window.scrollTo(0, 0);
+  else {
+    const g = $('#grid');
+    if (g){ g.style.removeProperty('--cols'); g.style.removeProperty('grid-template-rows'); g.style.removeProperty('height'); g.classList.remove('secoBaixo'); }
+    window.scrollTo(0, samplerSecoRolagem);
+    agendarAjusteNomes();
+  }
+}
+function ajustarSamplerSeco(){
+  if (!samplerSecoAtivo) return;
+  const g = $('#grid'); if (!g) return;
+  if (window.scrollY) window.scrollTo(0, 0);
+  g.style.removeProperty('--cols');
+  const base = colunasEfetivas();
+  const n = [...g.children].filter(x => getComputedStyle(x).display !== 'none').length || 1;
+  const alto = Math.max(120, Math.floor(window.innerHeight - g.getBoundingClientRect().top - 6));
+  const gap = parseFloat(getComputedStyle(g).rowGap) || 6;
+  let c = Math.max(2, base), linhas = Math.ceil(n / c);
+  while (c < 6 && (alto - gap * (linhas - 1)) / linhas < SAMPLER_SECO_MIN_PX){ c++; linhas = Math.ceil(n / c); }
+  g.style.setProperty('--cols', c);
+  g.style.gridTemplateRows = 'repeat(' + linhas + ', minmax(0, 1fr))';
+  g.style.height = alto + 'px';
+  // linha baixa (celular pequeno): sem o número pequeno em cima do nome, pra o nome caber (em duas linhas, se precisar)
+  g.classList.toggle('secoBaixo', (alto - gap * (linhas - 1)) / linhas < 46);
+  agendarAjusteNomes();
+}
+window.addEventListener('resize', () => { if (samplerSecoAtivo) requestAnimationFrame(ajustarSamplerSeco); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (samplerSecoAtivo) requestAnimationFrame(ajustarSamplerSeco); });
 function renderGrid(){
   const wrap = $('#grid');
+  samplerSecoTrocar(!!modoSampler);   // v29.2 — o Sampler é o seco: só os favoritos e a grade, a página travada
   wrap.style.setProperty('--activeColor', modoSampler ? 'var(--sampler)' : (SLOT_COLORS[slotAtivo()] || 'var(--blue)'));
   wrap.classList.toggle('sampler', modoSampler);   // v3.17 — nomes laranja
   wrap.innerHTML = '';
@@ -3776,6 +3833,7 @@ function renderGrid(){
   });
   agendarAjusteNomes();   // v9.1 — o nome do tamanho do bloco
   renderFavoritos();
+  if (samplerSecoAtivo) requestAnimationFrame(ajustarSamplerSeco);   // v29.2 — depois dos favoritos (a altura deles conta)
 }
 
 /* v23.0 — FR do firmware v59: com o cartão do RITMO ativo, a grade mostra os 7 ritmos (o número é o do "RF1=n").
@@ -4455,7 +4513,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v29.1';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v29.2';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -6914,15 +6972,30 @@ function ajustarNomesDaGrade(){
   // 1) só leituras (uma diagramação só)
   const medidas = blocos.map(b => {
     const t = b.querySelector('.t'), n = b.querySelector('.n'), cb = getComputedStyle(b), ct = getComputedStyle(t);
-    const alt = parseFloat(cb.minHeight) - parseFloat(cb.borderTopWidth) - parseFloat(cb.borderBottomWidth)
+    const alt = (document.body.classList.contains('samplerSeco') ? b.getBoundingClientRect().height : parseFloat(cb.minHeight))   // v29.2: no seco, a altura de verdade
+              - parseFloat(cb.borderTopWidth) - parseFloat(cb.borderBottomWidth)
               - parseFloat(cb.paddingTop) - parseFloat(cb.paddingBottom) - (n ? n.offsetHeight : 0);
     return { t, larg: t.clientWidth, alt, fonte: ct.fontStyle + ' ' + ct.fontWeight + ' 100px ' + ct.fontFamily };
   });
   // 2) só escritas
+  const seco = document.body.classList.contains('samplerSeco');   // v29.2 — o sampler seco
   medidas.forEach(m => {
     medidorNomes.font = m.fonte;
     const w100 = medidorNomes.measureText(m.t.textContent).width || 1;
-    const px = Math.max(NOME_MIN_PX, Math.min(m.larg * 100 / w100 * 0.97, m.alt / 1.1));
+    let px = Math.max(NOME_MIN_PX, Math.min(m.larg * 100 / w100 * 0.97, m.alt / 1.1));   // v29.2: let (ATÉ A v29.1: const)
+    // v29.2 — NO SAMPLER SECO (blocos baixos e estreitos), um nome que só caberia miúdo (menos de 13 px) numa linha vai em duas, maior: o
+    // corte no espaço mais perto do meio, a letra pela metade mais comprida (e pela metade da altura).
+    m.t.classList.remove('duas');
+    if (seco){
+      const txt = m.t.textContent, meio = txt.length / 2;
+      let corte = -1;
+      for (let k = 1; k < txt.length - 1; k++) if (txt[k] === ' ' && (corte < 0 || Math.abs(k - meio) < Math.abs(corte - meio))) corte = k;
+      if (corte > 0){
+        const wa = medidorNomes.measureText(txt.slice(0, corte)).width, wb = medidorNomes.measureText(txt.slice(corte + 1)).width;
+        const px2 = Math.min(m.larg * 100 / (Math.max(wa, wb) || 1) * 0.97, m.alt / 2.2);
+        if (px < 13 && px2 > px * 1.15){ px = Math.max(NOME_MIN_PX, px2); m.t.classList.add('duas'); }
+      }
+    }
     m.t.style.fontSize = px.toFixed(1) + 'px';
   });
   // 3) confere: se a letra do canvas e a da tela diferirem, encolhe o que passou
