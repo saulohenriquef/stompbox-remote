@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v29.2 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
+ STOMPBOX REMOTE — v29.3 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -50,7 +50,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v29.2_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v29.3_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -1099,6 +1099,9 @@ body.semTitulos h2[data-rec].fechado{display:none}
 body.semTitulos details.panel:not([open]){display:none}
 body.semTitulos details.panel > summary{display:none}
 body.semTitulos details.panel .body{padding-top:11px}
+/* v29.3 — sem os títulos, somem também a ordem (Índice, A–Z, Minha ordem, Categoria), as colunas e os botões de editar
+   a ordem e as categorias, embaixo do título dos Timbres (o que estava escolhido continua valendo) */
+body.semTitulos #sortBar,body.semTitulos #colBar,body.semTitulos #editOrder,body.semTitulos #editCats{display:none !important}
 .fimPagina{margin:16px 2px 6px;font-size:12px;color:var(--dim)}
 /* v26.1 — O BPM DIGITADO NO PAINEL: o número do andamento é um campo */
 .pnBpmCampo{display:flex;align-items:baseline;gap:0;cursor:text}
@@ -1691,13 +1694,13 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
-    <p class="note versaoNota">StompBox Remote v29.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62)</p>
+    <p class="note versaoNota">StompBox Remote v29.3 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62)</p>
   </div>
 </details>
 
 <div id="fimDasSecoes" hidden></div>   <!-- v9.1 — as seções reordenadas ficam antes daqui -->
 <p class="secoesAviso" id="secoesAviso" hidden><span id="secoesAvisoTxt"></span><button type="button" id="secoesAvisoBtn">mostrar ou organizar</button></p>   <!-- v26.0 -->
-<label class="opcaoLinha fimPagina"><input type="checkbox" id="optSemTitulos"> Ocultar os títulos das seções (as fechadas somem)</label>   <!-- v26.1 -->
+<label class="opcaoLinha fimPagina"><input type="checkbox" id="optSemTitulos"> Ocultar os títulos das seções (as fechadas somem; e a ordem e as colunas dos Timbres)</label>   <!-- v26.1 -->
 
 <dialog id="secoesDlg">
   <h3>Seções</h3>
@@ -4513,7 +4516,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v29.2';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v29.3';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
