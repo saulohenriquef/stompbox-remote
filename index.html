@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v30.2 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
+ STOMPBOX REMOTE — v31.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -45,6 +45,8 @@
  volta tocando (LOOPER e AT), o "s+"/"s-" de um slot que está nela cala / traz de volta aquele slot, e o pedal diz
  quais estão calados na linha "LPM=0010" (o 3 calado). Na v63.2 o slot calado fica livre: a pisada (ou o disparo)
  nele não para mais; no LOOPER, o que se toca nele vira a camada nova, que troca o antigo dele; no AT, toca ao vivo.
+ Na v64 o "snn" (a grade) num slot que está na volta, com ela tocando, troca o timbre dele: as notas dele passam ao
+ timbre novo, no lugar, sem parar (o "s+"/"s-" continua calando); o MUTE e o CONGA U ali, não.
  Firmware anterior à
  v34 ignora o M0 e o Vnn; o "s00", nele, ainda é o antigo "volta um timbre" — a página mostra o
  que o pedal responder.
@@ -54,7 +56,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v30.2_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v31.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -1733,7 +1735,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
-    <p class="note versaoNota">StompBox Remote v30.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2)</p>
+    <p class="note versaoNota">StompBox Remote v31.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64)</p>
   </div>
 </details>
 
@@ -2439,6 +2441,9 @@ function pedalV63(){ try { return versaoPedal >= VERSAO_MIN_V63 - 1e-9; } catch(
 // v30.2 (firmware v63.2) — o slot CALADO fica livre: o disparo dele toca (no LOOPER regrava a camada dele; no AT, ao vivo)
 const VERSAO_MIN_V632 = 63.2;
 function pedalV632(){ try { return versaoPedal >= VERSAO_MIN_V632 - 1e-9; } catch(e){ return false; } }
+// v31.0 (firmware v64.0) — a grade troca o timbre de um slot que está na volta, com ela tocando
+const VERSAO_MIN_V64 = 64;
+function pedalV64(){ try { return versaoPedal >= VERSAO_MIN_V64 - 1e-9; } catch(e){ return false; } }
 function caladoLivre(s){ return pedalV632() && slotCalado(s); }
 function textoCaladoLivre(){ return modoLooper ? 'calado · regrava' : 'calado · ao vivo'; }
 const LP_MAX_CAMADAS = 4;   // a volta + 3 camadas (o do firmware v46)
@@ -3265,7 +3270,7 @@ function rotuloMaisMenos(){
   if (modoPedal === '11') return 'Metrônomo — anterior / próximo';
   // v30.0 (firmware v63) — com a volta tocando, o + e o − de um slot que está nela calam / trazem de volta
   if (pedalV63() && loopTocando() && loop.slots[state.active - 1])
-    return (SLOT_NAMES[state.active] || 'Slot ' + state.active) + (slotCalado(state.active) ? ' — CALADO: + ou − traz de volta' + (pedalV632() ? (modoLooper ? ' · pisar regrava' : ' · pisar toca ao vivo') : '') : ' — na volta: + ou − cala');   // v30.2: pisar
+    return (SLOT_NAMES[state.active] || 'Slot ' + state.active) + (slotCalado(state.active) ? ' — CALADO: + ou − traz de volta' + (pedalV632() ? (modoLooper ? ' · pisar regrava' : ' · pisar toca ao vivo') : '') : ' — na volta: + ou − cala' + (pedalV64() ? ' · a grade troca o som' : ''));   // v30.2: pisar; v31.0: a grade
   return (SLOT_NAMES[state.active] || 'Slot ' + state.active) + ' — anterior / próximo';
 }
 // v4.7 — os ícones do TAP (alto-falante normal e cortado)
@@ -3624,6 +3629,8 @@ function renderVolta(){
                                                       + (cheio ? ' (ela troca a camada do slot calado)' : '');   // v30.2: cheio, regravando um calado
   else txt = 'Tocando · ' + loop.camadas + (loop.camadas === 1 ? ' camada' : ' camadas') + (cheio ? ' (o máximo)' : '') + tagRitmo + ' — na volta: ' + (lista || '—')
              + (cheio ? (pedalV632() ? '; o resto toca por cima (um slot calado regrava a camada dele)' : '; o resto só toca por cima') : '; toque uma camada nova nos outros slots ou no pad');   // v30.2
+  // v31.0 (firmware v64) — a grade troca o timbre de um slot da volta, tocando
+  if (pedalV64() && loop.toca && grav.length) txt += ' · a grade troca o som de um slot da volta, sem parar';
   // v30.0 (firmware v63) — os calados
   const cal = [1, 2, 3, 4].filter(s => slotCalado(s));
   if (cal.length) txt += ' · calado' + (cal.length > 1 ? 's: os slots ' : ': o slot ') + listaPt(cal) + ' (o botão de timbre dele, ou o + e − aqui, traz de volta'
@@ -3747,6 +3754,16 @@ function pedirTimbre(s, n){
     if (!frTimbreLivre(s - 2)){ avisoTimbreDoRitmo(s - 2); return; }
   }
   if (!slotVale(s)) return;   // v4.6
+  // v31.0 — UM SLOT QUE ESTÁ NA VOLTA, com ela tocando: com o firmware v64.0 o pedal troca o som dele (e das notas
+  // dele, no lugar, sem parar); o MUTE (calar é o + e o −) e o CONGA U ali, não. Com firmware anterior, nada troca:
+  // a página explica e não manda (ATÉ A v30.2 mandava e, sem a resposta, avisava que o pedal não trocou).
+  if (modoPedal === '10' && loopTocando() && loop.slots[s - 1]){
+    if (!pedalV64()){ avisoStatus(nomeDoSlot(s) + ' está na volta: trocar o timbre dele tocando precisa do firmware v64', '', 5000); return; }
+    if (n === TIMBRE_MUTE_N){ avisoStatus(nomeDoSlot(s) + ' está na volta: pra silenciar, use o + ou o − (cala e traz de volta)', '', 5000); return; }
+    const atual = (state.slots[s] || {}).n;
+    if (conjuntoDe(n - 1) || (atual != null && atual !== TIMBRE_MUTE_N && conjuntoDe(atual - 1))){
+      avisoStatus('O CONGA U não entra nem sai de um slot que está na volta', '', 5000); return; }
+  }
   if (pendentes[s]) clearTimeout(pendentes[s].timer);
   const pedido = { n: n, timer: null, fr: fr };   // v23.0: + fr
   pendentes[s] = pedido;
@@ -4666,7 +4683,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v30.2';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v31.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -6557,7 +6574,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v63.2';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
+const OFF_FIRMWARE = 'v64.0';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
