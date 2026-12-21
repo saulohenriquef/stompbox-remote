@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v31.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
+ STOMPBOX REMOTE — v31.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -46,7 +46,10 @@
  quais estão calados na linha "LPM=0010" (o 3 calado). Na v63.2 o slot calado fica livre: a pisada (ou o disparo)
  nele não para mais; no LOOPER, o que se toca nele vira a camada nova, que troca o antigo dele; no AT, toca ao vivo.
  Na v64 o "snn" (a grade) num slot que está na volta, com ela tocando, troca o timbre dele: as notas dele passam ao
- timbre novo, no lugar, sem parar (o "s+"/"s-" continua calando); o MUTE e o CONGA U ali, não.
+ timbre novo, no lugar, sem parar (o "s+"/"s-" continua calando); o MUTE e o CONGA U ali, não. Na v65.1, com uma
+ cena gravada no pedal, gravar os volumes (VS, VX), o swing (WS, WX) ou a escolha entre o AT e o LOOPER atualiza essa
+ parte da cena, e o pedal avisa com "CENA=VOL", "CENA=SWING" ou "CENA=AT"; e o fraco/forte do triângulo passa a ter
+ um número para a Pele ("ZTR") e outro para o Aro ("ZTA").
  Firmware anterior à
  v34 ignora o M0 e o Vnn; o "s00", nele, ainda é o antigo "volta um timbre" — a página mostra o
  que o pedal responder.
@@ -56,7 +59,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v31.0_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v31.1_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -1014,6 +1017,7 @@ h2 .editaSlot button.one{text-decoration:underline;text-underline-offset:2px}   
 .calibCampo.mudado .calibEst{color:var(--amber)}
 .calibCampo.gravado input{border-color:var(--green)}
 .calibCampo.pend input{opacity:.55}
+.calibCampo[hidden]{display:none}   /* v31.1: o TA num pedal que não o tem */
 .calibReguas{display:grid;gap:8px;margin-top:12px}
 .calibReguaTit{margin-bottom:3px}
 .calibRegua{position:relative;height:22px;background:var(--campoFundo);border:1px solid var(--ctrlBorda);border-radius:5px;overflow:hidden}
@@ -1582,7 +1586,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     </div>
     <p id="volGravInfo"></p>
     <details class="ajuda"><summary>como funciona</summary>
-        <p class="note">Grava na flash do pedal os volumes de timbre diferentes da tabela do firmware — eles valem ao ligar, sem celular. "Apagar" tira todos da flash e volta os volumes aos da tabela na hora. Os dois cortam o som do pedal por um instante: use entre músicas. Gravar precisa do firmware v38; apagar, da v38.1.</p>
+        <p class="note">Grava na flash do pedal os volumes de timbre diferentes da tabela do firmware — eles valem ao ligar, sem celular. Se houver uma cena de inicialização gravada no pedal, o firmware v65.1 põe estes volumes nela também (até a v65.0, ao ligar valiam os volumes da cena, os de quando ela foi gravada). "Apagar" tira todos da flash e volta os volumes aos da tabela na hora. Os dois cortam o som do pedal por um instante: use entre músicas. Gravar precisa do firmware v38; apagar, da v38.1.</p>
       <p class="note">A lista mostra os timbres que a página sabe que estão com o volume diferente da tabela do firmware: os que você mudou por aqui (que vão também na cena) e os que o pedal respondeu nesta conexão. Depois do "Apagar", todos voltam à tabela e a lista fica vazia.</p>
     </details>
   </div>
@@ -1615,7 +1619,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
       <button id="cenaLimpar">esquecer volumes alterados</button>
     </div>
     <details class="ajuda"><summary>como funciona</summary>
-      <p class="note">Guarda os timbres dos 4 slots, o volume geral e só os volumes de timbre mudados pela página. Os slots só trocam no modo 00.</p>
+      <p class="note">Guarda os timbres dos 4 slots, o volume geral e só os volumes de timbre mudados pela página. Os timbres dos 4 slots carregam com o pedal no SB, no AT ou no LOOPER; no MN e no FR carregam só os volumes, e a página avisa.</p>
     </details>
   </div>
   <!-- v13.0 — CENA DE INICIALIZAÇÃO NO FIRMWARE DO PEDAL ("CS" e "CX", firmware v48) -->
@@ -1632,6 +1636,8 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     </div>
     <details class="ajuda"><summary>como funciona</summary>
       <p class="note">Grava na flash (NVS) exatamente o estado completo de palco da StompBox — os 6 slots (4 principais + os 2 do FR; com o firmware v59, também o ritmo de cada pedal no FR), modo atual (SB, MN, AT, LP ou FR), escolha SHIFT do AT, ONE PEDAL, PAD ON/OFF, submodos (rota do click e TAP SOM), volume geral (inclusive MUTE), todos os 35 volumes de timbre ao vivo, o Swing e o BPM armado — para que ao ligar ela já abra direto nesse estado, sem celular. "Apagar" tira a cena da flash sem desmontar o som de agora (no próximo boot volta ao padrão das chaves). Os dois cortam o som por um instante: use entre músicas. Precisa do firmware v48.</p>
+      <!-- v31.1 (firmware v65.1) -->
+      <p class="note">Com o firmware v65.1, o que você gravar depois da cena entra nela: os volumes de timbre, o swing com o reconhecimento de ritmo e a escolha entre o AT e o LOOPER. Os timbres dos slots, os ritmos do FR, o modo, o volume geral, o ONE, o PAD e o BPM continuam os da cena, até gravar a cena de novo. Uma cena gravada antes da v65.1 fica com os volumes certos na primeira vez que você gravar os volumes de novo.</p>
     </details>
   </div>
   <!-- v7.0 — O ARQUIVO COM TODAS AS CONFIGURAÇÕES (baixa junto a cada "Salvar cena") -->
@@ -1665,7 +1671,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <div class="calibReguas">
     <div><div class="calibReguaTit">Pele</div><div class="calibRegua" id="reguaPele"></div><div class="calibReguaTxt" id="batPele"></div></div>
     <div><div class="calibReguaTit">Aro</div><div class="calibRegua" id="reguaAro"></div><div class="calibReguaTxt" id="batAro"></div></div>
-    <p class="note">Régua de 0 a 4095 (o ADC): faixa azul = da mais fraca à mais forte · traço amarelo = limiar · tracejado roxo = fraco/forte do triângulo · traços = as batidas (a verde é a última).</p>
+    <p class="note">Régua de 0 a 4095 (o ADC): faixa azul = da mais fraca à mais forte · traço amarelo = limiar · tracejado roxo = fraco/forte do triângulo (com o firmware v65.1, um pra Pele e outro pro Aro) · traços = as batidas (a verde é a última).</p>
   </div>
   <div class="cenaBtns">
     <button class="btn" id="calibMonitor" aria-pressed="false">Mostrar as batidas</button>
@@ -1735,7 +1741,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
-    <p class="note versaoNota">StompBox Remote v31.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64)</p>
+    <p class="note versaoNota">StompBox Remote v31.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1)</p>
   </div>
 </details>
 
@@ -2142,6 +2148,7 @@ function loadSort(){
   SORT_MODE = localStorage.getItem('sb_sortMode') || 'indice';
   if (!['indice','alfabetica','personalizada','categoria'].includes(SORT_MODE)) SORT_MODE = 'indice';   // v4.4: + categoria
   try { CUSTOM_ORDER = JSON.parse(localStorage.getItem('sb_customOrder') || '[]'); } catch(e){ CUSTOM_ORDER = []; }
+  if (!Array.isArray(CUSTOM_ORDER)) CUSTOM_ORDER = [];   // v31.1 — um JSON certo mas de outro tipo (null, número...) parava a página na abertura
   sanitizeCustomOrder();
 }
 function saveSortMode(){ try { localStorage.setItem('sb_sortMode', SORT_MODE); } catch(e){} }
@@ -2207,6 +2214,7 @@ function categoriasProntas(){
 const temCategoriasSalvas = () => { try { return localStorage.getItem('sb_categorias') != null; } catch(e){ return false; } };
 function loadCategorias(){
   try { CATEGORIAS = JSON.parse(localStorage.getItem('sb_categorias') || 'null') || categoriasProntas(); } catch(e){ CATEGORIAS = categoriasProntas(); }   // v6.3: sem nada salvo, as prontas
+  if (typeof CATEGORIAS !== 'object') CATEGORIAS = categoriasProntas();   // v31.1
   if (!Array.isArray(CATEGORIAS.lista)) CATEGORIAS.lista = [];
   if (!CATEGORIAS.mapa || typeof CATEGORIAS.mapa !== 'object') CATEGORIAS.mapa = {};
   CATEGORIAS.lista = CATEGORIAS.lista.filter(c => typeof c === 'string' && c.trim()).map(c => c.trim().slice(0, 24));
@@ -2319,6 +2327,7 @@ $('#catsSave').onclick = () => {
 /* ---------- favoritos ---------- */
 function loadFavoritos(){
   try { FAVORITOS = JSON.parse(localStorage.getItem('sb_favoritos') || '[]'); } catch(e){ FAVORITOS = []; }
+  if (!Array.isArray(FAVORITOS)) FAVORITOS = [];   // v31.1
   sanitizeFavoritos();
 }
 function saveFavoritos(){ try { localStorage.setItem('sb_favoritos', JSON.stringify(FAVORITOS)); } catch(e){} }
@@ -2444,6 +2453,9 @@ function pedalV632(){ try { return versaoPedal >= VERSAO_MIN_V632 - 1e-9; } catc
 // v31.0 (firmware v64.0) — a grade troca o timbre de um slot que está na volta, com ela tocando
 const VERSAO_MIN_V64 = 64;
 function pedalV64(){ try { return versaoPedal >= VERSAO_MIN_V64 - 1e-9; } catch(e){ return false; } }
+// v31.1 (firmware v65.1) — a cena acompanha as gravações, e o Aro tem o fraco/forte do triângulo dele (o "TA")
+const VERSAO_MIN_V651 = 65.1;
+function pedalV651(){ try { return versaoPedal >= VERSAO_MIN_V651 - 1e-9; } catch(e){ return false; } }
 function caladoLivre(s){ return pedalV632() && slotCalado(s); }
 function textoCaladoLivre(){ return modoLooper ? 'calado · regrava' : 'calado · ao vivo'; }
 const LP_MAX_CAMADAS = 4;   // a volta + 3 camadas (o do firmware v46)
@@ -2473,6 +2485,20 @@ function avisoStatus(txt, kind, ms){
 }
 
 /* ---------- conexão ---------- */
+/* v31.1 — O BOTÃO CANCELA. Enquanto a página tenta (a primeira vez, ou a reconexão de depois de uma queda) ele vira
+   "Cancelar" e para as tentativas. ATÉ A v31.0 ficava "Conectar", e um toque só abria mais uma tentativa: não havia
+   como parar sem fechar a página. */
+let timerReconexao = null, cancelouConexao = false;
+function tentandoConectar(){ return wantConnected && !(rx && !offline.ativo) && (reconectando || !!abrindo); }
+function pintarBtnConn(){ $('#btnConn').textContent = (rx && !offline.ativo) ? 'Desconectar' : tentandoConectar() ? 'Cancelar' : 'Conectar'; }
+function cancelarConexao(){
+  wantConnected = false; cancelouConexao = true;
+  clearTimeout(timerReconexao); timerReconexao = null; reconectando = false;
+  try { if (dev) dev.gatt.disconnect(); } catch(e){}   // com a tentativa no ar, é isto que a aborta
+  if (offline.ativo) offStatus(); else setStatus('Desconectado');
+  log('— conexão cancelada —');
+  pintarBtnConn();
+}
 async function connect(){
   if (!navigator.bluetooth){
     setStatus('Web Bluetooth indisponível neste navegador', 'err');
@@ -2486,10 +2512,14 @@ async function connect(){
         filters:[{namePrefix:'StompBox'}], optionalServices:[SVC]
       });
     }
+    // v31.1 — tocou em Conectar logo depois de cancelar: espera a tentativa cancelada terminar de morrer
+    if (cancelouConexao && abrindo) await Promise.race([abrindo.catch(() => {}), new Promise(ok => setTimeout(ok, 3000))]);
+    cancelouConexao = false;
     wantConnected = true; retries = 0;
     await openGatt();
   }catch(err){
     if (err && err.name === 'NotFoundError') setStatus('Nenhum dispositivo escolhido');
+    else if (!wantConnected && !offline.ativo) setStatus('Desconectado');   // v31.1 — foi cancelada
     else { setStatus('Falhou: ' + (err.message||err), 'err'); log('ERRO ' + (err.message||err), 'er'); }
     if (offline.ativo) setTimeout(offStatus, 2500);   // v6.1 — não conectou: segue no offline (v6.2: na fase em que estiver)
   }
@@ -2498,16 +2528,20 @@ async function connect(){
 /* v3.14 — dois pedidos juntos (reconexão automática + toque em Conectar)
    viram UM só: o segundo espera o primeiro. */
 function openGatt(){
-  if (!abrindo) abrindo = abrirGatt().finally(() => { abrindo = null; });
+  if (!abrindo) abrindo = abrirGatt().finally(() => { abrindo = null; pintarBtnConn(); });
+  pintarBtnConn();   // v31.1 — "Cancelar"
   return abrindo;
 }
 
 async function abrirGatt(){
   setStatus('Conectando…', 'busy');
+  const cancelada = () => { if (!wantConnected){ try { dev.gatt.disconnect(); } catch(e){} throw new Error('conexão cancelada'); } };   // v31.1
   const server = await dev.gatt.connect();
+  cancelada();   // v31.1
   const svc = await server.getPrimaryService(SVC);
   const novoRx = await svc.getCharacteristic(CH_RX);
   const novoTx = await svc.getCharacteristic(CH_TX);
+  cancelada();   // v31.1
   if (offline.ativo) desligarOffline(true);   // v6.1 — a StompBox de verdade chegou
   /* v3.14 — O OUVINTE VAI NO OBJETO DESTA CONEXÃO, e antes de assinar.
      O Chrome cria objetos novos a cada conexão: preso só no primeiro, a
@@ -2526,7 +2560,7 @@ async function abrirGatt(){
   visor.bpmAoVivo = false; visor.bpmOuvindo = false;   // v11.2 — outra conexão, talvez outro firmware
   setStatus((dev.name || 'StompBox') + ' conectada', 'on');
   visorAviso(oledAvisoBT, 1500);   // v5.0 — o pedal mostra "BLUETOOTH CONECTADO" por 1,5 s
-  $('#btnConn').textContent = 'Desconectar';
+  pintarBtnConn();   // v31.1 (era $('#btnConn').textContent = 'Desconectar')
   log('— conectado —');
   keepAwake();
   /* v3.14 — pede o estado completo (T1..T5, BOOT=) DEPOIS de assinar: o
@@ -2553,6 +2587,7 @@ function onDrop(){
   agendarVisor();   // v5.0 — sem o "BT" na barra
   $('#btnConn').textContent = 'Conectar';
   limparPendentes();   // v3.14 — sem conexão, nenhum pedido vai ser confirmado
+  encerrarEsperas();   // v31.1 — e nenhuma resposta vem mais
   /* v3.14 — um laço de reconexão de cada vez: a queda de uma tentativa que
      falhou também dispara este evento, e sem a trava abriria um segundo. */
   if (reconectando) return;
@@ -2561,10 +2596,12 @@ function onDrop(){
     reconectando = true;
     const esperaMs = Math.min(1200 + (retries - 1) * 600, 5000);
     setStatus('Caiu. Reconectando (tentativa ' + retries + ')…', 'busy');
-    setTimeout(async () => {
+    pintarBtnConn();   // v31.1 — "Cancelar"
+    timerReconexao = setTimeout(async () => {   // v31.1: com o relógio guardado, pro Cancelar
+      timerReconexao = null;
       try {
-        if (wantConnected) await openGatt();
-        reconectando = false;
+        if (wantConnected && !(rx && !offline.ativo)) await openGatt();   // v31.1: + já conectada, não abre de novo
+        reconectando = false; pintarBtnConn();
         // caiu de novo bem no fim da tentativa (o aviso chegou com a trava
         // fechada e foi ignorado): trata agora
         if (wantConnected && !(dev && dev.gatt.connected)) onDrop();
@@ -2576,7 +2613,7 @@ function onDrop(){
   } else {
     setStatus(pinBloqueado ? 'Sem conexão — o pedal pede o PIN (Console e ajustes)' : (wantConnected ? 'Sem conexão — toque em Conectar' : 'Desconectado'),
               (wantConnected || pinBloqueado) ? 'err' : '');
-    wantConnected = false;
+    wantConnected = false; pintarBtnConn();   // v31.1
   }
 }
 
@@ -2589,6 +2626,7 @@ function disconnect(){
   zerarSwingConexao();   // v14.0
   zerarLooperConexao();  // v10.0
   limparPendentes();   // v3.14
+  encerrarEsperas();   // v31.1
   $('#btnConn').textContent = 'Conectar';
   setStatus('Desconectado');
   agendarVisor();   // v5.0
@@ -2653,6 +2691,7 @@ function handleLine(line){
   gravarTudoLinha(line);    // v26.4 — as respostas do Gravar tudo
   line = trocarNumerosDaLinha(line, idDoVisor);   // v17.0 — o número do visor do pedal vira a identidade (o log fica como chegou)
   conferirEsperas(line);   // v3.15 — o carregamento da cena espera respostas
+  verCenaDaLinha(line);    // v31.1 — o VS=/VX=/WS=/WX= de uma cena que acompanhou
   visorLinha(line);        // v5.0 — BPM, avisos e trocas de modo pro visor simulado
   let m;
 
@@ -2665,7 +2704,7 @@ function handleLine(line){
   if (line === 'PIN=ERRO'){ pinPedirEstado = true; pedirPin('PIN do Bluetooth errado — digite o certo em Console e ajustes e toque em Salvar PIN'); return; }
   if (line === 'PIN?'){ pinPedirEstado = true; if (!pinBloqueado) pedirPin(pinGuardado() ? 'O pedal pediu o PIN de novo — confira em Console e ajustes'
                                                 : 'A StompBox pede o PIN do Bluetooth — digite em Console e ajustes e toque em Salvar PIN'); return; }
-  if (/^(VS|WS|CS|ZS)=/.test(line)) flashEsperandoAte = 0;   // v19.0: a gravação que esperava chegou
+  if (/^(VS|WS|CS|ZS|PS|PD|PX)=/.test(line)) flashEsperandoAte = 0;   // v19.0: a gravação que esperava chegou
   if (line === 'FLASH=ESPERA'){
     flashEsperandoAte = Date.now() + FLASH_ESPERA_MAX_MS;   // v19.0
     [gravarVolTimer, apagarVolTimer, gravarCenaTimer, apagarCenaTimer, gravarSwingTimer, apagarSwingTimer, calibTimer].forEach(x => clearTimeout(x));
@@ -2696,11 +2735,20 @@ function handleLine(line){
     return;
   }
 
+  /* v31.1 (firmware v65.1) — "CENA=VOL", "CENA=SWING", "CENA=AT": havia uma cena gravada no pedal, e a parte dela que
+     acabou de ser gravada à parte (os volumes, o swing com o ritmo, a escolha entre o AT e o LOOPER) foi atualizada
+     junto. Vem logo antes do VS=/VX=/WS=/WX= dela; a do AT vem sozinha, 2 s depois da escolha. */
+  if ((m = line.match(/^CENA=(VOL|SWING|AT)$/))){
+    cenaFoiJunto[m[1]] = Date.now();
+    infoCenaPedal('✓ A cena do pedal acompanhou ' + { VOL: 'os volumes de timbre', SWING: 'o swing e o ritmo', AT: 'a escolha entre o AT e o LOOPER' }[m[1]] + ' ' + horaAgora(), false);
+    return;
+  }
   // VX=2 (v38.1) — volumes gravados apagados; o pedal voltou à tabela
   if ((m = line.match(/^VX=(\d+)/))){
     clearTimeout(apagarVolTimer); apagarVolTimer = null;
-    infoFlash(m[1] === '0' ? '✓ Nada estava gravado — o pedal está nos volumes da tabela'
-      : '✓ Apagados do pedal ' + horaAgora() + ' — ' + m[1] + (m[1] === '1' ? ' volume' : ' volumes') + '; valem os da tabela', false);
+    const cenaVX = naCenaTambem('VOL') ? ', na cena do pedal também' : '';   // v31.1
+    infoFlash((m[1] === '0' ? '✓ Nada estava gravado — o pedal está nos volumes da tabela'
+      : '✓ Apagados do pedal ' + horaAgora() + ' — ' + m[1] + (m[1] === '1' ? ' volume' : ' volumes') + '; valem os da tabela') + cenaVX, false);
     avisoStatus(m[1] === '0' ? 'Não havia volumes gravados — o pedal está nos volumes da tabela'
       : 'Volumes gravados apagados (' + m[1] + ') — o pedal voltou aos volumes da tabela', 'on', 5000);
     Object.keys(volSabido).forEach(k => { volSabido[k] = OFF_VOL[k - 1] || 256; });   // v26.3 — o pedal voltou todos à tabela
@@ -2715,9 +2763,11 @@ function handleLine(line){
   if ((m = line.match(/^VS=(\d+|ERRO)/))){
     clearTimeout(gravarVolTimer); gravarVolTimer = null;
     if (m[1] === 'ERRO') infoFlash('✕ Erro ao gravar no pedal ' + horaAgora(), true);
+    else if (m[1] === '0' && naCenaTambem('VOL')) infoFlash('✓ Gravado na cena do pedal ' + horaAgora() + ' — os volumes já estavam gravados', false);   // v31.1
     else if (m[1] === '0') infoFlash('✓ Gravado no pedal ' + horaAgora() + ' — já estava tudo gravado', false);
-    else infoFlash('✓ Gravado no pedal ' + horaAgora() + ' — ' + m[1] + (m[1] === '1' ? ' alteração' : ' alterações'), false);
+    else infoFlash('✓ Gravado no pedal ' + horaAgora() + ' — ' + m[1] + (m[1] === '1' ? ' alteração' : ' alterações') + (naCenaTambem('VOL') ? ', e na cena do pedal' : ''), false);   // v31.1: a cena
     if (m[1] === 'ERRO') avisoStatus('Erro ao gravar os volumes no pedal', 'err', 6000);
+    else if (m[1] === '0' && naCenaTambem('VOL')) avisoStatus('Volumes gravados na cena do pedal (na flash já estavam)', 'on', 4000);   // v31.1
     else if (m[1] === '0') avisoStatus('Volumes já estavam gravados no pedal — nada mudou', 'on', 4000);
     else avisoStatus('Volumes gravados no pedal (' + m[1] + (m[1] === '1' ? ' alteração)' : ' alterações)'), 'on', 4000);
     return;
@@ -2746,12 +2796,15 @@ function handleLine(line){
     if (m[1] === 'ERRO'){
       infoSwing('✕ Erro ao gravar o swing no pedal ' + horaAgora(), true);
       avisoStatus('Erro ao gravar o swing no pedal', 'err', 6000);
+    } else if (m[1] === '0' && naCenaTambem('SWING')){   // v31.1
+      infoSwing('✓ Swing (' + desc + ') gravado na cena do pedal ' + horaAgora() + ' — na flash já estava', false);
+      avisoStatus('Swing gravado na cena do pedal (na flash já estava)', 'on', 4000);
     } else if (m[1] === '0'){
       infoSwing('✓ Swing já estava gravado no pedal ' + horaAgora() + ' — nada mudou', false);
       avisoStatus('O swing já estava gravado igual no pedal — nada mudou', 'on', 4000);
     } else {
       const rit = ritmo.conhecido ? ' e o ritmo do AT/LOOPER ' + (ritmo.lig ? 'reconhecendo' : 'desligado') : '';   // v16.1
-      infoSwing('✓ Swing (' + desc + ')' + rit + ' gravado no pedal ' + horaAgora() + ' — vale ao ligar', false);
+      infoSwing('✓ Swing (' + desc + ')' + rit + ' gravado no pedal ' + horaAgora() + (naCenaTambem('SWING') ? ', e na cena' : '') + ' — vale ao ligar', false);   // v31.1: a cena
       avisoStatus('Swing (' + desc + ')' + rit + ' gravado na flash do pedal', 'on', 4500);
     }
     return;
@@ -2823,6 +2876,8 @@ function handleLine(line){
   // v11.0 — "CG" sem camada pra gravar
   if (/^ERR\s+CG\b/.test(line)){ avisoStatus('ERR CG — sem camada pra gravar: no LOOPER, com a volta tocando, toque a camada nova até o LED verde acender', 'err', 5000); return; }
   // v11.0 — "Tnnn" no looper (com o firmware v46, também no AT)
+  // v31.1 — e no SB, que não tem andamento (ATÉ A v31.0 aparecia só "ERR Tnnn modo 00")
+  if (/^ERR\s+Tnnn\s+modo 00/.test(line)){ avisoStatus('O pedal não usou o BPM: o SB não tem andamento — mude pro MN ou pro FR', 'err', 5000); return; }
   if ((m = line.match(/^ERR\s+Tnnn\s+no\s+(LP|AT)\b/))){ avisoStatus(line + ' — no ' + (m[1] === 'LP' ? 'LOOPER' : 'AT') + ' o andamento sai do que você toca; com a volta tocando, use T+ e T−', 'err', 5000); return; }
   // v10.2 — "ATSALVO=LP" / "ATSALVO=AT" (firmware v45.5): a escolha guardada da posição AT (no E? e a cada troca)
   if ((m = line.match(/^ATSALVO=(LP|AT)$/))){ atSalvo = m[1]; renderModo(); return; }   // v16.8: renderModo repinta a chave e chama o renderLooper
@@ -3469,6 +3524,16 @@ function apagarVolumesDoPedal(){
 
 /* v13.0 — GRAVAR E APAGAR A CENA COMPLETA NA FLASH DO PEDAL ("CS" e "CX", firmware v48) */
 let gravarCenaTimer = null, apagarCenaTimer = null;
+// v31.1 — a hora da última linha "CENA=..." de cada parte: o "VS="/"WS=" que vem logo depois diz "e na cena"
+// (só ele: cada linha CENA= vale pra uma resposta, senão o segundo "gravar" seguido diria o mesmo sem ser verdade)
+const cenaFoiJunto = { VOL: 0, SWING: 0, AT: 0 };
+let cenaDestaLinha = '';
+function verCenaDaLinha(line){
+  const g = /^([VW])[SX]=/.exec(line), parte = g ? (g[1] === 'V' ? 'VOL' : 'SWING') : '';
+  cenaDestaLinha = parte && Date.now() - cenaFoiJunto[parte] < 1500 ? parte : '';
+  if (parte) cenaFoiJunto[parte] = 0;
+}
+function naCenaTambem(parte){ return cenaDestaLinha === parte; }
 function infoCenaPedal(txt, erro){
   const p = $('#cenaPedalInfo'); if (!p) return;
   p.textContent = txt; p.classList.toggle('err', !!erro);
@@ -4369,6 +4434,12 @@ function fecharFraseTap(){
   }
   const inteiro = Math.max(30, Math.min(300, Math.round(bpm)));
   state.bpm = inteiro; renderTempo();
+  if (!rx){ avisoStatus('Tap: ' + inteiro + ' BPM — sem conexão, nada enviado', '', 3000); return; }   // v31.1 (ATÉ A v31.0 dizia "enviado")
+  // v31.1 — o pedal recusou (no SB, no AT e no LOOPER) ou não respondeu: o número volta ao que ele tem
+  const antesDoTap = bpmAntesDoTap;
+  let recusou = false;
+  esperarLinha(l => { if (/^ERR\s+Tnnn/.test(l)) recusou = true; return recusou || /^BPM\s*[:=]?\s*\d+/i.test(l); }, 1500)
+    .then(ok => { if ((!ok || recusou) && !tapTempos.length && state.bpm === inteiro){ state.bpm = antesDoTap; renderTempo(); bpmInput.value = inteiro; } });   // o número batido fica no campo, pra enviar no MN ou no FR
   send('T' + pad(inteiro, 3));
   avisoStatus('Tap: ' + inteiro + ' BPM enviado', 'on', 3000);
 }
@@ -4445,7 +4516,10 @@ function desenharListaEm(container,busca,opcoes={}){
 function desenharRepertorio(){ desenharListaEm(repertorioLista,repertorioFiltro.value,{aoClicar:aplicarMusica}); }
 function desenharGerenciar(){ desenharListaEm(gerenciarLista,gerenciarFiltro.value,{comRemover:true}); gerContagem.textContent=repertorio.length?'('+repertorio.length+')':''; }
 function aplicarMusica(m){
-  const bpm=sanearBpmRep(m.bpm); state.bpm=bpm; renderTempo(); send('T'+pad(bpm,3)); fecharRepertorio(); avisoStatus('BPM '+bpm+' enviado — '+m.nome,'on');
+  // v31.1 — o número grande só muda quando o pedal responde "BPM=" (ATÉ A v31.0 mudava na hora, mesmo que ele recusasse)
+  const bpm=sanearBpmRep(m.bpm); bpmInput.value=bpm; fecharRepertorio();
+  if(!rx){ avisoStatus('Sem conexão — nada enviado ('+m.nome+': '+bpm+' BPM)','err'); return; }
+  send('T'+pad(bpm,3)); avisoStatus('BPM '+bpm+' enviado — '+m.nome,'on');
 }
 function abrirRepertorio(){ carregarRepertorio();ordenarRepertorio();repertorioFiltro.value='';desenharRepertorio();repertorioFundo.classList.add('aberto');repertorioFiltro.focus(); }
 function fecharRepertorio(){ repertorioFundo.classList.remove('aberto'); }
@@ -4544,7 +4618,19 @@ function estenderEsperas(ms){
     e.timer = setTimeout(() => { const i = esperas.indexOf(e); if (i >= 0) esperas.splice(i, 1); e.res(false); }, ms);
   });
 }
+/* v31.1 — A CONEXÃO CAIU: quem esperava uma resposta para de esperar na hora. ATÉ A v31.0 a espera seguia até o prazo,
+   que com o "FLASH=ESPERA" é de 3 minutos, e os botões dos presets ficavam mudos esse tempo todo. */
+function encerrarEsperas(){
+  flashEsperandoAte = 0;
+  esperas.splice(0).forEach(e => { clearTimeout(e.timer); e.res(false); });
+  if (gravarTudo && GRAVAR_TUDO.some(([c]) => gravarTudo.estado[c] === 'pede' || gravarTudo.estado[c] === 'espera')){
+    clearTimeout(gravarTudo.timer); gravarTudo.timer = null;
+    GRAVAR_TUDO.forEach(([c]) => { if (gravarTudo.estado[c] === 'pede' || gravarTudo.estado[c] === 'espera'){ gravarTudo.estado[c] = 'err'; gravarTudo.nota[c] = '(a conexão caiu)'; } });
+    renderGravarTudo();
+  }
+}
 async function comandoConfirmado(cmd, teste, ms){
+  if (!rx) return false;   // v31.1 — sem conexão, nem manda nem espera
   const resposta = esperarLinha(teste, ms || CENA_PRAZO_MS, cmd);
   await send(cmd);
   return resposta;
@@ -4579,7 +4665,10 @@ async function carregarCena(){
   const c = cenaSalva, falhas = [];
   const vols = Object.keys(c.volumes).map(k => [+k, c.volumes[k]]);
   const mudo = state.master === 0;   // com o MUTE geral ligado, não mexe no volume geral
-  const total = vols.length + (c.geral && !mudo ? 1 : 0) + 4;
+  // v31.1 — no MN e no FR o "snn" é outra coisa (o timbre do metrônomo, os timbres e ritmos do FR): os slots da cena não
+  // vão, e a página diz (ATÉ A v31.0 iam, mudavam os sons do FR e o aviso dizia que os slots falharam).
+  const semSlots = modoPedal === '01' || modoPedal === '11';
+  const total = vols.length + (c.geral && !mudo ? 1 : 0) + (semSlots ? 0 : 4);
   let k = 0;
 
   // 1) volumes de timbre
@@ -4598,9 +4687,9 @@ async function carregarCena(){
     const ok = await comandoConfirmado('M' + c.geral, l => /^VOL\s+GERAL\s/i.test(l));
     if (!ok) falhas.push('volume geral');
   }
-  // 3) slots (só trocam no modo 00)
+  // 3) slots (valem no SB, no AT e no LOOPER; ATÉ A v31.0 este comentário dizia "só trocam no modo 00")
   let slotFalhou = false;
-  for (const s of [1,2,3,4]){
+  for (const s of semSlots ? [] : [1,2,3,4]){   // v31.1
     progressoCena(++k, total);
     const n = c.slots[s];
     if (n == null) continue;
@@ -4613,8 +4702,13 @@ async function carregarCena(){
   // a lista de volumes alterados passa a ser a da cena
   mesaVolumes = Object.assign({}, c.volumes); salvarMesa();
   carregandoCena = false; renderCena();
+  // v31.1 — os motivos (ATÉ A v31.0: " (slots só trocam no modo 00)", que não é mais verdade desde o LOOPER)
+  const modoTxt = modoPedal === '01' ? 'MN' : 'FR';
   if (falhas.length){
-    avisoStatus('Cena carregada, menos: ' + falhas.join(', ') + (slotFalhou ? ' (slots só trocam no modo 00)' : ''), 'err', 8000);
+    avisoStatus('Cena carregada, menos: ' + falhas.join(', ') + (!rx ? ' (a conexão caiu)' : slotFalhou && loopTocando() ? ' (com a volta tocando, o MUTE e o CONGA U não entram num slot dela)' : '') +
+                (semSlots ? '. Os timbres dos 4 slots só carregam no SB, no AT ou no LOOPER' : ''), 'err', 8000);
+  } else if (semSlots){
+    avisoStatus((total ? 'Volumes da cena carregados. Os' : 'Nada foi carregado: os') + ' timbres dos 4 slots só carregam no SB, no AT ou no LOOPER, e o pedal está no ' + modoTxt, '', 8000);
   } else {
     avisoStatus('Cena carregada' + (mudo ? ' — o volume geral seguiu no MUTE' : ''), 'on', 4000);
   }
@@ -4683,7 +4777,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v31.0';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v31.1';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -4787,7 +4881,7 @@ $('#cenaLimpar').onclick = () => {
   if (!confirm('Esquecer a lista de volumes mudados? A cena salva continua como está.')) return;
   mesaVolumes = {}; salvarMesa(); renderCena();
 };
-$('#btnConn').onclick = () => ((rx && !offline.ativo) ? disconnect() : connect());   // v6.1 — no offline, conecta o pedal de verdade
+$('#btnConn').onclick = () => ((rx && !offline.ativo) ? disconnect() : tentandoConectar() ? cancelarConexao() : connect());   // v6.1 — no offline, conecta o pedal de verdade (v31.1: + cancelar)
 document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => {   // v3.17 / v4.4 / v4.6
   if (modoPedal === '01'){ pedirSubmodo(b.dataset.nudge); return; }   // MN: a rota do click
   const s = slotAtivo();
@@ -4817,7 +4911,9 @@ const bpmInput = $('#bpmInput');
 function selecionarBpm(){ setTimeout(()=>{ try{ bpmInput.select(); bpmInput.setSelectionRange(0,bpmInput.value.length); }catch(e){} },0); }
 bpmInput.addEventListener('focus', selecionarBpm);
 bpmInput.addEventListener('pointerdown', selecionarBpm);
-$('#bpmSend').onclick = () => { const bpm=sanearBpmRep(bpmInput.value); state.bpm=bpm; renderTempo(); send('T'+pad(bpm,3)); avisoStatus('BPM '+bpm+' enviado','on'); };
+// v31.1 — sem "state.bpm=bpm; renderTempo();" aqui: quem muda o número grande é a resposta "BPM=" do pedal (no SB, no AT e
+// no LOOPER ele recusa o "Tnnn", e ATÉ A v31.0 a página ficava mostrando o número recusado)
+$('#bpmSend').onclick = () => { const bpm=sanearBpmRep(bpmInput.value); bpmInput.value=bpm; if(!rx){ avisoStatus('Sem conexão — nada enviado','err'); return; } send('T'+pad(bpm,3)); avisoStatus('BPM '+bpm+' enviado','on'); };
 bpmInput.addEventListener('keydown', e => { if(e.key==='Enter') $('#bpmSend').click(); });
 
 const mF = $('#mFader');
@@ -4883,7 +4979,7 @@ function tempoLigado(seg){
 const plural = (n, um, varios) => n + ' ' + (+n === 1 ? um : varios);
 const FONTE_CGM = { C: 'o do código (de fábrica)', G: 'gravado no pedal', M: 'mudado, ainda não gravado' };
 const CALIB_NOMES = { PL: 'Pele, limiar de disparo', PN: 'Pele, batida mais fraca', PX: 'Pele, batida mais forte (= volume 256)', PV: 'Pele, volume da batida mais fraca',
-  AL: 'Aro, limiar de disparo', AN: 'Aro, batida mais fraca', AX: 'Aro, batida mais forte (= volume 256)', AV: 'Aro, volume da batida mais fraca', TR: 'Triângulo, separação entre fraco e forte' };
+  AL: 'Aro, limiar de disparo', AN: 'Aro, batida mais fraca', AX: 'Aro, batida mais forte (= volume 256)', AV: 'Aro, volume da batida mais fraca', TR: 'Triângulo na Pele (até o firmware v65.0, na Pele e no Aro), separação entre fraco e forte', TA: 'Triângulo no Aro, separação entre fraco e forte' };   // v31.1: + TA
 const BOOT_NOMES = { POWERON: 'ligado da tomada (o normal)', BROWNOUT: 'queda de tensão na alimentação', PANIC: 'pane do programa', WDT: 'o watchdog reiniciou (algo travou)',
   SOFTWARE: 'reinício pelo próprio programa', EXTERNO: 'o pino/botão de reset', DEEPSLP: 'volta do sono profundo', AUDIO: 'o vigia do áudio reiniciou o pedal (o som tinha parado)' };
 function traduzirResposta(l){
@@ -4976,8 +5072,25 @@ function traduzirResposta(l){
     if ((m = l.match(/^CS\?=([01])$/))) return R(m[1] === '1' ? 'Há uma cena de inicialização gravada: o pedal liga nela.' : 'Não há cena gravada: o pedal liga pelo padrão das chaves.');
     if ((m = l.match(/^CS=(\S+)$/))) return R({ '1': 'A cena foi gravada no pedal.', '0': 'A cena já era essa: nada foi regravado.', 'ERRO': 'Erro ao gravar a cena.' }[m[1]] || l, m[1] === 'ERRO' ? 'atencao' : 'ok');
     if ((m = l.match(/^CX=([01])$/))) return R(m[1] === '1' ? 'A cena gravada foi apagada.' : 'Não havia cena gravada.');
-    if ((m = l.match(/^VS=(\S+)$/))) return m[1] === 'ERRO' ? R('Erro ao gravar os volumes.', 'atencao') : R(plural(m[1], 'volume diferente da tabela gravado', 'volumes diferentes da tabela gravados') + ' na flash.', 'ok');
+    if ((m = l.match(/^VS=(\S+)$/))) return m[1] === 'ERRO' ? R('Erro ao gravar os volumes.', 'atencao') : R(m[1] === '0' ? 'Os volumes já estavam gravados: nada mudou na flash.' : plural(m[1], 'volume mudou', 'volumes mudaram') + ' na flash.', 'ok');   // v31.1: o n é de mudanças
     if ((m = l.match(/^VX=(\d+)$/))) return R(+m[1] === 0 ? 'Nenhum volume estava gravado.' : plural(m[1], 'volume gravado apagado', 'volumes gravados apagados') + ': valem os da tabela.');
+    // v31.1 — as que faltavam: a cena que acompanha, o swing, a calibração, os presets, o sampler, a batida e os calados
+    if ((m = l.match(/^CENA=(VOL|SWING|AT)$/))) return R('A cena gravada no pedal ficou com ' + { VOL: 'estes volumes de timbre', SWING: 'este swing e este reconhecimento de ritmo', AT: 'esta escolha entre o AT e o LOOPER' }[m[1]] + '.', 'ok');
+    if ((m = l.match(/^WS=(\S+)$/))) return m[1] === 'ERRO' ? R('Erro ao gravar o swing.', 'atencao') : R(m[1] === '0' ? 'O swing e o ritmo já estavam gravados: nada mudou na flash.' : 'O swing e o reconhecimento de ritmo foram gravados.', 'ok');
+    if ((m = l.match(/^WX=(\d+)$/))) return R(m[1] === '0' ? 'Não havia swing gravado: vale 0% (reto).' : 'O swing gravado foi apagado: vale 0% (reto).');
+    if ((m = l.match(/^ZS=(\S+)$/))) return m[1] === 'ERRO' ? R('Erro ao gravar a calibração.', 'atencao') : R(m[1] === '0' ? 'A calibração já estava gravada: nada mudou na flash.' : plural(m[1], 'número da calibração mudou', 'números da calibração mudaram') + ' na flash.', 'ok');
+    if ((m = l.match(/^ZX=(\d+)$/))) return R(m[1] === '0' ? 'Não havia calibração gravada: valem os números do código.' : plural(m[1], 'número gravado apagado', 'números gravados apagados') + ': a calibração voltou à do código.');
+    if ((m = l.match(/^PS=(\d+) (\d+)$/))) return R('O preset ' + m[1] + ' foi gravado; o pedal tem ' + plural(m[2], 'preset', 'presets') + '.', 'ok');
+    if ((m = l.match(/^PD=(\d+) (\d+)$/))) return R('O preset ' + m[1] + ' foi excluído; ' + (m[2] === '1' ? 'sobrou 1' : 'sobraram ' + m[2]) + '.', 'ok');
+    if (/^P[SD]=ERRO/.test(l)) return R(l[1] === 'S' ? 'Erro ao gravar o preset.' : 'Erro ao excluir o preset.', 'atencao');
+    if ((m = l.match(/^PX=(\d+)$/))) return R(m[1] === '0' ? 'Os presets já eram os 10 de fábrica.' : 'Os presets voltaram aos 10 de fábrica.', 'ok');
+    if ((m = l.match(/^A(\d+) (.+)$/))) return R('O pedal tocou o timbre ' + m[1] + ' (' + m[2] + ').');
+    if ((m = l.match(/^ZH (PL|AR) (\d+)$/))) return R('Uma batida ' + (m[1] === 'PL' ? 'na Pele' : 'no Aro') + ': pico ' + m[2] + ' (de 4095).');
+    if ((m = l.match(/^LPM=([01]{4})$/))){
+      const cal = [1, 2, 3, 4].filter(i => m[1][i - 1] === '1');
+      return R(cal.length ? plural(cal.length, 'slot da volta calado', 'slots da volta calados') + ': ' + listaPt(cal.map(i => SLOT_NAMES[i] || String(i))) + '.' : 'Nenhum slot da volta calado.');
+    }
+    if (l === 'RST') return R('O andamento foi zerado.');
     if ((m = l.match(/^P=(\d+)$/))) return R(plural(m[1], 'preset', 'presets') + ' no pedal; a lista vem a seguir.');
     if ((m = l.match(/^PP(\d+) (.*)$/))) return R('Preset ' + m[1] + ': ' + m[2] + '.');
     if ((m = l.match(/^PQ(\d+) (\d+) (\d+) (\d+) (\d+)$/))) return R('Preset ' + m[1] + ', os timbres: Pedal 1 = ' + m[2] + ', Pedal 2 = ' + m[3] + ', Pele = ' + m[4] + ', Aro = ' + m[5] + '.');
@@ -4993,7 +5106,8 @@ function traduzirResposta(l){
     if ((m = l.match(/^ERR AUDIO (.+)$/))) return R({ 'PAROU': 'O vigia percebeu o som parado!', 'VOLTOU': 'O som voltou (o resumo vem nas linhas AUD).', 'I2S RELIGADO': 'O vigia religou a saída do som.', 'REINICIANDO': 'Sem cura: o pedal vai reiniciar.' }[m[1]] || ('Uma escrita do som demorou: ' + m[1].replace(/^LENTO\s*/, '') + '.'), 'atencao');
     if ((m = l.match(/^ERR FILA (\d+)$/))) return R(plural(m[1], 'comando chegou', 'comandos chegaram') + ' junto demais e não coube na fila: perdido.', 'atencao');
     if ((m = l.match(/^ERR (\S+) TOCANDO$/))) return R('Recusado: o pedal estava tocando (' + m[1] + ').', 'atencao');
-    if ((m = l.match(/^ERR (T\d+) (modo 00|no AT|no LP)$/))) return R('O andamento "' + m[1] + '" não vale ' + (m[2] === 'modo 00' ? 'no SB' : m[2]) + '.', 'atencao');
+    if ((m = l.match(/^ERR (T\d+|Tnnn) (modo 00|no AT|no LP)$/))) return R((m[1] === 'Tnnn' ? 'O pedal não usou o andamento: ele' : 'O andamento "' + m[1] + '"') + ' não vale ' + (m[2] === 'modo 00' ? 'no SB' : m[2] === 'no LP' ? 'no LOOPER' : m[2]) + '.', 'atencao');   // v31.1: o "Tnnn" (é assim que ele vem)
+    if (l === 'ERR CG') return R('Sem camada pra gravar: no LOOPER, com a volta tocando, toque a camada nova até o LED verde acender.', 'atencao');   // v31.1
     if ((m = l.match(/^ERR (.+)$/))) return R('O pedal não aceitou "' + m[1] + '": o comando não existe nessa forma ou não vale agora.', 'atencao');
   } catch(e){}
   return { t: '', c: 'sem' };
@@ -5060,7 +5174,8 @@ function gravarTudoLinha(line){
   if ((m = line.match(/^(WS|ZS|VS|CS)=(\S+)/)) && gravarTudo.estado[m[1]] && gravarTudo.estado[m[1]] !== 'ok'){
     const ok = m[2] !== 'ERRO';
     gravarTudo.estado[m[1]] = ok ? 'ok' : 'err';
-    gravarTudo.nota[m[1]] = !ok ? '(erro)' : m[1] === 'VS' ? '(' + m[2] + (m[2] === '1' ? ' fora da tabela)' : ' fora da tabela)') : (m[1] === 'CS' && m[2] === '0') ? '(já era essa)' : '';
+    // v31.1 — o n do "VS=n" é quantos volumes MUDARAM na flash (ATÉ A v31.0 a nota dizia "n fora da tabela")
+    gravarTudo.nota[m[1]] = !ok ? '(erro)' : m[1] === 'VS' ? (m[2] === '0' ? '(já estavam)' : '(' + m[2] + (m[2] === '1' ? ' alteração)' : ' alterações)')) : (m[1] === 'CS' && m[2] === '0') ? '(já era essa)' : '';
     renderGravarTudo(); fecharGravarTudo();
     return;
   }
@@ -5825,13 +5940,13 @@ function visorLinha(line){
     }
   }
   else if ((m = line.match(/^VS=(\S+)/))){
-    const v = m[1];
+    const v = m[1], cenaV = naCenaTambem('VOL');   // v31.1 (firmware v65.1): a cena no aviso
     visorAviso(t => v === 'ERRO' ? oledAvisoFlash(t, 'ERRO', 'NAO GRAVOU')
-      : oledAvisoFlash(t, 'GRAVADO', v === '0' ? 'NADA MUDOU' : v + (v === '1' ? ' ALTERACAO' : ' ALTERACOES')), 1500);
+      : oledAvisoFlash(t, 'GRAVADO', v === '0' ? (cenaV ? 'SO A CENA MUDOU' : 'NADA MUDOU') : v + (v === '1' ? ' ALTERACAO' : ' ALTERACOES') + (cenaV ? ' + CENA' : '')), 1500);
   }
   else if ((m = line.match(/^VX=(\d+)/))){
-    const v = m[1];
-    visorAviso(t => oledAvisoFlash(t, 'APAGADO', v === '0' ? 'NADA GRAVADO' : v + (v === '1' ? ' APAGADO' : ' APAGADOS')), 1500);
+    const v = m[1], cenaV = naCenaTambem('VOL');   // v31.1
+    visorAviso(t => oledAvisoFlash(t, 'APAGADO', v === '0' ? (cenaV ? 'SO A CENA MUDOU' : 'NADA GRAVADO') : v + (v === '1' ? ' APAGADO' : ' APAGADOS') + (cenaV ? ' + CENA' : '')), 1500);
   }
   // v9.0 (firmware v42) — "ZS"/"ZX": o mesmo aviso, com o título da calibração.
   // No modo calibração o pedal não mostra (a tela é instrumento de medida).
@@ -5857,11 +5972,15 @@ function visorLinha(line){
     visor.swPedidoMs = 0;
     visorAviso(t => oledAvisoSwing(t, +m[1]), 600);
   }
+  else if ((m = line.match(/^RITMO=([01])\b/)) && !calib.cal && Date.now() - (visor.wrPedidoMs || 0) < 2000){   // v31.1 — "WR0"/"WR1" (firmware v51.2)
+    visor.wrPedidoMs = 0;
+    visorAviso(t => oledAvisoFlash(t, m[1] === '1' ? 'LIGADO' : 'DESLIGADO', m[1] === '1' ? 'ACENTO E SWING' : 'COMO VOCE TOCOU', 'RECONHECER RITMO'), 1500);
+  }
   else if ((m = line.match(/^W([SX])=(\S+)/)) && !calib.cal){
-    const T = 'SWING NA FLASH', v = m[2];
+    const T = 'SWING NA FLASH', v = m[2], cenaS = naCenaTambem('SWING');   // v31.1: a cena
     const detSw = swing.val === 0 ? 'RETO 0%' : ((swing.val < 0 ? 'ADIANTA ' : 'ATRASA +') + swing.val + '%');
     if (m[1] === 'S') visorAviso(t => v === 'ERRO' ? oledAvisoFlash(t, 'ERRO', 'NAO GRAVOU', T)
-      : oledAvisoFlash(t, 'GRAVADO', v === '0' ? 'NADA MUDOU' : detSw, T), 1500);
+      : oledAvisoFlash(t, 'GRAVADO', v === '0' ? (cenaS ? 'SO A CENA MUDOU' : 'NADA MUDOU') : detSw, T), 1500);
     else visorAviso(t => oledAvisoFlash(t, 'APAGADO', v === '0' ? 'NADA GRAVADO' : 'VOLTOU A 0%', T), 1500);
   }
   else if ((m = line.match(/^VOL\s+GERAL\s+(\d+)/i))){
@@ -5906,6 +6025,7 @@ function visorComando(cmd){
   if (cmd === 'M?'){ visor.mPerguntas++; visor.mPerguntaMs = Date.now(); }   // v5.1 — a resposta não muda a tela (v40)
   if (/^T\d+$/.test(cmd)) visor.tPedido = Date.now();
   if (/^ZD[01]$/i.test(cmd)) visor.zdPedidoMs = Date.now();
+  if (/^WR[01]$/i.test(cmd)) visor.wrPedidoMs = Date.now();   // v31.1
   if (/^W(=?[+-]?\d+|[+-])$/i.test(cmd)) visor.swPedidoMs = Date.now();
   if (modoPedal !== '01' && modoPedal !== '11') return;
   const bt = modoPedal === '01' && modoExtra === 'CLICK BT';
@@ -6082,6 +6202,19 @@ function offMontarCena(p){
            nivel: p.nivel, antesMute: p.antesMute, swing: p.swing || 0, ritmo: p.ritmo !== false,
            bpm: (p.bpm >= 30 && p.bpm <= 300) ? p.bpm : 0, vol: vol };
 }
+/* v31.1 — A CENA ACOMPANHA, como o cenaAcompanhar() do firmware v65.1: com uma cena gravada, a parte que acabou de ser
+   gravada à parte entra nela; a linha "CENA=..." só sai quando a cena mudou de verdade. */
+function offCenaAcompanhar(p, partes){
+  if (!cenaFlashOffline) return [];
+  const antes = JSON.stringify(cenaFlashOffline), nova = JSON.parse(antes), agora = offMontarCena(p);
+  if (partes.includes('VOL')) nova.vol = agora.vol;
+  if (partes.includes('SWING')) nova.swing = agora.swing;
+  if (partes.includes('RITMO')) nova.ritmo = agora.ritmo;
+  if (partes.includes('AT')){ nova.atSalvo = p.atSalvo; if (nova.modo === '10') nova.looper = p.atSalvo !== 'AT'; }   // uma cena que abre no AT abre na última escolha
+  if (JSON.stringify(nova) === antes) return [];
+  cenaFlashOffline = nova;
+  return ['CENA=' + (partes.includes('VOL') ? 'VOL' : partes.includes('AT') ? 'AT' : 'SWING')];
+}
 function pedalFalsoNovo(){   // como o pedal ao ligar (se houver cena gravada por "CS", abre direto nela!)
   const swIni = swingFlashOffline != null ? swingFlashOffline : 0;
   const preIni = (presetsFlashOffline || PRESETS_FABRICA_PADRAO).map(x => ({ nome: x.nome, slots: x.slots.slice() }));
@@ -6110,7 +6243,7 @@ function pedalFalsoNovo(){   // como o pedal ao ligar (se houver cena gravada po
 }
 // v9.0 — a tabela CALIB do firmware v42: código -> [do código, mínimo, máximo]
 const OFF_CALIB = { PL: [500, 1, 4095], PN: [500, 0, 4095], PX: [3000, 1, 4095], PV: [20, 1, 256],
-                    AL: [500, 1, 4095], AN: [500, 0, 4095], AX: [3000, 1, 4095], AV: [20, 1, 256], TR: [2300, 1, 4095] };
+                    AL: [500, 1, 4095], AN: [500, 0, 4095], AX: [3000, 1, 4095], AV: [20, 1, 256], TR: [2300, 1, 4095], TA: [2300, 1, 4095] };   // v31.1: + TA (firmware v65.1)
 function offCalibPadrao(){ const c = {}; Object.keys(OFF_CALIB).forEach(k => { c[k] = OFF_CALIB[k][0]; }); return c; }
 function offLinhaCalib(p, k){   // "ZPL=650 500 M", como o bleResponderCalib()
   const v = p.calib[k], g = p.calibGravado[k], pd = OFF_CALIB[k][0];
@@ -6262,7 +6395,9 @@ function offTrocarTimbre(p, slot, delta, abs){
 }
 // um comando da página -> as linhas que o pedal responderia
 // v10.2 — como o firmware v45.5: "CL" e "C10" guardam a escolha da posição AT; a linha sai antes da do modo, só quando muda
-function offAtSalvo(p, v){ if (p.atSalvo === v) return []; p.atSalvo = v; return ['ATSALVO=' + v]; }
+function offAtSalvo(p, v){ if (p.atSalvo === v) return []; p.atSalvo = v; offAtNaCena(p); return ['ATSALVO=' + v]; }
+let offAtTimer = null;   // v31.1 — o pedal grava a escolha depois de 2 s de silêncio, e a cena vai junto
+function offAtNaCena(p){ clearTimeout(offAtTimer); offAtTimer = setTimeout(() => { if (offline.pedal === p) offEntregar(offCenaAcompanhar(p, ['AT'])); }, 2000); }
 // v11.0 — como o firmware v46: na posição AT (o AT e o LOOPER) a linha da volta. A mentira não toca a volta
 // (o hold não existe pela página), então é sempre a de quem está ouvindo, sem o verde.
 const offLinhasLoop = () => ['LOOP=OUVE C0 S0000 V0', 'LPR=-'];
@@ -6483,9 +6618,9 @@ function pedalFalsoRespondeId(p, bruto){
         if (ajustado && p.gravado[i] !== v){ p.gravado[i] = v; n++; }
         else if (!ajustado && p.gravado[i]){ delete p.gravado[i]; n++; }
       }
-      return ['VS=' + n];
+      return offCenaAcompanhar(p, ['VOL']).concat(['VS=' + n]);   // v31.1: e a cena
     }
-    if (c1 === 'X'){ const n = Object.keys(p.gravado).length; p.gravado = {}; p.ajuste = {}; return ['VX=' + n]; }
+    if (c1 === 'X'){ const n = Object.keys(p.gravado).length; p.gravado = {}; p.ajuste = {}; return offCenaAcompanhar(p, ['VOL']).concat(['VX=' + n]); }   // v31.1: e a cena
     if (c1 === '+' || c1 === '-' || c1 === '?'){       // relativo, no timbre do último slot usado
       const passo = c[2] === c1 ? 32 : 8, d = c1 === '?' ? 0 : (c1 === '+' ? passo : -passo);
       const i = (p.ultimoSlot === 1 && metro) ? p.metro : (p.ultimoSlot === 2 && p.modo === '11') ? p.metro2 : p.slots[p.ultimoSlot];   // v10.0: no FR, o slot 2 é o T6
@@ -6530,12 +6665,12 @@ function pedalFalsoRespondeId(p, bruto){
       const r = p.ritmo !== false;                                     // v16.1 — o ritmo vai junto
       if (!r){ if (p.ritmoGravado !== false){ p.ritmoGravado = false; ritmoFlashOffline = false; mud = 1; } }
       else if (p.ritmoGravado != null){ p.ritmoGravado = null; ritmoFlashOffline = null; mud = 1; }
-      return ['WS=' + mud, offLinhaSwing(), offLinhaRitmo()];
+      return offCenaAcompanhar(p, ['SWING', 'RITMO']).concat(['WS=' + mud, offLinhaSwing(), offLinhaRitmo()]);   // v31.1: e a cena
     }
     if (c === 'WX'){
       const tinha = p.swingGravado != null ? 1 : 0;
       p.swing = 0; p.swingGravado = null; swingFlashOffline = null;
-      return ['WX=' + tinha, offLinhaSwing()];
+      return offCenaAcompanhar(p, ['SWING']).concat(['WX=' + tinha, offLinhaSwing()]);   // v31.1: e a cena (só o swing)
     }
     if ((m = c.match(/^W=?\s*([+-]?\d+)$/))){
       p.swing = Math.max(-50, Math.min(50, +m[1]));
@@ -6574,7 +6709,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v64.0';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
+const OFF_FIRMWARE = 'v65.1';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
@@ -6777,6 +6912,7 @@ function desligarOffline(paraConectar){
 const CHAVE_RECOLHIDOS = 'sb_recolhidos';
 let recolhidos = [];
 try { recolhidos = JSON.parse(localStorage.getItem(CHAVE_RECOLHIDOS) || '[]') || []; } catch(e){ recolhidos = []; }
+if (!Array.isArray(recolhidos)) recolhidos = [];   // v31.1
 function conteudoDoBalao(h){
   const lista = [];
   for (let el = h.nextElementSibling; el; el = el.nextElementSibling){
@@ -6920,7 +7056,7 @@ function enviarBpmPainel(){
   pnBpmUltimo = { v: bpm, t: Date.now() };
   el.value = bpm;
   if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
-  state.bpm = bpm; renderTempo(); send('T' + pad(bpm, 3)); avisoStatus('BPM ' + bpm + ' enviado', 'on');
+  send('T' + pad(bpm, 3)); avisoStatus('BPM ' + bpm + ' enviado', 'on');   // v31.1: o número é o da resposta (ATÉ A v31.0: state.bpm = bpm; renderTempo();)
 }
 {
   const bi = $('#pnBpmInput');
@@ -7264,6 +7400,7 @@ function loadPresetsLista(){
     const base = PRESETS_FABRICA_PADRAO.map(x => ({ nome: x.nome, slots: x.slots.slice() }));
     let leg = [];
     try { leg = JSON.parse(localStorage.getItem(CHAVE_MEUS_PRESETS_LEGADO) || '[]') || []; } catch(e){ leg = []; }
+    if (!Array.isArray(leg)) leg = [];   // v31.1
     leg.map(sanearItemPreset).filter(Boolean).forEach(p => {
       if (base.length < MAX_PRESETS_PEDAL) base.push(p);
     });
@@ -7497,15 +7634,18 @@ $('#meuPreExcluir').onclick = async () => {
   }, prazoGravar(2500));   // v19.0
   salvandoPreNvs = false;
   if (!ok || /^PD=ERRO/.test(resp)){
-    infoPresets('✕ O pedal não confirmou a exclusão ' + horaAgora() + ' — confira a conexão (firmware v51) ou toque em "ler do pedal"', true);
+    infoPresets('✕ O pedal não confirmou a exclusão ' + horaAgora() + (rx ? ' — confira a conexão (firmware v51) ou toque em "ler do pedal"' : ' — a conexão caiu antes da resposta: conecte e toque em "ler do pedal" pra conferir'), true);   // v31.1: a queda
     avisoStatus('Erro ao excluir preset no pedal', 'err', 5000);
     renderPresets();
     return;
   }
-  presetsLista.splice(meuPreEditando, 1);
+  // v31.1 — tira o que foi PEDIDO (ATÉ A v31.0: presetsLista.splice(meuPreEditando, 1), e quem abrisse outro preset
+  // enquanto o pedal esperava o silêncio via sair o errado da lista)
+  presetsLista.splice(pos - 1, 1);
   salvarPresetsLista();
   renderPresets();
-  $('#meuPreDlg').close();
+  if (meuPreEditando === pos - 1) $('#meuPreDlg').close();
+  else if (meuPreEditando > pos - 1){ meuPreEditando--; $('#meuPreTitulo').textContent = 'Editar preset ' + pad(meuPreEditando + 1, 2); }   // o outro, aberto agora, subiu um número
   infoPresets('✓ Preset ' + pad(pos, 2) + ' "' + alvo.nome + '" excluído da flash ' + horaAgora(), false);
   avisoStatus('Preset excluído da flash do pedal', 'on', 3500);
 };
@@ -7530,6 +7670,7 @@ $('#meuPreSalvar').onclick = async () => {
     return;
   }
   const cmd = 'PS' + pad(posPedido, 2) + ' ' + slots.map(n => pad(n, 2)).join('') + ' ' + nome;
+  const editado = meuPreEditando;   // v31.1 — o da janela na hora do pedido
   salvandoPreNvs = true; renderPresets();
   let resp = '';
   const ok = await comandoConfirmado(cmd, l => {
@@ -7539,19 +7680,19 @@ $('#meuPreSalvar').onclick = async () => {
   salvandoPreNvs = false;
   const m = resp.match(/^PS=(\d+)\s+(\d+)$/);
   if (!ok || !m){
-    infoPresets('✕ O pedal não confirmou a gravação ' + horaAgora() + ' — precisa do firmware v51', true);
-    avisoStatus('O pedal não confirmou o preset — precisa do firmware v51', 'err', 5000);
+    infoPresets('✕ O pedal não confirmou a gravação ' + horaAgora() + (rx ? ' — precisa do firmware v51' : ' — a conexão caiu antes da resposta: conecte e toque em "ler do pedal" pra conferir'), true);   // v31.1: a queda
+    if (rx) avisoStatus('O pedal não confirmou o preset — precisa do firmware v51', 'err', 5000);
     renderPresets();
     return;
   }
   const idxReal = +m[1] - 1;
   const item = { nome, slots };
-  if (meuPreEditando >= 0 && idxReal === meuPreEditando) presetsLista[idxReal] = item;
+  if (editado >= 0 && idxReal === editado) presetsLista[idxReal] = item;   // v31.1: editado (era meuPreEditando)
   else if (idxReal >= 0 && idxReal < presetsLista.length) presetsLista[idxReal] = item;
   else presetsLista.push(item);
   salvarPresetsLista();
   renderPresets();
-  $('#meuPreDlg').close();
+  if (meuPreEditando === editado) $('#meuPreDlg').close();   // v31.1: outro preset aberto no meio da espera fica aberto
   infoPresets('✓ Preset ' + pad(idxReal + 1, 2) + ' "' + nome + '" gravado na NVS do pedal ' + horaAgora(), false);
   avisoStatus('Preset ' + pad(idxReal + 1, 2) + ' ' + nome + ' gravado no pedal', 'on', 3500);
 };
@@ -7569,8 +7710,8 @@ $('#resetPresetsFabrica').onclick = async () => {
   }, prazoGravar(2500));   // v19.0
   salvandoPreNvs = false;
   if (!ok){
-    infoPresets('✕ O pedal não respondeu ao PX ' + horaAgora() + ' — precisa do firmware v51', true);
-    avisoStatus('Sem resposta ao PX — precisa do firmware v51', 'err', 5000);
+    infoPresets('✕ O pedal não respondeu ao PX ' + horaAgora() + (rx ? ' — precisa do firmware v51' : ' — a conexão caiu antes da resposta: conecte e toque em "ler do pedal" pra conferir'), true);   // v31.1: a queda
+    if (rx) avisoStatus('Sem resposta ao PX — precisa do firmware v51', 'err', 5000);
     renderPresets();
     return;
   }
@@ -7837,10 +7978,13 @@ const CALIB_CAMPOS = [
   { cod: 'AX', zona: '#calibAro',  rot: 'Mais forte',   min: 1, max: 4095, dica: 'Leitura da batida mais forte: sai no volume cheio' },
   { cod: 'AV', zona: '#calibAro',  rot: 'Volume mín.',  min: 1, max: 256,  dica: 'Volume da batida mais fraca (de 256)' },
   { cod: 'TR', zona: '#calibTri',  rot: 'Fraco / forte', min: 1, max: 4095, dica: 'Pico abaixo: triângulo abafado; acima: aberto' },
+  { cod: 'TA', zona: '#calibTri',  rot: 'Aro: fraco / forte', min: 1, max: 4095, dica: 'No Aro, pico abaixo: triângulo abafado; acima: aberto' },   // v31.1 (firmware v65.1): até a v65.0 o TR valia pras duas zonas
 ];
 const calib = { val: {}, padrao: {}, estado: {}, pend: {}, pad: null, cal: null, monitor: false, bat: { PL: [], AR: [] },
                 pagina: 0 };   // v10.0 — a página do modo calibração no pedal ("ZP=n": 1 picos, 2 eventos, 3 envelope; 0 = fora dele)
 const CALIB_PAGINAS = ['', 'PICOS', 'EVENTOS', 'ENVELOPE'];
+// v31.1 — o pedal tem o "TA"? Pela versão lida; sem ela, pela linha "ZTA="
+function calibTemTA(){ return pedalV651() || (calib.val.TA != null && versaoOrigem !== 'lida'); }
 let calibTimer = null;
 function calibPronta(){ return !!rx && versaoPedal >= VERSAO_MIN_CALIB; }
 function zerarCalibConexao(){ calib.monitor = false; calib.pad = null; calib.cal = null; calib.pagina = 0; calib.pend = {}; renderCalib(); }
@@ -7927,11 +8071,14 @@ function renderCalib(){
   if (cm){
     const noModo = pronta && calib.cal === true && pedalV45() && calib.pagina > 0;
     cm.hidden = !noModo;
-    if (noModo) $('#calibModoTxt').textContent = 'Pedal no modo calibração · página ' + calib.pagina + ' de 3: ' + CALIB_PAGINAS[calib.pagina];
+    if (noModo) $('#calibModoTxt').textContent = 'Pedal no modo calibração · página ' + calib.pagina + ' de 3: ' + CALIB_PAGINAS[calib.pagina] +
+      (calib.pagina === 3 && pedalV651() ? ' (Pele e Aro; o botão do timbre 3 deixa só uma)' : '');   // v31.1
     $('#calibPagina').disabled = !noModo;
   }
   document.querySelectorAll('.calibCampo').forEach(l => {
     const cod = l.dataset.cod, inp = l.querySelector('input'), est = l.querySelector('.calibEst');
+    if (cod === 'TA') l.hidden = !calibTemTA();   // v31.1
+    if (cod === 'TR') l.querySelector('.calibRot').textContent = calibTemTA() ? 'Pele: fraco / forte' : 'Fraco / forte';   // v31.1
     const v = calib.val[cod], e = calib.estado[cod], pd = calib.padrao[cod];
     if (document.activeElement !== inp) inp.value = v != null ? v : '';
     inp.disabled = !pronta || v == null;
@@ -7977,7 +8124,7 @@ function renderBatidas(){
   };
   [['PL', 'P', '#reguaPele', '#batPele'], ['AR', 'A', '#reguaAro', '#batAro']].forEach(([z, pre, idR, idT]) => {
     const r = $(idR), t = $(idT); if (!r || !t) return;
-    const b = calib.bat[z], L = calib.val[pre + 'L'], N = calib.val[pre + 'N'], X = calib.val[pre + 'X'], TR = calib.val.TR;
+    const b = calib.bat[z], L = calib.val[pre + 'L'], N = calib.val[pre + 'N'], X = calib.val[pre + 'X'], TR = z === 'AR' && calibTemTA() && calib.val.TA != null ? calib.val.TA : calib.val.TR;   // v31.1: o do Aro
     r.innerHTML = '';
     if (N != null && X != null && X > N) marca(r, 'faixa', N, ((Math.min(X, 4095) - N) / 4095 * 100).toFixed(2) + '%');
     if (L != null) marca(r, 'lim', L);
