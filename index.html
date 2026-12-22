@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v31.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
+ STOMPBOX REMOTE — v33.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -49,7 +49,10 @@
  timbre novo, no lugar, sem parar (o "s+"/"s-" continua calando); o MUTE e o CONGA U ali, não. Na v65.1, com uma
  cena gravada no pedal, gravar os volumes (VS, VX), o swing (WS, WX) ou a escolha entre o AT e o LOOPER atualiza essa
  parte da cena, e o pedal avisa com "CENA=VOL", "CENA=SWING" ou "CENA=AT"; e o fraco/forte do triângulo passa a ter
- um número para a Pele ("ZTR") e outro para o Aro ("ZTA").
+ um número para a Pele ("ZTR") e outro para o Aro ("ZTA"). Na v66 entram o TRI D (39), que é o triângulo da dinâmica no
+ pad (o TRI ABERTO passa a ser um timbre comum), e o MUFFLE (42), que não tem som: acionado, abafa o que soa no slot
+ vizinho (o 1 e o 2 são par, o 3 e o 4 também). O TRI S passa ao 40 e o CONGA U ao 41; o MUFFLE não vale no FR nem no
+ sampler ("A42" dá "ERR") e não tem volume.
  Firmware anterior à
  v34 ignora o M0 e o Vnn; o "s00", nele, ainda é o antigo "volta um timbre" — a página mostra o
  que o pedal responder.
@@ -59,7 +62,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v31.1_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v33.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -290,6 +293,10 @@ button:active{transform:translateY(1px)}
 #volDlg .note{margin-top:6px}
 /* v3.17.1 — no sampler, o 00 MUTE fica só de enfeite: segura o lugar na grade, apagado */
 .tim.mute.enfeite{opacity:.35;pointer-events:none}
+/* v33.0 — o MUFFLE: a borda pontilhada (não é um som); no sampler, no MN e no FR, só de enfeite, como o MUTE */
+.tim.muffle{border-style:dotted}
+.tim.muffle.enfeite{opacity:.35;pointer-events:none}
+.tim.semPedal{opacity:.45}   /* v33.0 — o timbre só existe num firmware mais novo que o do pedal conectado */
 /* v27.0 — o CONGA U (o conjunto, firmware v60): a borda tracejada diz "escolhe dois slots"; fora da Pele e do Aro, apagado */
 .tim.conj{border-style:dashed}
 .tim.conj .t::after{content:' · 3+4';font-size:10px;color:var(--textoNum);font-weight:400}
@@ -1222,14 +1229,711 @@ button.diagCmd:active{background:var(--headBotaoAtivo);border-color:var(--headBo
 #gravarTudoInfo span.err{color:var(--red);border-color:var(--red)}
 .panel details.ajuda summary{padding:0;text-transform:none;letter-spacing:0;font-size:11px;color:var(--dim)}   /* o .panel summary (o título do Console) não vale aqui */
 </style>
+<style id="cssComum">
+/* ============================================================
+   v32.1 — O QUE VALE NOS DOIS DESENHOS (pedido do Saulo, 22/12/2026: "Vamos voltar ao de antes. Mas não fizemos a toa. Eu
+   gostei muito das abas. Vamos trazer elas. [...] Pensando bem vamos colocar os dois temas.").
+   As duas folhas acima são o desenho CLÁSSICO (o da v31.1, que voltou a ser o de fábrica). Esta traz pro clássico o que
+   veio da v32.0 e ficou: as abas, o puxar-pra-baixo que não atualiza, as instruções recolhidas; e o que é novo da v32.1: o
+   nome grande nos cartões dos slots.
+   A folha seguinte (id="cssV32") é o desenho NOVO, o da v32.0: só vale com a escolha "Novo" em Ajustes (o atributo media
+   dela liga e desliga a folha inteira; ver aplicarDesenho).
+   ============================================================ */
+/* a letra condensada (Barlow Condensed, licença OFL, embutida): no clássico, só nos nomes dos slots; no novo, na página toda */
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:500;font-display:block;src:url(data:font/woff2;base64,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) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:block;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{--menuAlt:58px;--fNome:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+/* PUXAR PRA BAIXO NÃO ATUALIZA A PÁGINA (v32.0): o gesto derrubava a conexão com o pedal */
+html,body{overscroll-behavior-y:none}
+body{padding-bottom:calc(var(--menuAlt) + env(safe-area-inset-bottom,0px) + 24px)}
+body.umaPagina{--menuAlt:0px}
+.foraDaAba{display:none !important}
+/* as abas */
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:8;height:calc(var(--menuAlt) + env(safe-area-inset-bottom,0px));padding:0 max(4px,calc((100vw - 720px)/2)) env(safe-area-inset-bottom,0px);
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:rgba(13,17,21,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(70,81,93,.45)}
+.abas button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font-size:11px;font-weight:500;line-height:1.1;padding:0;-webkit-tap-highlight-color:transparent}
+.abas button:active{transform:none}
+.abas svg{width:44px;height:26px;padding:3px 0;border-radius:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;box-sizing:border-box}
+.abas button[aria-selected="true"]{color:var(--ink);font-weight:700}
+.abas button[aria-selected="true"] svg{background:#fff;color:#12161b}
+body.umaPagina .abas{display:none}
+body[data-aba]:not([data-aba="ajustes"]):not(.umaPagina) .secoesAviso,body[data-aba]:not([data-aba="ajustes"]):not(.umaPagina) .fimPagina{display:none}
+body[data-aba="volume"]:not(.umaPagina) .nudge,body[data-aba="ajustes"]:not(.umaPagina) .nudge,
+body[data-aba="volume"]:not(.umaPagina) #slotMetro,body[data-aba="ajustes"]:not(.umaPagina) #slotMetro{display:none !important}
+.abaVazia{margin:26px 2px;font-size:13px;color:var(--dim)}
+/* a StompBox simulada presa fica em cima das abas */
+.simDoca{bottom:calc(var(--menuAlt) + env(safe-area-inset-bottom,0px));padding-bottom:7px}
+body.umaPagina .simDoca{bottom:0;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}
+body.samplerSeco .simDoca{display:none !important}
+/* as instruções recolhidas */
+.ajudaBox{margin-top:8px}
+.ajudaBox details.ajuda{margin-top:0}
+details.ajuda:has(#simNota[hidden]){display:none}
+/* dois acertos de largura do clássico: a barra de cima passava 1 px de cada lado (a página balançava) e o Console não cabia em 320 px */
+.topStack{margin-left:-9px;margin-right:-9px;padding-left:9px;padding-right:9px}
+#secoesLista,#orderList,.panel .body{grid-template-columns:minmax(0,1fr)}
+/* os números que viraram <i> na v32.0 (a marca do canto e os presets), sem inclinar */
+.tim .badge i,.presets .n i{font-style:normal}
+
+/* v32.1 — O CARTÃO DO SLOT: O NOME GRANDE E O NÚMERO PEQUENO (até a v32.0 era o contrário). O número foi pra linha de
+   baixo. O tamanho do nome sai da conta: a largura do cartão dividida pela do nome mais comprido dos quatro (--w, medida
+   no renderSlots), com um teto; assim os quatro ficam do mesmo tamanho e nenhum é cortado. No FR, o nome grande é o do ritmo. */
+.slots{container-type:inline-size;--nomeMax:26px;--gapSlot:5px;--ladosSlot:12px}
+.slot{display:flex;flex-direction:column;justify-content:flex-start;padding:7px 5px 7px}
+.slot .nm,.slot.ritmo .num{order:1;font:700 min(var(--nomeMax),calc((20cqw - var(--gapSlot) - var(--ladosSlot)) / var(--w,3.1) * .985))/1.12 var(--fNome);letter-spacing:0;color:var(--slotNome);margin:2px 0 0;
+  min-height:22px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.slot .num,.slot.ritmo .nm{order:2;font-size:11px;font-weight:500;line-height:1.3;letter-spacing:0;color:var(--dim);margin:auto 0 0;min-height:0;display:block}
+.slot .edita{order:3;flex:none;margin:7px -5px -7px}
+.slot.ritmo .nm{font-family:inherit}
+.slot.semDado .nm{font-size:min(14px,calc((20cqw - var(--gapSlot) - var(--ladosSlot)) / var(--w,4.1) * .985));font-weight:500;color:var(--dim)}
+.slot[aria-pressed="true"] .num,.slot.ritmo[aria-pressed="true"] .nm{color:var(--sobreCor);opacity:.75}
+.slot[aria-pressed="true"] .nm,.slot.ritmo[aria-pressed="true"] .num{color:var(--sobreCor);opacity:1}
+.slot.mudo .num,.slot.mudo .nm{color:var(--red)}
+.slot.mudo[aria-pressed="true"] .num,.slot.mudo[aria-pressed="true"] .nm{color:var(--sobreCor)}
+.slot.calado .nm{font-size:0}
+.slot.calado .nm::after{font:700 min(var(--nomeMax),calc((20cqw - var(--gapSlot) - var(--ladosSlot)) / 2.95))/1.12 var(--fNome);letter-spacing:0}
+.slot.pend .num::after{content:" …"}
+.slot.ritmo.pend .num::after{content:none}
+.slot.pend .num,.slot.pend .nm{opacity:.55}
+/* o número invertido do ONE PEDAL continua, agora pequeno */
+.slots .slot.one .num{align-self:flex-start;margin-left:0;padding:0 4px;opacity:1}
+/* o elo do CONGA U desceu pra altura do número, pra não encostar no nome */
+.slot .elo{top:53px}
+/* o Sampler não tem nome: o ▶ grande em cima e a situação embaixo, como sempre */
+.slot.sampler .num{order:1;font-size:19px;line-height:1.15;font-weight:600;color:var(--sampler);margin:0;min-height:24px}
+.slot.sampler .nm{order:2;font:400 10px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:block;min-height:0;margin:1px 0 0;text-overflow:ellipsis}
+.slot.sampler[aria-pressed="true"] .num{color:var(--sobreCor);opacity:1}
+
+/* (v32.2: a linha "Ordem e colunas", que só existiu na v32.1, saiu: a ordem e as colunas abrem com os três toques no título, da v26.1) */
+/* v32.2 — A ABA PESSOAL: o texto de quando está vazia e o botão que escolhe o que vai nela */
+.pessoalBox{display:none;margin:14px 0 4px}
+body[data-aba="pessoal"]:not(.umaPagina):not(.samplerSeco) .pessoalBox{display:block}
+.pessoalBox p{margin:0 2px 12px;font-size:14px;line-height:1.5;color:var(--dim)}
+.pessoalBox p b{display:block;margin-bottom:4px;font-size:17px;color:var(--ink)}
+.pessoalBox .btn{width:100%}
+#secoesDlg.pessoal .orderRow.oculta .nome{text-decoration:none}   /* não escolhida: só apagada */
+
+/* v32.3 — CONSOLE E AJUSTES com título de seção, como as outras (ATÉ A v32.2 era um <details> com o título dentro da caixa) */
+section.consoleCx{margin-top:0}
+section.consoleCx .body{padding:11px}
+/* v32.3 — O MAPA DE PINOS */
+.pinosBox{--pcb:clamp(126px,37vw,190px);--gT:#6db1f5;--gB:#f2c14e;--gA:#b99cf5;--gO:#4fd1c5;--gL:#ff8fbd;--gE:#f0736f;--gG:#8a929c;--gN:#5a626c;--gV:#59d98a}
+.pinosBox::before{content:"PINOS"}
+.pnTopo{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pnVista{display:inline-flex;gap:3px;padding:3px;border-radius:11px;background:var(--ctrlFundo2);border:1px solid var(--line)}
+.pnVista button{min-height:34px;padding:0 13px;border-radius:8px;font-size:13px;font-weight:600;color:var(--dim)}
+.pnVista button[aria-checked="true"]{background:#fff;color:#12161b}
+.pnFiltro{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 12px}
+.pnFiltro button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border-radius:16px;border:1px solid var(--line);font-size:12px;color:var(--ink)}
+.pnFiltro button::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.pnFiltro button[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);font-weight:700}
+.pinosBox [data-g="T"]{--c:var(--gT)}.pinosBox [data-g="B"]{--c:var(--gB)}.pinosBox [data-g="A"]{--c:var(--gA)}.pinosBox [data-g="O"]{--c:var(--gO)}.pinosBox [data-g="L"]{--c:var(--gL)}.pinosBox [data-g="E"]{--c:var(--gE)}.pinosBox [data-pino="GND"]{--c:var(--gG)}.pinosBox [data-g="N"]{--c:var(--gN)}.pinosBox [data-g="V"]{--c:var(--gV)}
+.pnPlaca{position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--pcb) minmax(0,1fr);max-width:520px;margin:0 auto;padding:38px 0 26px}
+.pnPcb{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:var(--pcb);border-radius:12px;background:linear-gradient(160deg,#1d2a3b,#121b28 60%,#0e1520);border:1px solid #31435a;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
+.pnMod{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:calc(100% - 78px);height:176px;border-radius:5px;background:#0a0f16;border:1px solid #2b394b;overflow:hidden}
+.pnMod svg{display:block;width:100%;height:34px;fill:none;stroke:#c9a45c;stroke-width:2.4}
+.pnMod div{position:absolute;left:5px;right:5px;top:38px;bottom:6px;border-radius:4px;background:linear-gradient(135deg,#d9dee4,#a4adb7 45%,#c9d0d7);color:#2a323b;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 15px/1.15 var(--fNome)}
+.pnMod small{font:500 13px/1.2 var(--fNome)}
+.pnUsb{position:absolute;bottom:-7px;width:24px;height:26px;border-radius:5px;background:linear-gradient(#cfd5dc,#8f98a3);box-shadow:inset 0 -9px 0 -4px #30373f}
+.pnUsb.u1{left:calc(50% - 32px)}.pnUsb.u2{left:calc(50% + 8px)}
+.pnCol{position:relative;display:grid;gap:3px;align-content:start}
+.pnCol.dir{grid-column:3}
+.pnP{display:flex;align-items:center;justify-content:flex-end;gap:7px;height:27px;min-width:0;padding:0;text-align:right;color:var(--ink);transition:opacity .15s;-webkit-tap-highlight-color:transparent}
+.pnCol.dir .pnP{flex-direction:row-reverse;text-align:left}
+.pnP:active{transform:none}
+.pnP .nome{min-width:0;font:500 16px/1 var(--fNome);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnP .ch{flex:none;position:relative;width:32px;height:23px;border-radius:6px;background:var(--c);color:#10151b;display:grid;place-items:center;font:700 16px/1 var(--fNome)}
+.pnCol.esq .pnP .ch{margin-right:-34px}.pnCol.dir .pnP .ch{margin-left:-34px}
+.pnCol.esq .pnP{padding-right:0}
+.pnCol .pnP .nome{padding:0 2px}
+.pnP[data-g="N"] .nome,.pnP[data-pino="GND"] .nome{color:var(--dim)}
+.pnP[data-g="N"] .ch{background:#1a222c;color:#8b95a1;box-shadow:inset 0 0 0 1px #3c4754}
+.pnP[data-g="E"] .ch,.pnP[data-pino="RST"] .ch{font-size:13px}
+.pnP .av::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#ff9f1a;border:2px solid #121b28}
+.pnP[aria-pressed="true"] .ch{outline:2.5px solid #fff;outline-offset:1px}
+.pnP[aria-pressed="true"] .nome{font-weight:700}
+.pnosFiltrado .pnP.fora{opacity:.2}
+.pnLista{display:grid;gap:14px}
+.pnLista h4{margin:0 0 5px;font-size:12px;font-weight:700;color:var(--c)}
+.pnLista .pnP{width:100%;height:auto;min-height:38px;justify-content:flex-start;text-align:left;gap:11px;border-top:1px solid var(--line)}
+.pnLista .pnP .nome{font:500 14px/1.25 inherit;font-family:inherit;white-space:normal;flex:1}
+.pnLista .pnP .cod{flex:none;font-size:11px;color:var(--dim);font-family:ui-monospace,Menlo,Consolas,monospace}
+.pnLista .av::after{border-color:var(--boxFundo1)}
+.pnDet{position:sticky;bottom:calc(var(--menuAlt) + env(safe-area-inset-bottom,0px) + 8px);z-index:2;margin-top:18px;padding:11px 13px;border-radius:12px;background:var(--panel3);border:1px solid var(--line);border-left:5px solid var(--c,var(--line));box-shadow:0 6px 22px rgba(0,0,0,.5);font-size:13px;line-height:1.45;color:var(--ink)}
+.pnDet b{display:block;font-size:16px;line-height:1.25}
+.pnDet code{font-size:11px;color:var(--dim)}
+.pnDet p{margin:5px 0 0}
+.pnDet .aviso{color:#ffb84d}
+.pnDet.vazio{position:static;box-shadow:none;color:var(--dim)}
+.pinosBox .note{margin-top:11px}
+
+/* v32.1 — A ESCOLHA DO DESENHO, no fim da página (aba Ajustes) */
+.desenhoLinha{justify-content:space-between;color:var(--ink);font-size:13px}
+.desenhoBtns{display:inline-flex;gap:3px;padding:3px;border-radius:11px;background:var(--ctrlFundo2);border:1px solid var(--line)}
+.desenhoBtns button{min-height:38px;padding:0 16px;border-radius:8px;font-size:13px;font-weight:600;color:var(--dim)}
+.desenhoBtns button[aria-checked="true"]{background:#fff;color:#12161b}
+/* celular deitado: as abas viram uma linha fina, com o nome ao lado do desenho */
+@media(max-height:480px){
+  :root{--menuAlt:42px}
+  .abas button{flex-direction:row;gap:5px}
+  .abas svg{width:36px;height:26px}
+}
+</style>
+<style id="cssV32" media="not all">
+/* ============================================================
+   v32.1: ESTE É O DESENHO "NOVO", UMA OPÇÃO em Ajustes (o de fábrica voltou a ser o clássico, das folhas de cima). Mudou só o
+   cartão dos slots (o nome grande e o número pequeno); o resto é o da v32.0.
+   v32.0 — O DESENHO NOVO DA PÁGINA (pedido do Saulo, 22/12/2026: "Quero melhorar o design da nossa página [...]
+   Uma nova versão dela inteira."). Esta folha vem depois das outras duas e vale por cima delas: as antigas ficam como
+   estavam (o que elas dizem de comportamento — o que some, o que não rola, o que não recebe toque — continua valendo).
+   AS REGRAS DO DESENHO:
+   1) A cor é dos slots: azul, verde, vermelho, amarelo e o laranja do sampler. O resto é neutro, no grafite do gabinete.
+      Fora isso, só verde = ligado / gravar, vermelho = mudo / apagar e âmbar = metrônomo.
+   2) Superfície cheia no lugar de contorno: nada de caixa dentro de caixa com fio cinza.
+   3) A letra condensada (Barlow Condensed, licença OFL, embutida: funciona sem internet) nos nomes, números, títulos e
+      botões; a do sistema nos textos corridos. Nada de texto abaixo de 12 px.
+   4) O que se toca tem 44 px ou mais de altura, menos os atalhos miúdos do swing e do console (34 a 40).
+   PRA MUDAR UMA COR: as variáveis logo abaixo (a primeira lista é o tema azulado; a segunda, o preto).
+   ============================================================ */
+/* (v32.1: a letra embutida mudou pra folha de cima, a que vale nos dois desenhos) */
+:root{
+  color-scheme:dark;                                /* os dois temas são escuros: caixinhas, listas e barras de rolagem também */
+  --fC:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --menuAlt:64px;                                  /* a altura das abas de baixo */
+  --s0:#0b0f13;--s1:#1a222b;--s2:#273340;--s3:#374654;   /* fundo dos campos, cartão, botão, botão apertado */
+  --topo:#0f141a;--fio:#2c3844;
+  --ink:#f1f5f8;--dim:#a9b6c2;--muted:#8d9ba8;
+  --cheio:#eef3f7;--cheioTexto:#10161c;             /* o botão principal */
+  --green:#4ccf86;--red:#ff6d76;--amber:#ffb84d;
+  --slot1:#4a9df5;--slot2:#45c96f;--slot3:#ff5f56;--slot4:#f2cb30;--sampler:#ff9f2e;
+  --line:var(--fio);--line2:var(--s3);--fundoPagina:#0f141a;--sobreCor:#0c1014;
+  --chipPad:4px 8px;--chipFundo:var(--s2);--chipBorda:0;--chipTexto:var(--ink);
+  --ctrlFundo:var(--s2);--ctrlFundo2:var(--s1);--ctrlBorda:transparent;--ctrlTexto:var(--ink);--borda:transparent;
+  --bordaFraca:#445463;--bordaBotao:transparent;--btnTopo:var(--s2);
+  --textoItem:var(--ink);--textoNum:var(--muted);--textoNota:var(--muted);--textoForte:var(--ink);--textoUnidade:var(--muted);--rotulo:var(--dim);
+  --titulo:var(--ink);--linkBorda:transparent;--seta:var(--muted);--slotNome:var(--ink);--slotNum:var(--ink);
+  --slotFundo1:var(--s1);--slotFundo2:var(--s1);--timFundo:var(--s1);--timAtivo:var(--s2);--presetFundo:var(--s1);
+  --headBotaoFundo:var(--s2);--headBotaoTexto:var(--ink);--headBotaoAtivo:var(--s3);--headBotaoAtivoBorda:transparent;
+  --muteBorda:transparent;--muteFundo:color-mix(in srgb,var(--red) 16%,var(--s1));--leituraForte:var(--ink);--escala:var(--muted);
+  --vazioTexto:var(--muted);--chaveFundo:var(--s1);--triTexto:var(--dim);--campoFundo:var(--s0);--campoBorda:transparent;
+  --meuEditar:var(--dim);--meuRotulo:var(--dim);--marca:var(--dim);--painelFundo:var(--s1);--dialogoBorda:transparent;
+  --logFundo:var(--s0);--logBorda:transparent;--logTexto:var(--muted);--logEnvio:var(--ink);--repTexto:var(--muted);--gerenciarFundo:var(--s2);--gerenciarTexto:var(--dim);
+  --ordemBotaoFundo:var(--s3);--ordemSelFundo:var(--s3);--catNumsTexto:var(--muted);--panel:var(--s1);--panel2:var(--s2);--slotFireAtivo:var(--s3);
+  --perguntaTexto:var(--dim);--vlabelForte:var(--ink);--presetSelFundo:var(--s2);
+}
+html.escuro{
+  --s0:#050407;--s1:#16141b;--s2:#25222d;--s3:#37333f;
+  --topo:#000;--fio:#26232d;
+  --ink:#f4f2f7;--dim:#aca6b8;--muted:#8f899b;
+  --cheio:#f4f2f7;--cheioTexto:#100e14;
+  --slot1:#5592d4;--slot2:#53a96c;--slot3:#d4625b;--slot4:#cdb243;--sampler:#d48c45;   /* sóbrias, como desde a v4.3; um tom mais claras */
+  --line:var(--fio);--line2:var(--s3);--fundoPagina:#000;--sobreCor:#0a090c;
+  --chipPad:4px 8px;--chipFundo:var(--s2);--chipBorda:0;--chipTexto:var(--ink);
+  --ctrlFundo:var(--s2);--ctrlFundo2:var(--s1);--ctrlBorda:transparent;--ctrlTexto:var(--ink);--borda:transparent;
+  --bordaFraca:#443f4f;--bordaBotao:transparent;--btnTopo:var(--s2);
+  --textoItem:var(--ink);--textoNum:var(--muted);--textoNota:var(--muted);--textoForte:var(--ink);--textoUnidade:var(--muted);--rotulo:var(--dim);
+  --titulo:var(--ink);--linkBorda:transparent;--seta:var(--muted);--slotNome:var(--ink);--slotNum:var(--ink);
+  --slotFundo1:var(--s1);--slotFundo2:var(--s1);--timFundo:var(--s1);--timAtivo:var(--s2);--presetFundo:var(--s1);
+  --headBotaoFundo:var(--s2);--headBotaoTexto:var(--ink);--headBotaoAtivo:var(--s3);--headBotaoAtivoBorda:transparent;
+  --muteBorda:transparent;--muteFundo:color-mix(in srgb,var(--red) 16%,var(--s1));--leituraForte:var(--ink);--escala:var(--muted);
+  --vazioTexto:var(--muted);--chaveFundo:var(--s1);--triTexto:var(--dim);--campoFundo:var(--s0);--campoBorda:transparent;
+  --meuEditar:var(--dim);--meuRotulo:var(--dim);--marca:var(--dim);--painelFundo:var(--s1);--dialogoBorda:transparent;
+  --logFundo:var(--s0);--logBorda:transparent;--logTexto:var(--muted);--logEnvio:var(--ink);--repTexto:var(--muted);--gerenciarFundo:var(--s2);--gerenciarTexto:var(--dim);
+  --ordemBotaoFundo:var(--s3);--ordemSelFundo:var(--s3);--catNumsTexto:var(--muted);--panel:var(--s1);--panel2:var(--s2);--slotFireAtivo:var(--s3);
+  --perguntaTexto:var(--dim);--vlabelForte:var(--ink);--presetSelFundo:var(--s2);
+}
+/* ---------- a página ---------- */
+/* v32.0 — PUXAR PRA BAIXO NÃO ATUALIZA MAIS A PÁGINA (pedido do Saulo, 22/12/2026): o gesto derrubava a conexão com o
+   pedal. Pra atualizar de propósito: o menu do Chrome; no app instalado, fechar e abrir. */
+html,body{overscroll-behavior-y:none}
+body{padding:0 14px calc(var(--menuAlt) + env(safe-area-inset-bottom,0px) + 24px);font-size:15px;line-height:1.45;color:var(--ink)}
+body.umaPagina{--menuAlt:0px}
+.foraDaAba{display:none !important}
+.mono{font-family:var(--fC);font-feature-settings:"tnum" 1;letter-spacing:0}
+#log,.catNums,.diagCmd,.diagResp,#cenaTexto,#catText{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+::selection{background:var(--ink);color:var(--topo)}
+.note{font-size:13px;line-height:1.5;color:var(--textoNota)}
+/* ---------- topo: a conexão ---------- */
+.topStack{background:var(--topo);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;margin:0 -14px;padding:0 14px 8px;box-shadow:0 10px 14px -10px var(--topo)}
+.bar{gap:7px;padding:8px 0}
+.dot{width:10px;height:10px;box-shadow:none;background:var(--s3)}
+#status{font:500 15px/1.12 var(--fC);color:var(--ink);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* em duas linhas quando não cabe: nada de texto cortado */
+.sbar{gap:4px}
+.sbar .chip{font:700 14px/1.15 var(--fC);letter-spacing:.02em;border-radius:7px;min-width:28px;text-align:center}
+#sbVol{padding:4px 9px}
+.sbar .chip.bt{background:transparent;color:var(--green);padding-left:2px;padding-right:2px;min-width:0}
+.sbar .chip.mudo{background:var(--red);color:var(--sobreCor)}
+.temaBtn{width:32px;height:36px;border-radius:10px;border:0;background:none;color:var(--dim);font-size:0;display:flex;align-items:center;justify-content:center}
+.temaBtn::before{content:"";width:17px;height:17px;border-radius:50%;border:2px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);box-sizing:border-box}
+.btn{font:700 17px/1.15 var(--fC);letter-spacing:.01em;background:var(--s2);border:0;border-radius:12px;box-shadow:none;padding:12px 16px;min-height:46px;color:var(--ink)}
+.btn:active{background:var(--s3)}
+.btn.primary{background:var(--cheio);color:var(--cheioTexto);border:0}
+.btn.primary:active{background:var(--dim)}
+.btn[style*="--red"],.cenaBtns .btn.perigo{color:var(--red) !important;background:color-mix(in srgb,var(--red) 12%,transparent) !important;border:0}
+#btnConn{min-height:38px;padding:8px 15px;border-radius:10px}
+#btnConn.quieto{background:var(--s1);color:var(--dim);font-size:15px;font-weight:500;padding:8px 9px}   /* conectada: não disputa mais a atenção */
+/* ---------- os cartões dos slots, cada um com o disparo dele embaixo, como uma tecla só ---------- */
+.slots{gap:6px;margin-top:0}
+.slot{--c:var(--ink);border:0;border-radius:14px 14px 4px 4px;padding:8px 8px 9px;min-height:78px;box-shadow:none;background:var(--s1)}
+.slot:nth-child(1){--c:var(--slot1)}.slot:nth-child(2){--c:var(--slot2)}.slot:nth-child(3){--c:var(--slot3)}.slot:nth-child(4){--c:var(--slot4)}.slot:nth-child(5){--c:var(--sampler)}
+.slot::after{display:none}
+.slot::before{display:none}
+.slot.conjPar::before{display:block;height:4px}
+.slot[aria-pressed="true"]{box-shadow:none}
+.slot .lbl,.slots .slot.metro .lbl{font:500 13px/1.15 var(--fC);letter-spacing:0;text-transform:none;color:var(--dim)}
+/* v32.1 — o nome grande, na cor do slot, e o número pequeno embaixo (ATÉ A v32.0: o número em 30 px e o nome em 14) */
+.slots{--nomeMax:30px;--gapSlot:6px;--ladosSlot:12px}
+.slot{padding-left:6px;padding-right:6px}
+.slot .nm,.slot.ritmo .num{color:var(--c);min-height:28px;margin-top:3px}
+.slot .num,.slot.ritmo .nm{font:500 14px/1.15 var(--fC);color:var(--dim)}
+.slot.semDado .nm{color:var(--dim)}
+.slot.sampler .num{font-size:21px;line-height:31px;color:var(--c)}
+.slot.sampler .nm{font:500 14px/1.15 var(--fC);color:var(--ink)}
+.slot.sampler[aria-pressed="true"] .num{line-height:17px;font-size:17px}
+.slot.sampler[aria-pressed="true"] .nm{white-space:normal;font-weight:500;font-size:13px;line-height:15px;height:30px;margin-right:-6px}
+.slot.mudo .num,.slot.mudo .nm{color:var(--red)}
+.slot[aria-pressed="true"] .lbl{opacity:.85}
+.slot[aria-pressed="true"] .nm{font-weight:700}
+.slot[aria-pressed="true"] .num,.slot[aria-pressed="true"] .nm,.slot.sampler[aria-pressed="true"] .num,.slot.sampler[aria-pressed="true"] .nm{color:var(--sobreCor)}
+.slot.mudo[aria-pressed="true"] .num,.slot.mudo[aria-pressed="true"] .nm{color:var(--sobreCor)}
+.slot.calado[aria-pressed="true"] .nm::after{color:var(--sobreCor)}
+.slot .elo{top:63px;border:0;background:var(--s3);width:18px;height:18px;right:-12px}
+.slots .slot.one .num{border-radius:5px;padding:1px 5px;margin-left:0;color:var(--cheioTexto);background:var(--cheio)}
+.slots .slot.one[aria-pressed="true"] .num{background:var(--sobreCor);color:#fff}
+.slots .slot.one{outline-offset:0}
+.slot .edita{margin:8px -6px -9px;border-top:0;background:rgba(255,255,255,.07);height:28px;position:relative}
+.slot .edita::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:4px;margin:-2px 0 0 -11px;border-radius:2px;background:currentColor;opacity:.4}
+.slot[aria-pressed="true"] .edita::after{opacity:.75}
+.slot[aria-pressed="true"] .edita{background:rgba(0,0,0,.2)}
+.slotFire{gap:6px;margin-top:2px}
+.slotFire button{--c:var(--ink);height:36px;border:0;border-radius:4px 4px 14px 14px;background:color-mix(in srgb,var(--c) 24%,var(--s1));color:var(--c);font-size:15px}
+.slotFire button:nth-child(1){--c:var(--slot1)}.slotFire button:nth-child(2){--c:var(--slot2)}.slotFire button:nth-child(3){--c:var(--slot3)}.slotFire button:nth-child(4){--c:var(--slot4)}.slotFire button:nth-child(5){--c:var(--sampler)}
+.slotFire button::after{display:none}
+.slotFire button:active,.slotFire button.pisado{background:var(--c);color:var(--sobreCor)}
+.slotFire button.func{font:700 14px/1 var(--fC);letter-spacing:.01em;color:var(--ink)}
+.slotFire button.segurando,.fire button.segurando{box-shadow:inset 0 0 0 2px var(--ink)}
+.slotFire button.para,#fire button.para{color:var(--ink)}
+/* a leitura do metrônomo e do FR, e o anterior / próximo */
+.slotMetro{border:0;background:none;padding:6px 2px 0;margin:0;opacity:1;font:500 15px/1.3 var(--fC);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slotMetro b{font:700 15px/1 var(--fC);letter-spacing:0;text-transform:none;color:var(--muted)}
+.slotMetro .num{color:var(--ink);font-weight:500}
+.nudge{gap:6px;margin:8px 0 0;background:var(--s1);border-radius:15px;padding:5px}
+.nudge button{width:56px;height:44px;border:0;border-radius:11px;background:var(--s2);font:500 26px/1 var(--fC)}
+.nudge button:active{background:var(--s3)}
+.nudge span{font:500 16px/1.15 var(--fC);letter-spacing:0;text-transform:none;color:var(--dim)}
+.nudge .rotaMN{gap:5px;flex:none}
+.nudge button.tapSub,.nudge .rotaMN button,.modoMM button.tapSub,.modoMM .rotaMN button{font:700 16px/1 var(--fC);letter-spacing:0;padding:0 11px;border:0}
+button.tapSub[aria-pressed="true"],.rotaMN button[aria-pressed="true"]{color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--s1))}
+body[data-aba="volume"]:not(.umaPagina) .nudge,body[data-aba="ajustes"]:not(.umaPagina) .nudge,
+body[data-aba="volume"]:not(.umaPagina) #slotMetro,body[data-aba="ajustes"]:not(.umaPagina) #slotMetro{display:none !important}
+/* ---------- títulos ---------- */
+h2{font:700 24px/1.1 var(--fC);letter-spacing:0;text-transform:none;color:var(--ink);border:0;padding:0;margin:26px 2px 11px;gap:7px;min-height:36px}
+h2::before,h2::after{display:none}
+h2 .seta{font-size:13px;color:var(--muted)}
+h2.fechado{color:var(--dim)}
+h2 button,.h2Btns button,.sortEdit,#secoesAvisoBtn,#resetPresetsFabrica{font:500 15px/1 var(--fC);color:var(--ink);background:var(--s1);border:0;border-radius:10px;padding:10px 12px;min-height:36px}
+h2 button:active,.h2Btns button:active,.sortEdit:active{background:var(--s3)}
+.h2Btns{gap:6px}
+h2 .editaSlot{margin-left:auto}
+h2 .editaSlot button{width:36px;height:36px;padding:0;border:0;border-radius:10px;background:var(--s1);font:700 17px/1 var(--fC)}
+h2 .editaSlot:not([hidden]) + button{margin-left:0}
+h2 > button:last-child{margin-left:auto}
+h2 .editaSlot:not([hidden]) + button:last-child{margin-left:0}
+/* ---------- caixas ---------- */
+.box{background:var(--s1);border:0;border-radius:20px;padding:16px;box-shadow:none}
+.box::before,.box.cena::before,.box.calib::before,.box.painel::before{content:none}
+.head{gap:7px}
+.head button{border:0;border-radius:12px;background:var(--s2);height:48px;font:500 26px/1 var(--fC)}
+.head button:active{background:var(--s3)}
+.head .read b{font:700 38px/1 var(--fC);text-shadow:none;font-feature-settings:"tnum" 1}
+.head .read i{font:500 14px/1.2 var(--fC);color:var(--dim)}
+#mAsk,#vAsk{font:500 17px/1 var(--fC);color:var(--dim)}
+#mMute,#vgMute{font:700 17px/1 var(--fC);letter-spacing:.02em;color:var(--red);background:var(--muteFundo)}
+#mMute.on,#vgMute.on,#pnMute.on{background:var(--red);color:var(--sobreCor);box-shadow:none}
+/* ---------- o painel ---------- */
+.box.painel{background:none;padding:0;border-radius:0}
+.pnTopo{padding:0 2px;margin-bottom:8px}
+.pnTit{font:500 15px/1.2 var(--fC);letter-spacing:0;text-transform:none;color:var(--dim)}
+#pnModoNome{font:700 17px/1.2 var(--fC)}
+.pnModos{height:52px;border-radius:16px;background:var(--s1)}
+.pnModos button,.pnModos button[aria-checked="true"]{height:52px;border-radius:16px;font:700 20px/1 var(--fC);letter-spacing:.01em}
+.pnModos button[aria-checked="true"]{color:var(--cheioTexto)}
+.pnKnob{top:4px;height:44px;border-radius:13px;background:var(--cheio);box-shadow:none}
+.pnGrade{gap:8px;margin-top:8px}
+.pnCartao{border:0;border-radius:18px;background:var(--s1);padding:13px;gap:2px}
+.pnLeitura,.pnLeitura.mono{font:700 46px/1 var(--fC);font-feature-settings:"tnum" 1}
+.pnLeitura{min-height:50px;display:flex;align-items:center}
+.pnLeitura small{font:500 17px/1 var(--fC);color:var(--dim)}
+#pnBpmInput{font:700 46px/1 var(--fC);font-feature-settings:"tnum" 1;width:1.72em;height:50px;border-bottom:2px dashed var(--s3)}
+#pnBpmInput:focus{border-bottom:2px solid var(--ink)}
+.pnSub{font:500 15px/1.25 var(--fC);color:var(--dim);min-height:19px}
+.pnBtns{gap:6px;margin-top:9px}
+.pnBtns button{height:48px;border:0;border-radius:12px;background:var(--s2);font:500 26px/1 var(--fC)}
+.pnBtns button:active{background:var(--s3)}
+.pnBtns .pnPalavra{font:700 18px/1 var(--fC);letter-spacing:.02em;flex:1.45}
+#pnMute{color:var(--red);background:var(--muteFundo)}
+#pnTap{background:var(--cheio);color:var(--cheioTexto)}
+#pnTap:active,#tap:active{background:var(--dim)}
+html .oneBtn,html.escuro .oneBtn{height:44px;border-radius:12px;padding:0 16px;background:var(--s2);color:var(--ink);font:700 17px/1 var(--fC);letter-spacing:.01em}
+html .oneBtn[aria-pressed="true"],html.escuro .oneBtn[aria-pressed="true"]{background:color-mix(in srgb,var(--green) 26%,var(--s1));color:var(--ink);box-shadow:none}
+.oneLuz{width:10px;height:10px;background:var(--muted);box-shadow:none;opacity:.6}
+.oneBtn[aria-pressed="true"] .oneLuz{background:var(--green);opacity:1;box-shadow:0 0 9px var(--green)}
+.pnCartao .oneBtn{height:46px;margin-top:9px}
+.lpModo.armado .oneBtn{box-shadow:0 0 0 2px var(--amber)}
+.lpModo.armado .oneLuz{opacity:1}
+/* ---------- favoritos e timbres ---------- */
+.grid{gap:6px}
+.tim{border:0;border-radius:12px;background:var(--s1);transition:none}
+.tim .n{font:500 13px/1 var(--fC);color:var(--muted)}
+.tim .t{font-family:var(--fC);font-weight:500;color:var(--ink)}
+.tim.cur{box-shadow:none}
+.tim.cur .n{opacity:.8}
+.grid .tim{min-height:calc(82px - 8px * var(--cols));padding:7px calc(13px - 1px * var(--cols)) 6px}
+.grid .tim .n{line-height:14px}
+.tim .badge{top:6px;right:7px;display:flex;gap:3px;font:700 13px/18px var(--fC)}
+.tim .badge i{font-style:normal;min-width:18px;height:18px;border-radius:6px;text-align:center;background:var(--dim);color:var(--sobreCor)}   /* v32.0: o slot que já usa o timbre, na cor dele */
+.tim .badge .s1{background:var(--slot1)}.tim .badge .s2{background:var(--slot2)}.tim .badge .s3{background:var(--slot3)}.tim .badge .s4{background:var(--slot4)}
+.tim.cur .badge{opacity:1}
+.tim.cur .badge i{box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.tim.mute .t{color:var(--red)}
+.tim.pend{outline:2px dashed var(--activeColor);outline-offset:-2px}
+.tim.conj{outline:1.5px dashed var(--bordaFraca);outline-offset:-1.5px}
+.tim.muffle{outline:1.5px dotted var(--bordaFraca);outline-offset:-1.5px}   /* v33.0 */
+.tim.conj.pend{outline-color:var(--activeColor)}
+.tim.conj .t::after{font-size:13px}
+.favbar{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.favbar .tim{min-height:58px;padding:7px 11px;display:flex;flex-direction:column;justify-content:space-between}
+.favbar .tim .n{font-size:13px}
+.favbar .tim .t{font-size:21px;line-height:1.1}
+.favbar .tim .badge{top:6px;right:7px;font-size:13px}
+.tim.vazio,.favbar .tim.vazio{border:1.5px dashed var(--bordaFraca);background:none;align-items:center;justify-content:center;font-size:22px;min-height:50px}
+.tim.chosen{background:color-mix(in srgb,var(--amber) 24%,var(--s1))}
+.catHdr{font:700 17px/1.2 var(--fC);letter-spacing:0;text-transform:none;color:var(--dim);border:0;padding:12px 2px 2px;margin:0}
+.sortBar{gap:0;background:var(--s1);border-radius:13px;padding:4px;margin-bottom:8px}
+.sortBar button{min-height:40px;border:0;border-radius:10px;background:transparent;font:500 16px/1 var(--fC);color:var(--dim)}
+.sortBar button.cur,.colBar button.cur{background:var(--s3);color:var(--ink);font-weight:700}
+.colBar{gap:4px;margin:0 0 10px}
+.colBar span{font:500 15px/1 var(--fC);letter-spacing:0;text-transform:none;margin-right:6px}
+.colBar button{width:44px;height:40px;border:0;border-radius:10px;background:var(--s1);font:500 17px/1 var(--fC);color:var(--dim)}
+.sortEdit{margin:0 6px 10px 0}
+/* v32.3 — a seção do Console e o mapa de pinos, no desenho novo */
+section.consoleCx{margin-top:0}
+section.consoleCx .body{padding:16px}
+.pnVista{border:0;background:var(--s0)}
+.pnVista button{font:500 16px/1 var(--fC);min-height:38px}
+.pnVista button[aria-checked="true"]{font-weight:700}
+.pnFiltro button{border:0;background:var(--s2);font:500 15px/1 var(--fC);min-height:36px}
+.pnLista h4{font:700 18px/1.2 var(--fC)}
+.pnLista .pnP .nome{font:500 17px/1.2 var(--fC)}
+.pnDet{border-top:0;border-right:0;border-bottom:0;font-size:14px}
+.pnDet b{font:700 20px/1.2 var(--fC)}
+
+/* v32.1 — a escolha do desenho */
+.desenhoLinha{font-size:14px}
+.desenhoBtns{border:0;border-radius:13px;padding:4px;background:var(--s1)}
+.desenhoBtns button{min-height:40px;border-radius:10px;font:500 17px/1 var(--fC)}
+.desenhoBtns button[aria-checked="true"]{background:var(--cheio);color:var(--cheioTexto);font-weight:700}
+/* o sampler seco: as contas da altura são as da v29.2, então os favoritos voltam às 6 colunas baixas */
+body.samplerSeco #favbar{grid-template-columns:repeat(6,minmax(0,1fr))}
+body.samplerSeco #favbar .tim{min-height:40px;padding:4px 6px}
+body.samplerSeco #grid,body.samplerSeco #favbar{gap:5px;margin-top:5px}
+body.samplerSeco .topStack{padding-bottom:3px}
+body.samplerSeco #favbar .tim .t{font-size:15px}
+body.samplerSeco #favbar .tim .n{font-size:12px}
+body.samplerSeco #grid .tim .n{font-size:12px;line-height:11px}
+/* ---------- presets ---------- */
+.presets{gap:6px}
+.presets button{border:0;border-radius:14px;padding:10px 40px 10px 13px;min-height:62px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.presets .t{order:0;font:700 21px/1.1 var(--fC)}
+.presets .n{order:1;font:500 15px/1.2 var(--fC);letter-spacing:.01em;color:var(--muted)}
+.presets .n i{font-style:normal}
+.presets .n .s1{color:var(--slot1)}.presets .n .s2{color:var(--slot2)}.presets .n .s3{color:var(--slot3)}.presets .n .s4{color:var(--slot4)}   /* v32.0: cada número na cor do slot dele */
+.presets button.cur{background:var(--s2);box-shadow:inset 0 0 0 2px var(--cheio)}
+.presets button.cur .n{color:var(--dim)}.presets button.cur .t{color:var(--ink)}
+.presets button.cur::after{content:none}
+.presets.meus .ed{width:44px;height:100%;font-size:16px;border-radius:0 14px 14px 0}
+.presets.meus button{padding-right:42px}
+#meusVazio{font-size:14px;color:var(--dim)}
+.presetsRodape{margin-top:10px}
+#presetsInfo,#swingInfo{font-size:13px;color:var(--green)}
+/* ---------- faders ---------- */
+.fader-zone{--fcor:var(--ink);padding:0}
+.fader-zone::before{left:0;right:0;top:21px;height:14px;border-radius:7px;background:var(--s0);opacity:1}
+.box .fader-zone::before{background:var(--s0)}
+.fader-zone::after{left:0;top:21px;width:calc(15px + (100% - 30px) * var(--p,0));max-width:none;height:14px;border-radius:7px;background:var(--fcor);opacity:.85}
+.fader-zone:has(.fader:disabled)::after{opacity:.15}
+.fader-zone .level-markers{display:none}
+.fader{height:56px;margin:0}
+.fader:disabled{opacity:.3}
+.fader::-webkit-slider-runnable-track{height:14px;border:0;background:transparent}
+.fader::-webkit-slider-thumb{width:30px;height:48px;margin-top:-17px;border-radius:9px;border:0;
+  background:linear-gradient(90deg,transparent 0 45%,#1a1720 45% 55%,transparent 55%) center/100% 26px no-repeat,linear-gradient(180deg,#ffffff,#c8c3d1);
+  box-shadow:0 0 0 3px var(--s1),0 3px 8px rgba(0,0,0,.5)}
+.fader::-moz-range-track{height:14px;border:0;background:transparent}
+.fader::-moz-range-thumb{width:30px;height:48px;border-radius:9px;border:0;background:linear-gradient(180deg,#ffffff,#c8c3d1);box-shadow:0 0 0 3px var(--s1)}
+.ticks{height:7px;margin:0 15px;opacity:.45}
+.scale{font:500 14px/1.2 var(--fC);margin:5px 4px 0;color:var(--dim)}
+.scale .mono{color:var(--ink);font-weight:700;font-size:17px}
+.box:has(#vPick button:nth-child(1).cur) .fader-zone{--fcor:var(--slot1)}.box:has(#vPick button:nth-child(2).cur) .fader-zone{--fcor:var(--slot2)}
+.box:has(#vPick button:nth-child(3).cur) .fader-zone{--fcor:var(--slot3)}.box:has(#vPick button:nth-child(4).cur) .fader-zone{--fcor:var(--slot4)}
+.pick{gap:6px;margin-bottom:10px}
+.pick button{border:0;border-radius:12px;min-height:46px;padding:0;background:var(--s2);font:700 17px/1 var(--fC)}
+.pick button:nth-child(1){color:var(--slot1)}.pick button:nth-child(2){color:var(--slot2)}.pick button:nth-child(3){color:var(--slot3)}.pick button:nth-child(4){color:var(--slot4)}
+.pick button.cur,.pick button:nth-child(n).cur{color:var(--sobreCor)}
+.vlabel{font:500 16px/1.3 var(--fC);color:var(--dim);margin-bottom:4px}
+.vlabel b{font:700 20px/1.2 var(--fC)}
+.vGrupo .vgRot{font:500 16px/1.2 var(--fC);color:var(--dim);margin:8px 2px 0}
+.vGrupo .vgRot .vgVal{font-size:18px;font-weight:700}
+.head [data-v]{flex:1;width:auto;font-size:21px}
+.volFlash{border-top:0;margin-top:20px;padding-top:0}
+.volAlterados .volChip{font:500 15px/1.2 var(--fC);padding:7px 10px;border:0;border-radius:9px;background:var(--s2)}
+.volAlterados .volVazio{font-size:14px;color:var(--dim)}
+/* ---------- andamento e swing ---------- */
+.tempo-manual{gap:8px}
+.tempo-manual input,.tempo-manual input[type=number]{height:52px;font:700 30px/1 var(--fC);border:0;border-radius:13px;background:var(--s0);color:var(--ink)}
+.tempo-manual input:focus{box-shadow:0 0 0 2px var(--ink)}
+.tempo-unit{font:500 16px/1 var(--fC);letter-spacing:0;color:var(--dim)}
+#bpmSend{height:52px;border-radius:13px;font-size:18px;background:var(--s2);color:var(--ink)}
+.tempo-box .head{flex-wrap:wrap}
+.tempo-box .head .read b{font-size:54px}
+.tempo-box .head > button[data-bpm]{width:64px;height:60px;font-size:32px}
+#tap{order:5;flex:1 1 60%;height:72px;border-radius:16px;background:var(--cheio);color:var(--cheioTexto);font:700 28px/1 var(--fC);letter-spacing:.04em;margin-top:4px}
+.tempo-rep{order:6;width:72px !important;height:72px !important;border-radius:16px !important;background:var(--s2) !important;color:var(--ink) !important;border:0 !important;font-size:26px !important;margin-top:4px !important}
+.swingBloco{border-top:0;margin-top:20px;padding-top:0}
+.swingTopo{margin-bottom:8px;gap:8px}
+.swingTit{font:700 20px/1.1 var(--fC);letter-spacing:0;text-transform:none;color:var(--ink)}
+#swVal{font:700 20px/1.1 var(--fC)}
+#swRot{font:500 15px/1.1 var(--fC);color:var(--dim)}
+.swingDir{border:0;border-radius:12px;background:var(--s0);padding:3px}
+.swingDir button,.swingDir button+button{height:36px;border:0;border-radius:9px;padding:0 13px;font:500 16px/1 var(--fC);color:var(--dim)}
+.swingDir button.cur[data-sw-dir="-1"],.swingDir button.cur[data-sw-dir="1"],.swingDir button.cur[data-ritmo="0"]{background:var(--s3);color:var(--ink);font-weight:700}
+.swingDir button.cur[data-ritmo="1"]{background:color-mix(in srgb,var(--green) 28%,var(--s1));color:var(--ink);font-weight:700}
+.swingLinha{gap:8px}
+.swPasso{width:46px;height:42px;border:0;border-radius:11px;background:var(--s2);font:500 24px/1 var(--fC)}
+.swSlimZone{height:42px;max-width:none}
+.swSlimZone::before{left:0;right:0;height:8px;margin-top:-4px;border-radius:4px;background:var(--s0)}
+.swSlimZone::after{left:0;height:8px;margin-top:-4px;border-radius:4px;width:calc(12px + (100% - 24px) * var(--sw-p,0));background:var(--ink);opacity:.85}
+.swRange{height:42px}
+.swRange::-webkit-slider-runnable-track{height:8px}
+.swRange::-webkit-slider-thumb{width:24px;height:24px;margin-top:-8px;border:0;background:#fff;box-shadow:0 0 0 3px var(--s1),0 2px 5px rgba(0,0,0,.5)}
+.swRange::-moz-range-thumb{width:24px;height:24px;border:0;background:#fff}
+.swingRodape{margin-top:10px;gap:8px}
+.swingAtalhos{gap:5px}
+.swingAtalhos button{height:38px;padding:0 11px;border:0;border-radius:10px;background:var(--s2);font:500 16px/1 var(--fC);color:var(--dim)}
+.swingAtalhos button.cur{background:var(--s3);color:var(--ink);font-weight:700}
+.swingAcoes{gap:6px}
+.swingAcoes .btn{height:38px;min-height:38px;padding:0 13px;border-radius:10px;font-size:16px}
+#swEstado,#ritmoEstado{font:500 14px/1.2 var(--fC);color:var(--dim)}
+#swEstado.mudado,#ritmoEstado.mudado{color:var(--amber)}
+#swEstado.gravado,#ritmoEstado.gravado{color:var(--green)}
+.ritmoLinha{margin-top:18px;gap:8px 10px}
+/* ---------- disparo: o gabinete ---------- */
+.fire2 .fireLinha{border:0;border-radius:20px;padding:18px 6px 16px;background:linear-gradient(180deg,#37333f,#24212a);box-shadow:none;gap:0}
+.fire2 .fireCol{gap:16px}
+.fire2 .fireItem{gap:6px}
+.fire2 .fireBtn{width:64px;height:64px;border-width:4px;color:#fff;font:700 21px/1 var(--fC)}
+.fire2 .fireBtn.ped{width:74px;height:74px;font-size:25px}
+.fire2 .fireBtn.aux{width:54px;height:54px;border-width:3px;font-size:18px}
+.fire2 .fireItem .fnome{font:700 16px/1.1 var(--fC);color:#fff}
+.fire2 .fireItem .fslot{font:500 13px/1.15 var(--fC);color:#b9b3c4}
+.fire2 .fireBtn.segurando{border-color:#fff;box-shadow:0 0 16px var(--cor)}
+.fire2 .fireItem:has(.fireBtn.segurando) .fslot::before{color:#fff}
+.fire2 button.wide{border:0;border-radius:14px;min-height:50px;background:color-mix(in srgb,var(--amber) 15%,var(--s1));color:var(--amber);font:700 17px/1.1 var(--fC)}
+/* ---------- modo ---------- */
+.chaves{gap:8px 9px}
+.tri{width:146px;height:46px;border-radius:15px;background:var(--s0)}
+.tri button{font:700 17px/1 var(--fC)}
+.tri .knob{top:4px;height:38px;border-radius:12px;background:var(--cheio);box-shadow:none}
+.duo .dRot{font:700 16px/1 var(--fC);color:var(--muted)}
+.duo .dRot.on{color:var(--ink)}
+.modoMM button{width:44px;height:46px;border:0;border-radius:12px;background:var(--s2);font:500 24px/1 var(--fC)}
+.modoNome{flex-direction:row;align-items:baseline;gap:9px}
+.modoNome .mono{font:700 26px/1 var(--fC)}
+#modoNome{font:500 18px/1.2 var(--fC);color:var(--dim)}
+.oneModo,.lpModo{border-top:0;margin-top:16px;padding-top:0}
+#lpVolta{flex-wrap:wrap;margin-top:12px}
+#lpEstado{flex:1 1 100%}
+#lpGravar{flex:1}
+.oneSlots{gap:5px}
+.oneSlots button{width:44px;height:44px;border:0;border-radius:11px;background:var(--s2);font:700 19px/1 var(--fC)}
+#oneInfo,#lpInfo,#lpEstado,#padBtnInfo{font-size:13px;line-height:1.4}
+/* ---------- cena, calibração, console ---------- */
+.box.cena{background:none;padding:0;border-radius:0}
+.cenaCartao{border:0;border-radius:18px;padding:16px;background:var(--s1)}
+.cenaCartao + .cenaCartao{margin-top:8px}
+.panel .cenaCartao{background:none;padding:0;margin-top:8px}
+.gravarTudo{margin:0 0 10px}
+#gravarTudoBtn{border:0;border-radius:18px;min-height:66px;background:var(--green);color:#06210f;box-shadow:none;font:700 22px/1.1 var(--fC);letter-spacing:.01em;text-transform:none}
+#gravarTudoBtn:active{box-shadow:none;filter:brightness(.88)}
+#gravarTudoBtn .gtLuz{background:#d8202e;box-shadow:0 0 0 3px rgba(0,0,0,.2)}
+.gravarTudo .gtSub{font-size:13px;line-height:1.45;color:var(--dim);text-align:left;margin-top:8px}
+#gravarTudoInfo span{font:500 15px/1.2 var(--fC);padding:6px 10px;border:0;border-radius:9px;background:var(--s2)}
+#gravarTudoInfo span.ok{color:var(--green)}
+.cenaCartaoTit,.calibTit,.calibReguaTit,.catPedalTit,.diagTit,.catsSec{font:700 20px/1.15 var(--fC);letter-spacing:0;text-transform:none;color:var(--ink)}
+.calibReguaTit{font-size:17px;color:var(--dim)}
+.cenaCartaoSub{font-size:13px;line-height:1.45;color:var(--dim);margin:4px 0 10px}
+.cenaTxt{font-size:14px;line-height:1.45}
+.cenaItemTit{font:700 17px/1.2 var(--fC)}
+#cenaVer.cenaLink,#cenaLimpar,#calibZerar{font:500 15px/1 var(--fC);color:var(--dim);text-decoration:underline;text-underline-offset:3px;padding:12px 0}
+.cenaLinks{margin-top:6px}
+#volGravInfo,#cenaPedalInfo,#backupInfo,#calibInfo,#catPedalAviso{font-size:13px;line-height:1.45}
+details.ajuda summary,.panel details.ajuda summary{font:500 15px/1 var(--fC);color:var(--dim);min-height:36px;gap:7px}
+details.ajuda summary::before{content:"?";font:700 13px/20px var(--fC);width:20px;height:20px;border-radius:50%;background:var(--s2);color:var(--ink);text-align:center}
+.ajudaBox{margin-top:8px}
+.ajudaBox details.ajuda{margin-top:0}
+details.ajuda:has(#simNota[hidden]){display:none}
+.padBloco{border-bottom:0;margin-bottom:6px}
+.calibZonas{gap:16px;margin-top:16px}
+.calibTri{margin-top:20px}
+.calibCampo{grid-template-columns:minmax(0,1fr) 74px;font:500 16px/1.15 var(--fC);color:var(--dim);row-gap:2px}
+.calibCampo input{width:74px;height:44px;border:0;border-radius:11px;font:700 20px/1 var(--fC)}
+.calibCampo .calibEst{font:500 13px/1.2 var(--fC)}
+.calibCampo.mudado input{box-shadow:inset 0 0 0 2px var(--amber)}
+.calibCampo.gravado input{box-shadow:inset 0 0 0 2px var(--green)}
+.calibRegua{height:30px;border:0;border-radius:8px}
+.calibReguaTxt{font-size:13px}
+.calibModo{border:0;border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--green) 16%,var(--s1))}
+.panel{border:0;border-radius:20px;margin-top:14px}
+.panel > summary{font:700 24px/1.1 var(--fC);letter-spacing:0;text-transform:none;color:var(--ink);padding:16px}
+.panel > summary{list-style:none;display:flex;align-items:center;gap:7px}
+.panel > summary::-webkit-details-marker{display:none}
+.panel > summary::after{content:"▾";font-size:13px;color:var(--muted);transform:rotate(-90deg)}
+.panel[open] > summary::after{transform:none}
+.panel .body{padding:0 16px 16px;gap:14px}
+.statusEco{font-size:14px}
+#log{border:0;border-radius:13px;padding:11px;height:180px;font-size:12px}
+#log .rx,.diagResp,.diagResp .diagCru{color:var(--slot1)}
+select,input[type=text],input[type=password],textarea{border:0;border-radius:12px;padding:11px 13px;min-height:46px;background:var(--s2);color:var(--ink);font-size:16px}
+.box select,.box input[type=text],.panel select,.panel input[type=text],.panel input[type=password],dialog select,dialog input[type=text]{background:var(--s0)}
+.row label,.opcaoLinha{font-size:14px;color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--green);flex:none;margin:0}
+.opcaoLinha{gap:11px;min-height:44px}
+.fimPagina{margin:14px 2px 0;font-size:14px;color:var(--ink)}
+.diagBloco{border-top:0;padding-top:0}
+.diagGrupo{font:700 17px/1.2 var(--fC);letter-spacing:0;text-transform:none;color:var(--dim);margin:14px 0 4px}
+.diagLinha{grid-template-columns:76px minmax(0,1fr);gap:5px 11px;padding:5px 0;border-bottom:0}
+.diagCmd{height:40px;border:0;border-radius:10px;font-size:13px}
+.diagCmd.diagRot{background:none;border:1.5px dashed var(--bordaFraca)}
+.diagDesc{font-size:13px;line-height:1.4}
+.diagLS button{width:44px;height:38px;border:0;border-radius:10px}
+.diagResp{border:0;border-radius:11px;padding:9px 11px;font-size:12px}
+.diagResp .diagTrad{font-size:13px}
+.diagResp .diagTrad.ok{color:var(--green)}
+.diagBloco details.ajuda .note{font-size:13px}
+.versaoNota{font-size:12px}
+.secoesAviso{font-size:14px}
+/* ---------- janelas ---------- */
+dialog{border:0;border-radius:22px;background:var(--s1);padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.75);backdrop-filter:none}
+dialog h3{font:700 24px/1.1 var(--fC);margin-bottom:6px}
+.dlgbar{gap:8px;margin-top:14px}
+.orderRow{border:0;border-radius:12px;padding:7px 9px;background:var(--s2)}
+.orderRow .num{font-size:15px}
+.orderRow .nome{font:500 17px/1.1 var(--fC)}
+#secoesLista,#orderList,.panel .body{grid-template-columns:minmax(0,1fr)}
+#secoesLista{max-height:min(52vh,700px)}
+.orderRow{gap:6px}
+.orderRow .alca{width:22px}
+.orderRow .nome{white-space:normal;line-height:1.1}
+.orderRow button{width:36px;height:40px;border:0;border-radius:10px;font-size:14px}
+.orderRow.cat{background:var(--s0);outline:1.5px dashed var(--bordaFraca);outline-offset:-1.5px}
+.orderRow.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.orderRow.arrastando{box-shadow:0 0 0 2px var(--ink),0 8px 20px rgba(0,0,0,.5)}
+#volFechar,#vgFechar{width:44px;height:44px;border:0;border-radius:12px;background:var(--s2)}
+.catEdit{border:0;border-radius:13px;background:var(--s0);margin-top:10px}
+.catNums,.catEdit textarea{font:500 14px/22px ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding-top:10px;padding-bottom:10px}   /* os dois com a mesma linha: o número acompanha o nome */
+.catNums{background:var(--s0);border-right:0;padding-left:11px}
+.catEdit textarea,.catEdit textarea:focus-visible{background:var(--s0);outline:0}
+.orderRow.cat input{font:700 16px/1.1 var(--fC);letter-spacing:0;padding:6px 9px;min-height:40px;background:transparent}
+#favContagem{font:500 17px/1 var(--fC);color:var(--dim)}
+#favEditGrid{gap:6px;margin-top:10px}
+#favEditGrid .tim{background:var(--s2);min-height:52px;padding:7px 11px 6px}
+#favEditGrid .tim .t{font-size:20px;line-height:1.1}
+#favEditGrid .tim.chosen{background:var(--cheio)}
+#favEditGrid .tim.chosen .t,#favEditGrid .tim.chosen .n{color:var(--cheioTexto)}
+.meuPreSlots label{font:500 17px/1.2 var(--fC)}
+#repertorioCaixa,#gerenciarCaixa{border:0;border-radius:22px;padding:18px;background:var(--s1)}
+#repertorioTopo span,#gerenciarTopo span{font:700 24px/1.1 var(--fC);letter-spacing:0;text-transform:none;color:var(--ink)}
+#repertorioFechar,#gerenciarFechar{width:44px;height:44px;border-radius:12px;background:var(--s2)}
+#repertorioFiltro,#gerenciarFiltro{border:0;border-radius:12px;padding:11px 13px;font-size:16px;background:var(--s0)}
+.repItem{padding:12px 4px;border-bottom:1px solid var(--fio)}
+.repNome{display:block;white-space:normal;font:500 20px/1.15 var(--fC);color:var(--ink)}   /* nome comprido: em duas linhas, sem passar por cima do BPM */
+.repDescricao{font-size:13px}
+.repBpm{font:700 22px/1 var(--fC)}
+.gerTitulo{font:700 19px/1.2 var(--fC);letter-spacing:0;text-transform:none;color:var(--ink)}
+.gerSecao{border-top-color:var(--fio);padding-top:16px;margin-top:18px}
+.gerSecao.editando{background:var(--s2);border-radius:14px}
+.gerDica,.repCompasso{font-size:13px}
+.gerSecao input[type=text],.gerSecao input[type=number],.repSelect{border:0;border-radius:12px;font-size:16px;padding:11px 13px;min-height:46px}
+.repCampo input{padding-right:52px !important}
+.sufixo{right:13px;font:500 15px/1 var(--fC);color:var(--dim)}
+.repCheck{font:500 16px/1 var(--fC);color:var(--ink);gap:9px;min-height:44px}
+.repAcoes .btn{font-size:16px;padding:10px 6px}
+.repEditar,.repRemover{min-width:38px;min-height:40px;font-size:18px}
+#repertorioLista + .btn,#gerenciarBtn{margin-top:12px}
+#repertorioVazio{font-size:14px}
+/* ---------- o pedal simulado ---------- */
+.boxSim{padding:12px}
+.simDoca{bottom:calc(var(--menuAlt) + env(safe-area-inset-bottom,0px));padding-bottom:7px;background:var(--topo);backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid var(--fio);box-shadow:none}
+body.umaPagina .simDoca{bottom:0;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}
+body.samplerSeco .simDoca{display:none !important}
+/* ---------- v32.0 — AS ABAS (embaixo, na altura do dedo) ---------- */
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:8;height:calc(var(--menuAlt) + env(safe-area-inset-bottom,0px));padding:0 max(6px,calc((100vw - 760px)/2)) env(safe-area-inset-bottom,0px);
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--topo);border-top:1px solid var(--fio)}
+.abas button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font:500 15px/1 var(--fC);padding:0;-webkit-tap-highlight-color:transparent}
+.abas button:active{transform:none}
+.abas svg{width:46px;height:28px;padding:3px 0;border-radius:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;box-sizing:border-box}
+.abas button[aria-selected="true"]{color:var(--ink);font-weight:700}
+.abas button[aria-selected="true"] svg{background:var(--cheio);color:var(--cheioTexto)}
+body.umaPagina .abas{display:none}
+body[data-aba]:not([data-aba="ajustes"]):not(.umaPagina) .secoesAviso,body[data-aba]:not([data-aba="ajustes"]):not(.umaPagina) .fimPagina{display:none}
+.abaVazia{margin:26px 2px;font-size:15px;color:var(--dim)}
+@media(min-width:560px){
+  body{padding-left:16px;padding-right:16px}
+  .topStack{margin:0 -16px;padding-left:16px;padding-right:16px}
+  .favbar{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pnGrade{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:379px){
+    #btnConn.quieto{font-size:14px;padding:8px 7px}
+  .tri{width:126px}.chaves{gap:8px 6px}.modoMM button{width:40px}
+  .oneSlots button{width:39px}.oneModo .oneBtn{padding:0 12px}
+  .pnBtns{gap:5px}
+}
+/* celular deitado: as abas viram uma linha fina, com o nome ao lado do desenho */
+@media(max-height:480px){
+  :root{--menuAlt:42px}
+  .abas button{flex-direction:row;gap:5px}
+  .abas svg{width:36px;height:26px}
+}
+@media(max-width:359px){
+  .slot .num,.slot.ritmo .nm,.slot.sampler .nm{font-size:13px}
+  #status{font-size:13px}.bar{gap:5px}
+  .orderRow .num{display:none}.orderRow button{width:32px}.orderRow .nome{font-size:16px}
+  .slotFire button.func{font-size:12px}
+  .pnLeitura,.pnLeitura.mono,#pnBpmInput{font-size:38px}.pnCartao{padding:11px}
+  .sbar .chip.bt{display:none}
+  .fire2 .fireBtn{width:56px;height:56px}.fire2 .fireBtn.ped{width:62px;height:62px}
+}
+</style>
 <script>
 /* v4.3 — tema antes de pintar ("escuro" é o padrão).
    v9.0 — a folha é uma só: o tema é só a classe "escuro" no <html>, que troca
    os valores das variáveis de cor (ver o começo do <style id="cssTema">). */
+// v32.1 — OS DOIS DESENHOS: o clássico (o da v31.1, o de fábrica) e o novo (o da v32.0). O novo é uma folha inteira
+// (id="cssV32") que o atributo media liga e desliga; o azulado / preto (o botão ◐) vale nos dois.
+function desenhoNovo(){ return document.documentElement.classList.contains("desenhoNovo"); }
+function aplicarDesenho(novo){
+  document.documentElement.classList.toggle("desenhoNovo", !!novo);
+  document.getElementById("cssV32").media = novo ? "all" : "not all";
+}
+try { aplicarDesenho(localStorage.getItem("sb_desenho") === "novo"); } catch (e) { aplicarDesenho(false); }
 function aplicarTema(escuro){
   document.documentElement.classList.toggle("escuro", escuro);
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", escuro ? "#000000" : "#171310");
+  if (meta) meta.setAttribute("content", escuro ? "#000000" : desenhoNovo() ? "#0f141a" : "#171310");   // v32.1: a cor de cada desenho (na v32.0, "#0f141a"; ATÉ A v31.1, "#171310")
 }
 try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); } catch (e) { aplicarTema(true); }
 </script>
@@ -1299,28 +2003,19 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <h2 data-rec="favoritos"><span>Favoritos</span><button id="editFav">editar favoritos</button></h2>
 <section class="favbar" id="favbar"></section>
 
-<h2 data-rec="timbres"><span id="gridTitle">Timbres</span><span class="editaSlot" id="editaSlot" role="radiogroup" aria-label="O slot que a grade edita" hidden><button type="button" data-edita="1" role="radio" aria-checked="false">1</button><button type="button" data-edita="2" role="radio" aria-checked="false">2</button><button type="button" data-edita="3" role="radio" aria-checked="false">3</button><button type="button" data-edita="4" role="radio" aria-checked="false">4</button></span><button id="editCat">editar catálogo</button></h2>
-<div class="sortBar" id="sortBar">
-  <button data-sort="indice">Índice</button>
-  <button data-sort="alfabetica">A–Z</button>
-  <button data-sort="personalizada">Minha ordem</button>
-  <button data-sort="categoria">Categoria</button>
-</div>
-<div class="colBar" id="colBar" role="group" aria-label="Colunas da grade"><span>Colunas</span><button data-col="2">2</button><button data-col="3">3</button><button data-col="4">4</button></div>
-<button class="sortEdit" id="editOrder" style="display:none">editar minha ordem</button>
-<button class="sortEdit" id="editCats" style="display:none">editar categorias</button>
-<section class="grid" id="grid"></section>
-
-<h2 data-rec="presets"><span>Presets</span><span class="h2Btns"><button id="lerPresetsPedal" title="Ler os presets gravados na NVS do pedal">ler do pedal</button><button id="novoMeuPre">+ novo</button></span></h2>
-<section class="presets meus" id="presets"></section>
-<div class="presetsRodape">
-  <span id="presetsInfo"></span>
-  <button type="button" id="resetPresetsFabrica">restaurar os 10 de fábrica</button>
-</div>
+<!-- v32.0 — a ordem de fábrica segue a das abas: o Disparo e a Simulação do Pedal vieram pra cá, e o Andamento passou pra antes do Modo
+     (ATÉ A v31.1: Presets, Simulação do Pedal, Modo, Volume geral, Andamento, Disparo) -->
+<h2 data-rec="disparo">Disparo</h2>
+<section class="fire2" id="fire"></section><!-- v29.4: fire2, os botões redondos como na StompBox (ATÉ A v29.3: class="fire") -->
+<div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>   <!-- v32.0: recolhido (ATÉ A v31.1, sempre à mostra) -->
+<p class="note fireNota">O 8888 larga o metrônomo (ou reseta, com ele tocando) no MN — e no FR, com firmware anterior à v45. No FR da v45 ele é o TAP/Start do slot 2, como o D2. No 00 e no 10, dispara o Pedal 2.</p>
+<p class="note fireNota">OS DISPAROS (página v29.4) ficam como na StompBox: o pedal 2 na ponta esquerda, o slot 3 e o auxiliar dele numa coluna, o slot 4 e o dele na outra, e o pedal 1 na ponta direita. O espaço em volta dos botões redondos rola a página.</p>
+<p class="note fireNota">O HOLD PELA PÁGINA (firmware v62): os botões de disparo (estes, os de baixo dos cartões e os auxiliares) funcionam como o pé no pedal — o som sai quando o dedo desce, e segurar faz o que o hold do pé faz: no MN e no FR, os taps e o último segurado largam (1 s segurado zera); no AT e no LOOPER, com o verde aceso, segurar o último toque larga a volta e grava a camada; um slot em MUTE segurado também larga. Passados os 300 ms o botão mostra SEGURANDO. Quem decide é o pedal, com as mesmas regras do pé. Com firmware anterior à v62, o toque dispara como antes, sem hold. Desde a página v29.1, no SB (onde o pé não tem hold) e na LARGADA do MN o toque manda uma mensagem só, o "Dn" de sempre, e o som sai quando o dedo desce em qualquer firmware; o sampler também toca na descida do dedo. Desde a v29.2 o Sampler é seco: ligado, a página mostra só os cartões, os favoritos e os timbres, sem rolar (desligar volta tudo).</p>
+</details></div>
 
 <h2 data-rec="simulacao">Simulação do Pedal</h2>
 <section class="box boxSim" id="simPedal">
-  <p class="note" id="simDocaNota" hidden>O gabinete fica preso embaixo da tela enquanto a StompBox simulada estiver ligada.</p>
+  <p class="note" id="simDocaNota" hidden>O gabinete está preso embaixo da tela. O botão pequeno embaixo do visor (anel verde) solta e traz de volta pra cá, com a StompBox simulada ligada ou desligada.</p>
   <div class="pedalSim">
 <svg class="pedalSvg" viewBox="168 84 870 606" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -1408,7 +2103,88 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <button type="button" class="botaoPrender" id="simPrenderBtn" aria-pressed="false"></button>
   </div>
   <p class="note" id="offlineInfo" hidden>A página está fazendo o papel da StompBox: cada comando aparece no visor como se ela estivesse conectada. Nada vai pro pedal e não sai som. Pra desligar, toque de novo no botão de ligar; conectar a StompBox também desliga.</p>
-  <p class="note" id="simNota">O botão redondo embaixo, no meio do gabinete, liga a StompBox simulada (modo offline), sem o pedal. O botão pequeno embaixo do visor prende o gabinete embaixo da tela (anel verde) e solta. Toque no visor para ampliar; toque de novo para voltar. Ele é desenhado com o que o pedal manda pelo Bluetooth, com as mesmas letras e posições do firmware. Taps no pé, o passo do smart e a contagem do MUTE ficam só no pedal.</p>
+<div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>   <!-- v32.0: recolhido (ATÉ A v31.1, sempre à mostra) -->
+  <p class="note" id="simNota">O botão redondo embaixo, no meio do gabinete, liga a StompBox simulada (modo offline), sem o pedal. O botão pequeno embaixo do visor prende o gabinete embaixo da tela (anel verde) e solta, com ela ligada ou desligada. Toque no visor para ampliar; toque de novo para voltar. Ele é desenhado com o que o pedal manda pelo Bluetooth, com as mesmas letras e posições do firmware. Taps no pé, o passo do smart e a contagem do MUTE ficam só no pedal.</p>
+</details></div>
+</section>
+
+<h2 data-rec="timbres"><span id="gridTitle">Timbres</span><span class="editaSlot" id="editaSlot" role="radiogroup" aria-label="O slot que a grade edita" hidden><button type="button" data-edita="1" role="radio" aria-checked="false">1</button><button type="button" data-edita="2" role="radio" aria-checked="false">2</button><button type="button" data-edita="3" role="radio" aria-checked="false">3</button><button type="button" data-edita="4" role="radio" aria-checked="false">4</button></span><button id="editCat">editar catálogo</button></h2>
+<div class="sortBar" id="sortBar">
+  <button data-sort="indice">Índice</button>
+  <button data-sort="alfabetica">A–Z</button>
+  <button data-sort="personalizada">Minha ordem</button>
+  <button data-sort="categoria">Categoria</button>
+</div>
+<div class="colBar" id="colBar" role="group" aria-label="Colunas da grade"><span>Colunas</span><button data-col="2">2</button><button data-col="3">3</button><button data-col="4">4</button></div>
+<button class="sortEdit" id="editOrder" style="display:none">editar minha ordem</button>
+<button class="sortEdit" id="editCats" style="display:none">editar categorias</button>
+<section class="grid" id="grid"></section>
+<!-- v33.0 (firmware v66.0) -->
+<div class="ajudaBox" id="ajudaMuf"><details class="ajuda"><summary>como funcionam o Muffle e o Triângulo D</summary>
+<p class="note mufNota">Com o firmware v66. O <b>Muffle</b> não tem som: posto num slot, o botão, a pisada ou a batida dele abafa o que está soando no slot vizinho, como a mão no couro do surdo. O 1 e o 2 são par, o 3 e o 4 também. Vale com qualquer timbre tocado ao vivo (o Conga U ocupa o 3 e o 4 juntos, então com ele o Muffle só cabe nos pedais 1 e 2); a volta gravada do AT e do LOOPER, os ritmos do FR e o click seguem, e o corte não entra na gravação. O <b>Triângulo D</b> é o da dinâmica no pad: batida fraca abafa, forte abre, e o pedal de zona fecha. O <b>Tri aberto</b> e o <b>Tri abafado</b> são timbres comuns, em que a força muda só o volume.</p>
+</details></div>
+
+<h2 data-rec="presets"><span>Presets</span><span class="h2Btns"><button id="lerPresetsPedal" title="Ler os presets gravados na NVS do pedal">ler do pedal</button><button id="novoMeuPre">+ novo</button></span></h2>
+<section class="presets meus" id="presets"></section>
+<div class="presetsRodape">
+  <span id="presetsInfo"></span>
+  <button type="button" id="resetPresetsFabrica">restaurar os 10 de fábrica</button>
+</div>
+
+<h2 data-rec="andamento">Andamento</h2>
+<section class="box tempo-box">
+  <div class="tempo-manual">
+    <input type="number" id="bpmInput" min="30" max="300" step="1" value="120" inputmode="numeric" aria-label="Andamento em BPM">
+    <span class="tempo-unit">BPM</span>
+    <button class="btn primary" id="bpmSend">Enviar</button>
+  </div>
+  <div class="head" style="margin-top:7px">
+    <button data-bpm="-" aria-label="Menos 1 BPM">–</button>
+    <div class="read"><b class="mono" id="bpmVal">—</b><i id="bpmRot">BPM</i></div>
+    <button data-bpm="+" aria-label="Mais 1 BPM">+</button>
+    <button id="tap">Tap</button>
+    <button id="repertorioBtn" class="tempo-rep" title="Repertório" aria-label="Abrir repertório">☰</button>
+  </div>
+  <div class="swingBloco" id="swingBox">
+    <div class="swingTopo">
+      <div class="swingEsq">
+        <span class="swingTit">Swing</span>
+        <b class="mono" id="swVal">0%</b>
+        <i id="swRot">reto</i>
+      </div>
+      <div class="swingDir" role="radiogroup" aria-label="Direção do swing: adiantar ou atrasar">
+        <button type="button" data-sw-dir="-1" role="radio" aria-checked="false">◀ Adiantar</button>
+        <button type="button" data-sw-dir="1" role="radio" aria-checked="true" class="cur">Atrasar ▶</button>
+      </div>
+    </div>
+    <div class="swingLinha">
+      <button type="button" class="swPasso" data-sw="-" aria-label="Menos 1% de intensidade">–</button>
+      <div class="swSlimZone" id="swZone"><input type="range" class="swRange" id="swFader" min="0" max="50" step="1" value="0" aria-label="Intensidade do swing em porcentagem"></div>
+      <button type="button" class="swPasso" data-sw="+" aria-label="Mais 1% de intensidade">+</button>
+    </div>
+    <div class="swingRodape">
+      <div class="swingAtalhos">
+        <button type="button" data-sw-pre="0">0%</button>
+        <button type="button" data-sw-pre="5">5%</button>
+        <button type="button" data-sw-pre="20">20%</button>
+        <button type="button" data-sw-pre="33">33%</button>
+      </div>
+      <span id="swEstado">do código</span>
+      <div class="swingAcoes">
+        <button type="button" class="btn primary" id="gravarSwing">Gravar</button>
+        <button type="button" class="btn" id="apagarSwing" style="color:var(--red);border-color:var(--red);background:transparent">Zerar</button>
+      </div>
+    </div>
+    <div class="ritmoLinha" id="ritmoBox">
+      <span class="swingTit">Ritmo no AT/LOOPER</span>
+      <div class="swingDir" id="ritmoChave" role="radiogroup" aria-label="Reconhecimento de ritmo no AT e no LOOPER">
+        <button type="button" data-ritmo="1" role="radio" aria-checked="true" class="cur">Reconhece</button>
+        <button type="button" data-ritmo="0" role="radio" aria-checked="false">Desligado</button>
+      </div>
+      <span id="ritmoEstado">do código (ligado)</span>
+    </div>
+    <p id="swingInfo"></p>
+  </div>
 </section>
 
 <h2 data-rec="modo">Modo da StompBox</h2>
@@ -1477,11 +2253,13 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     </div>
     <div id="oneInfo">Desligado — os botões 1 a 4 do pedal trocam o timbre de cada slot</div>
   </div>
+<div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>   <!-- v32.0: recolhido (ATÉ A v31.1, sempre à mostra) -->
   <p class="note" style="margin-top:8px">Mexer numa chave do pedal troca o modo de novo — as chaves físicas podem ficar diferentes do que aparece aqui. Precisa do firmware v37.</p>
   <p class="note" style="margin-top:6px">ONE PEDAL: ligado, os botões 1 a 4 do pedal escolhem o slot que o pedal 1 toca, em vez de trocar o timbre (no visor e no cartão, o número fica invertido). Aqui na página, um toque no cartão também escolhe (até a v23.0 eram dois toques); para trocar o timbre de outro slot sem mudar o instrumento, toque na faixa de baixo do cartão (ela só aparece com o ONE ligado; a acesa é a do slot que a grade edita). No pedal, três toques rápidos no shift ligam e desligam. Vale no SB e no AT. Precisa do firmware v41.</p>
   <p class="note" style="margin-top:6px">LOOPER, AT COMUM E O SHIFT (firmware v45.5): o pedal GUARDA qual dos dois vale na posição AT — a chave no AT volta pro guardado. O botão SHIFT faz o papel do shift do pedal: com a chave no AT, tocar nele troca na hora (LOOPER ⇄ AT comum); fora do AT, ele arma, e a próxima ida da chave pro AT troca. A troca fica guardada no pedal (vale também pra alavanca, e depois de desligar). No looper você toca a levada nos botões do pedal; quando o LED verde acender (ele entendeu a repetição), segure o último toque e a máquina assume a volta. Qualquer botão de slot para. Daqui da página dá pra entrar, tocar (os ▶) e parar, mas não pra largar: isso é o hold no pedal (até o firmware v61; com o v62, dá: segure o ▶ do último toque, como o pé). Com o firmware v45.4 (sem a memória) a chave no AT liga o looper e o SHIFT armado dá o AT comum; com o v45.0 a v45.3 a página faz igual, só a alavanca do pedal é que ainda é ao contrário. Os comandos são os de sempre ("CL" é o looper, "C10" o AT comum).</p>
   <p class="note" style="margin-top:6px">AT E LOOPER (firmware v46; MUTE como tempo + hold na v49): a posição AT tem dois loopers — o AT, de uma camada, e o LOOPER, com camadas; o SHIFT troca entre os dois e o pedal guarda a escolha. Nos dois você toca a levada no pedal; quando o LED verde acender, segure o último toque e a máquina assume a volta. Com o firmware v50, se a levada tocada no AT ou no LOOPER for um dos ritmos do FR (<b>Vaneira</b> e <b>Samba</b> num timbre de bumbo — CAJON B, BUMBO 24, 22, 20, 808 ou FSA; até o firmware v51.2, em qualquer timbre —, <b>Forró</b> só no triângulo, <b>Moda</b> com os blocos e <b>Moda B</b> com os blocos e um bumbo nos dois tempos), o pedal reconhece sozinho e aplica os <b>acentos e o Swing</b>; desde a v51.2, por cima da força que você tocou (o volume do smart e a dinâmica do pad ficam), e dá pra desligar no Andamento, em <b>Ritmo no AT/LOOPER</b>. E desde a v49, um pedal em <b>00 MUTE</b> conta tempo em silêncio (vira um Tap Tempo ao vivo na tela sem mudar de modo) e serve de pedal de <b>hold</b> pra quem está tocando o PAD (tanto pra largar uma frase tocada só no PAD quanto pra lançar uma grade silenciosa e gravar camadas de PAD por cima). Com a volta tocando, o slot que está nela PARA tudo (aqui o ▶ dele vira ■) e os outros tocam por cima, como o pad. No LOOPER, o que você toca por cima vira uma CAMADA: quando o verde acender de novo, segure o último toque (ou um pedal MUTE livre), ou o shift por meio segundo, ou toque em GRAVAR CAMADA — até 3 camadas por cima da volta. O T+ e o T− mudam o andamento de tudo junto; o "Tnnn" não vale no looper. CALAR UM SLOT (firmware v63): com a volta tocando, no LOOPER e no AT, o botão de troca de timbre de um slot que está na volta (no pedal) e o + e o − dele (aqui) calam aquele slot — as notas dele somem da volta e das camadas e o resto segue — e outro toque traz de volta, no tempo. No OLED a bolinha do REC fica vazada; aqui, o cartão diz CALADO. A pisada no slot calado ainda para tudo, e parar descala. Com o ONE ligado, os botões do pedal escolhem o slot do pedal 1: aí o calar fica por aqui.</p>
   <p class="note" style="margin-top:6px">FR (firmware v59): o ritmo de cada pedal é escolhido, como num teclado arranjador. Os cartões são os botões do pedal: Ritmo 1 e Ritmo 2 (a grade vira a lista dos ritmos: RETO, VANEIRA, SAMBA, FORRO, FORRO 2, MODA e MODA B) e Timbre 1 e Timbre 2. O timbre vem com o ritmo (VANEIRA = CAJON B, SAMBA = BUMBO 24, FORRO = TRI ABERTO, FORRO 2 = TRI ABAFADO, MODA = BLOCO L, MODA B = BLOCO H, RETO = COWBELL); só no RETO dá pra escolher outro, que toca reto. No pedal: botão 1 e 2 = o ritmo (o SHIFT volta), segurar o 1 por 1 s = TAP SOM / TAP MUDO, botão 3 e 4 = o timbre. Ao ligar sem cena: VANEIRA no pedal 1 e FORRO no pedal 2. A cena guarda os ritmos.</p>
+</details></div>
 </section>
 
 <h2 data-rec="volumegeral">Volume geral</h2>
@@ -1498,68 +2276,6 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <div class="scale"><span>1 · −15 dB</span><span>16 · 0 dB</span></div>
 </section>
 
-<h2 data-rec="andamento">Andamento</h2>
-<section class="box tempo-box">
-  <div class="tempo-manual">
-    <input type="number" id="bpmInput" min="30" max="300" step="1" value="120" inputmode="numeric" aria-label="Andamento em BPM">
-    <span class="tempo-unit">BPM</span>
-    <button class="btn primary" id="bpmSend">Enviar</button>
-  </div>
-  <div class="head" style="margin-top:7px">
-    <button data-bpm="-" aria-label="Menos 1 BPM">–</button>
-    <div class="read"><b class="mono" id="bpmVal">—</b><i id="bpmRot">BPM</i></div>
-    <button data-bpm="+" aria-label="Mais 1 BPM">+</button>
-    <button id="tap">Tap</button>
-    <button id="repertorioBtn" class="tempo-rep" title="Repertório" aria-label="Abrir repertório">☰</button>
-  </div>
-  <div class="swingBloco" id="swingBox">
-    <div class="swingTopo">
-      <div class="swingEsq">
-        <span class="swingTit">Swing</span>
-        <b class="mono" id="swVal">0%</b>
-        <i id="swRot">reto</i>
-      </div>
-      <div class="swingDir" role="radiogroup" aria-label="Direção do swing: adiantar ou atrasar">
-        <button type="button" data-sw-dir="-1" role="radio" aria-checked="false">◀ Adiantar</button>
-        <button type="button" data-sw-dir="1" role="radio" aria-checked="true" class="cur">Atrasar ▶</button>
-      </div>
-    </div>
-    <div class="swingLinha">
-      <button type="button" class="swPasso" data-sw="-" aria-label="Menos 1% de intensidade">–</button>
-      <div class="swSlimZone" id="swZone"><input type="range" class="swRange" id="swFader" min="0" max="50" step="1" value="0" aria-label="Intensidade do swing em porcentagem"></div>
-      <button type="button" class="swPasso" data-sw="+" aria-label="Mais 1% de intensidade">+</button>
-    </div>
-    <div class="swingRodape">
-      <div class="swingAtalhos">
-        <button type="button" data-sw-pre="0">0%</button>
-        <button type="button" data-sw-pre="5">5%</button>
-        <button type="button" data-sw-pre="20">20%</button>
-        <button type="button" data-sw-pre="33">33%</button>
-      </div>
-      <span id="swEstado">do código</span>
-      <div class="swingAcoes">
-        <button type="button" class="btn primary" id="gravarSwing">Gravar</button>
-        <button type="button" class="btn" id="apagarSwing" style="color:var(--red);border-color:var(--red);background:transparent">Zerar</button>
-      </div>
-    </div>
-    <div class="ritmoLinha" id="ritmoBox">
-      <span class="swingTit">Ritmo no AT/LOOPER</span>
-      <div class="swingDir" id="ritmoChave" role="radiogroup" aria-label="Reconhecimento de ritmo no AT e no LOOPER">
-        <button type="button" data-ritmo="1" role="radio" aria-checked="true" class="cur">Reconhece</button>
-        <button type="button" data-ritmo="0" role="radio" aria-checked="false">Desligado</button>
-      </div>
-      <span id="ritmoEstado">do código (ligado)</span>
-    </div>
-    <p id="swingInfo"></p>
-  </div>
-</section>
-
-<h2 data-rec="disparo">Disparo</h2>
-<section class="fire2" id="fire"></section><!-- v29.4: fire2, os botões redondos como na StompBox (ATÉ A v29.3: class="fire") -->
-<p class="note fireNota">O 8888 larga o metrônomo (ou reseta, com ele tocando) no MN — e no FR, com firmware anterior à v45. No FR da v45 ele é o TAP/Start do slot 2, como o D2. No 00 e no 10, dispara o Pedal 2.</p>
-<p class="note fireNota">OS DISPAROS (página v29.4) ficam como na StompBox: o pedal 2 na ponta esquerda, o slot 3 e o auxiliar dele numa coluna, o slot 4 e o dele na outra, e o pedal 1 na ponta direita. O espaço em volta dos botões redondos rola a página.</p>
-<p class="note fireNota">O HOLD PELA PÁGINA (firmware v62): os botões de disparo (estes, os de baixo dos cartões e os auxiliares) funcionam como o pé no pedal — o som sai quando o dedo desce, e segurar faz o que o hold do pé faz: no MN e no FR, os taps e o último segurado largam (1 s segurado zera); no AT e no LOOPER, com o verde aceso, segurar o último toque larga a volta e grava a camada; um slot em MUTE segurado também larga. Passados os 300 ms o botão mostra SEGURANDO. Quem decide é o pedal, com as mesmas regras do pé. Com firmware anterior à v62, o toque dispara como antes, sem hold. Desde a página v29.1, no SB (onde o pé não tem hold) e na LARGADA do MN o toque manda uma mensagem só, o "Dn" de sempre, e o som sai quando o dedo desce em qualquer firmware; o sampler também toca na descida do dedo. Desde a v29.2 o Sampler é seco: ligado, a página mostra só os cartões, os favoritos e os timbres, sem rolar (desligar volta tudo).</p>
-
 <h2 data-rec="volumetimbre">Volume por timbre</h2>
 <section class="box">
   <div class="pick" id="vPick"></div>
@@ -1575,7 +2291,9 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <button data-v="++" aria-label="Mais 32">+32</button>
     <button class="mono" id="vAsk">V?</button>
   </div>
+<div class="ajudaBox"><details class="ajuda"><summary>como funciona o mix e o smart</summary>   <!-- v32.0: recolhido (ATÉ A v31.1, sempre à mostra) -->
   <p class="note" style="margin-top:6px">MIX E SMART (firmware v59): eles não têm mais volume próprio — cada peça toca no volume dela, que vale pra tudo (sozinha, no mix e no smart). Com um mix ou smart no slot, aparece um fader por peça; o de baixo (🔗) leva as duas juntas, na mesma proporção. Segurar o nome na grade abre os mesmos faders.</p>
+</details></div>
   <!-- v26.3 — OS VOLUMES NO PEDAL (vieram da Cena, ATÉ A v26.2) e a lista dos timbres com o volume fora da tabela -->
   <div class="volFlash">
     <div class="cenaCartaoTit">Volumes fora da tabela</div>
@@ -1590,6 +2308,20 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
       <p class="note">A lista mostra os timbres que a página sabe que estão com o volume diferente da tabela do firmware: os que você mudou por aqui (que vão também na cena) e os que o pedal respondeu nesta conexão. Depois do "Apagar", todos voltam à tabela e a lista fica vazia.</p>
     </details>
   </div>
+</section>
+
+<!-- v32.3 — O MAPA DE PINOS: a placa vista de cima, ou a lista por função. Os dados estão no JavaScript (PINOS), conferidos com os #define do firmware v66.0 -->
+<h2 data-rec="pinos">Mapa de pinos</h2>
+<section class="box pinosBox" id="pinosBox">
+  <div class="pnTopo"><span class="pnVista" id="pnVista" role="radiogroup" aria-label="Como mostrar os pinos"><button type="button" role="radio" data-vista="placa" aria-checked="true">Na placa</button><button type="button" role="radio" data-vista="lista" aria-checked="false">Por função</button></span></div>
+  <div class="pnFiltro" id="pnFiltro"></div>
+  <div class="pnPlaca" id="pnPlaca">
+    <div class="pnPcb" aria-hidden="true"><div class="pnMod"><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M8 34V8h14v18h14V8h14v18h14V8h14v18h14V8"/></svg><div>ESP32-S3<small>N16R8</small></div></div><i class="pnUsb u1"></i><i class="pnUsb u2"></i></div>
+    <div class="pnCol esq" id="pnEsq"></div><div class="pnCol dir" id="pnDir"></div>
+  </div>
+  <div class="pnLista" id="pnLista" hidden></div>
+  <div class="pnDet vazio" id="pnDet" aria-live="polite"></div>
+  <p class="note">Placa vista de cima, com a antena pra cima e as USB embaixo. A posição é a da DevKitC-1 de 44 pinos: numa placa de outra marca, siga o número escrito nela. Ponto laranja: pino em uso com um cuidado. Conferido com o firmware v65.1.</p>
 </section>
 
 <h2 data-rec="cena">Cena</h2>
@@ -1667,7 +2399,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <div class="calibZona" id="calibPele"><div class="calibTit">Pele</div></div>
     <div class="calibZona" id="calibAro"><div class="calibTit">Aro</div></div>
   </div>
-  <div class="calibZona calibTri" id="calibTri"><div class="calibTit">Triângulo (pad com o triângulo)</div></div>
+  <div class="calibZona calibTri" id="calibTri"><div class="calibTit">Triângulo (pad com o TRI D; até o firmware v65.1, com o TRI ABERTO)</div></div>
   <div class="calibReguas">
     <div><div class="calibReguaTit">Pele</div><div class="calibRegua" id="reguaPele"></div><div class="calibReguaTxt" id="batPele"></div></div>
     <div><div class="calibReguaTit">Aro</div><div class="calibRegua" id="reguaAro"></div><div class="calibReguaTxt" id="batAro"></div></div>
@@ -1685,13 +2417,15 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <button class="btn primary" id="calibGravar" style="width:100%;margin-top:9px">Gravar calibração no pedal</button>
   <button class="btn" id="calibApagar" style="width:100%;margin-top:6px;color:var(--red);border-color:var(--red);background:transparent">Voltar aos valores do código</button>
   <p id="calibInfo"></p>
+<div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>   <!-- v32.0: recolhido (ATÉ A v31.1, sempre à mostra) -->
   <p class="note" style="margin-top:8px">Cada número muda no pedal assim que você sai do campo — bata no pad e confira. Mudar não grava: desligou, volta. "Gravar" põe na flash só o que é diferente do código, e vale ao ligar. "Voltar aos valores do código" apaga a calibração gravada e volta aos números do firmware na hora. Gravar e apagar cortam o som por um instante: use entre músicas. Com o firmware v49, o botão <b>PAD</b> aqui em cima ativa e desativa o pad na hora sem reiniciar (em firmwares anteriores, ligue segurando o botão 3 ou entre no modo calibração). O limiar deve ficar abaixo da "mais fraca", senão o começo da régua de volume nunca soa. Precisa do firmware v42.</p>
+</details></div>
 </section>
 
 <!-- v26.1 — O CONSOLE E AJUSTES É A ÚLTIMA SEÇÃO POR PADRÃO (ATÉ A v26.0 ficava entre o Volume por timbre e a Cena).
      A ordem padrão é a deste HTML; quem guardou uma ordem continua com a dela ("Como veio" volta a esta). -->
-<details class="panel">
-  <summary>Console e ajustes</summary>
+<h2 data-rec="console">Console e ajustes</h2>   <!-- v32.3: seção com título, como as outras (ATÉ A v32.2, <details> com o título dentro) -->
+<section class="panel consoleCx">
   <div class="body">
     <p class="statusEco"><span class="dot" id="dotEco"></span><span id="statusEco">Desconectado</span></p>
     <div id="log"></div>
@@ -1741,17 +2475,23 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" id="pinInfo">Firmware v53 ou mais nova: o pedal só obedece depois do PIN. Ele fica só neste celular (fora do arquivo de backup), e a página manda sozinha ao conectar.</p>
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
-    <p class="note versaoNota">StompBox Remote v31.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1)</p>
+    <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
+    <p class="note versaoNota">StompBox Remote v33.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66)</p>
   </div>
-</details>
+</section>
 
 <div id="fimDasSecoes" hidden></div>   <!-- v9.1 — as seções reordenadas ficam antes daqui -->
+<div class="pessoalBox" id="pessoalBox"><p id="pessoalTxt"><b>Esta aba é sua</b>Escolha as seções que você mais usa e a ordem delas. Elas aparecem aqui e continuam também nas abas de sempre.</p><button type="button" class="btn" id="pessoalAbrir">Escolher as seções</button></div>   <!-- v32.2 -->
+<p class="abaVazia" id="abaVazia" hidden>As seções desta aba estão ocultas. Em Ajustes, "mostrar ou organizar" traz de volta.</p>   <!-- v32.0 -->
 <p class="secoesAviso" id="secoesAviso" hidden><span id="secoesAvisoTxt"></span><button type="button" id="secoesAvisoBtn">mostrar ou organizar</button></p>   <!-- v26.0 -->
+<div class="opcaoLinha fimPagina desenhoLinha"><span id="desenhoRot">Desenho da página</span><span class="desenhoBtns" id="desenhoBtns" role="radiogroup" aria-labelledby="desenhoRot"><button type="button" role="radio" data-desenho="classico" aria-checked="true">Clássico</button><button type="button" role="radio" data-desenho="novo" aria-checked="false">Novo</button></span></div>   <!-- v32.1 -->
 <label class="opcaoLinha fimPagina"><input type="checkbox" id="optSemTitulos"> Ocultar os títulos das seções (as fechadas somem; e a ordem e as colunas dos Timbres)</label>   <!-- v26.1 -->
+<label class="opcaoLinha fimPagina"><input type="checkbox" id="optUmaPagina"> Tudo numa página só, sem as abas (como até a v31.1)</label>   <!-- v32.0 -->
 
 <dialog id="secoesDlg">
-  <h3>Seções</h3>
-  <p class="note">Arraste pela alça (≡) ou use as setas. O olho mostra ou oculta a seção (o Console fica sempre: é nele que está este botão). O topo (barra, cartões dos slots e o – / +) fica sempre em cima. A ordem e as ocultas ficam guardadas neste aparelho e vão junto no arquivo de backup.</p>
+  <h3 id="secoesTitulo">Seções</h3>
+  <p class="note" id="secoesNotaPessoal" hidden>O olho põe ou tira a seção da aba Pessoal; ela continua também na aba de sempre. Arraste pela alça (≡) ou use as setas: esta ordem só vale na aba Pessoal. Fica guardado neste aparelho e vai junto no arquivo de backup.</p>   <!-- v32.2 -->
+  <p class="note" id="secoesNota">Arraste pela alça (≡) ou use as setas. O olho mostra ou oculta a seção (o Console fica sempre: é nele que está este botão). O topo (barra, cartões dos slots e o – / +) fica sempre em cima. A ordem e as ocultas ficam guardadas neste aparelho e vão junto no arquivo de backup.</p>
   <div id="secoesLista"></div>
   <div class="dlgbar">
     <button class="btn" id="secoesPadrao">Como veio</button>
@@ -1922,6 +2662,15 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 </div>
 
 <div class="simDoca" id="simDoca" hidden></div>
+<!-- v32.0 — AS ABAS: as mesmas seções de sempre, repartidas em cinco (o JavaScript diz quais em cada uma: ABAS) -->
+<nav class="abas" id="abas" role="tablist" aria-label="Partes da página">
+  <button type="button" role="tab" data-ir="pessoal" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>Pessoal</button>   <!-- v32.2 -->
+  <button type="button" role="tab" data-ir="tocar" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></svg>Tocar</button>
+  <button type="button" role="tab" data-ir="timbres" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Timbres</button>
+  <button type="button" role="tab" data-ir="ritmo" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4h6.8L19 20H5L8.6 4Z"/><path d="M12 15.5 17.5 6.5"/><path d="M6.2 15.5h11.6"/></svg>Ritmo</button>
+  <button type="button" role="tab" data-ir="volume" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><path d="M3.8 14.5h4.4M9.8 8h4.4M15.8 12h4.4" stroke-width="3.6"/></svg>Volume</button>
+  <button type="button" role="tab" data-ir="ajustes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>Ajustes</button>
+</nav>
 
 <script>
 'use strict';
@@ -1938,7 +2687,8 @@ const CAT_PADRAO = [
  'Afoxé','Aro de caixa','Chimbal','Bloco L','Bloco H','Tri aberto','Tri abafado','Maraca',
  'Surdo','Crash 16','Splash 10','Crash 18','Bumbo FSA','Violão B','Violão A','Caixa reverb',
  'Caixa Zezé','Carrilhão 2','Laser Gun','Gun Reload','Chicote','Nextel','Cajón+Cr16','Cajón+Cr18','Cajón+Pand','Blocos S','Triângulo S',
- 'Conga L','Conga H','Conga H M','Conga H Slap','Conga U'   // v27.0 (firmware v60.0): as 4 congas e o CONGA U (o conjunto)
+ 'Conga L','Conga H','Conga H M','Conga H Slap','Conga U',   // v27.0 (firmware v60.0): as 4 congas e o CONGA U (o conjunto)
+ 'Triângulo D','Muffle'   // v33.0 (firmware v66.0): a dinâmica do triângulo no pad, e o que abafa o slot vizinho
 ];
 const SLOT_NAMES = {1:'Pedal 1', 2:'Pedal 2', 3:'Pele', 4:'Aro', 5:'Metrônomo'};
 const SLOT_COLORS = {1:'var(--slot1)', 2:'var(--slot2)', 3:'var(--slot3)', 4:'var(--slot4)'};
@@ -1979,7 +2729,8 @@ function pedirEstadoDeNovo(){
 function pinInfo(txt, erro){ const e = document.getElementById('pinInfo'); if (!e) return; e.textContent = txt; e.style.color = erro ? 'var(--err, #e5484d)' : ''; }
 function abrirCampoPin(){
   const c = document.getElementById('pinBT'); if (!c) return;
-  const d = c.closest('details'); if (d) d.open = true;
+  const hc = document.querySelector('h2[data-rec="console"]'); if (hc.classList.contains('fechado')) hc.click();   // v32.3 (ATÉ A v32.2, abria o <details>)
+  try { mostrarAbaDe(c); } catch(e){}   // v32.0 — o campo mora na aba Ajustes
   try { c.focus(); c.scrollIntoView({ block: 'center' }); } catch(e){}
 }
 function pedirPin(txt){
@@ -2033,6 +2784,23 @@ const ORDEM_V52 = [0, 4, 1, 2, 3, 20, 16, 22, 21, 23, 24, 9, 11, 12, 7, 8, 10, 1
 const VERSAO_MIN_V60 = 60;
 const ORDEM_V60 = [0, 4, 1, 2, 3, 20, 16, 22, 21, 23, 24, 9, 11, 12, 7, 8, 10, 15, 6, 19, 17, 18, 14, 13, 5,
                    25, 28, 27, 26, 29, 35, 36, 37, 38, 32, 31, 30, 33, 34, 39];
+/* v33.0 (firmware v66.0) — O TRI D E O MUFFLE. A ORDEM_EXIBICAO da v66.0: o TRI D (identidade 40) no 39, antes do TRI SMART
+   (que passa ao 40); o CONGA U no 41; o MUFFLE (identidade 41) no 42, o último. TRI D: o triângulo da dinâmica no pad
+   (batida fraca = abafado, forte = aberto; o pedal de zona fecha); fora do pad toca o TRI ABERTO, e o volume é o das duas
+   peças. MUFFLE: sem som; acionado, abafa o que soa no slot vizinho (1 e 2, 3 e 4); não vale no FR, nem no sampler, nem num
+   slot que está na volta, e não tem volume. */
+const VERSAO_MIN_V66 = 66;
+const ORDEM_V66 = [0, 4, 1, 2, 3, 20, 16, 22, 21, 23, 24, 9, 11, 12, 7, 8, 10, 15, 6, 19, 17, 18, 14, 13, 5,
+                   25, 28, 27, 26, 29, 35, 36, 37, 38, 32, 31, 30, 33, 40, 34, 39, 41];
+const ID_TRI_D = 40, ID_MUFFLE = 41, N_MUFFLE = 42;   // a identidade (0-based) dos dois; N_MUFFLE: o número da página (a identidade + 1)
+const NUM_ATE_V65 = 40;                              // quantos timbres tinha o firmware da v60 à v65.1
+function pedalV66(){ try { return versaoPedal >= VERSAO_MIN_V66 - 1e-9; } catch(e){ return false; } }
+// o timbre não tem volume pra ajustar (o 00 MUTE e o MUFFLE)
+const semVolume = n => n === TIMBRE_MUTE_N || n === N_MUFFLE;
+// o slot que o MUFFLE do slot s abafa (o par: 1 e 2, 3 e 4)
+const vizinhoDoSlot = s => ((s - 1) ^ 1) + 1;
+// o timbre só existe no firmware v66 e o pedal conectado é, com certeza, mais velho (e o catálogo dele não o tem)
+function faltaNoPedal(n){ return n > NUM_ATE_V65 && !offline.ativo && versaoPedal > 0 && !pedalV66() && !(catPedal && catPedal.n >= n); }
 let ordemPedal = [], posicaoDe = [];   // posição -> identidade e identidade -> posição (0-based); vazias = a identidade
 let ordemAoVivo = null;                // a ordem que o pedal conectado mandou nas linhas KO (vale até a conexão cair)
 function ordemValida(o){               // uma permutação de 0..n-1
@@ -2055,18 +2823,22 @@ function versaoDaOrdem(){              // a versão desta conexão; sem ela, a d
 }
 // a ordem da StompBox simulada (ela imita a v52.0): a do último catálogo lido de uma v52, senão a embutida
 function ordemFalsa(){
-  return (catPedal && ordemValida(catPedal.ordem) && catPedal.ordem.length === OFF_NUM) ? catPedal.ordem.slice() : ordemComTodos(ORDEM_V60, OFF_NUM);   // v27.0: a da v60
+  return (catPedal && ordemValida(catPedal.ordem) && catPedal.ordem.length === OFF_NUM) ? catPedal.ordem.slice() : ordemComTodos(ORDEM_V66, OFF_NUM);   // v33.0: a da v66 (v27.0: a da v60)
 }
-const offOrdem = p => (p && ordemValida(p.ordem) && p.ordem.length === OFF_NUM) ? p.ordem : ordemComTodos(ORDEM_V60, OFF_NUM);   // v27.0: a da v60
+const offOrdem = p => (p && ordemValida(p.ordem) && p.ordem.length === OFF_NUM) ? p.ordem : ordemComTodos(ORDEM_V66, OFF_NUM);   // v33.0: a da v66 (v27.0: a da v60)
 function ordemQueVale(){
   if (offline.ativo && offline.pedal) return offOrdem(offline.pedal).slice();   // a simulada sabe a dela
   if (ordemValida(ordemAoVivo)) return ordemAoVivo.slice();                       // as linhas KO desta conexão
   const n = OLED_NOMES.length;
   if (!(versaoDaOrdem() >= VERSAO_ORDEM_NOVA)) return ordemComTodos([], n);       // antes da v52: a identidade
-  if (catPedal && ordemValida(catPedal.ordem) && catPedal.ordem.length === catPedal.n) return catPedal.ordem.slice();
-  return ordemComTodos(versaoDaOrdem() >= VERSAO_MIN_V60 ? ORDEM_V60 : ORDEM_V52, n);   // v27.0: a v60 tem a dela
+  const v66 = versaoDaOrdem() >= VERSAO_MIN_V66 - 1e-9;
+  // v33.0 — um catálogo guardado de antes da v66 (40 timbres) não serve pra ela: os números do 39 em diante mudaram
+  if (catPedal && ordemValida(catPedal.ordem) && catPedal.ordem.length === catPedal.n && !(v66 && catPedal.n < ORDEM_V66.length)) return catPedal.ordem.slice();
+  return ordemComTodos(v66 ? ORDEM_V66 : versaoDaOrdem() >= VERSAO_MIN_V60 ? ORDEM_V60 : ORDEM_V52, n);   // v27.0: a v60 tem a dela; v33.0: a v66 também
 }
 function recalcularOrdem(){            // true = mudou (quem chama redesenha)
+  // v33.0 — o pedal é um v66 e as tabelas são as de um catálogo antigo (40 timbres): valem as embutidas, até ler o catálogo de novo
+  if (!offline.ativo && versaoDaOrdem() >= VERSAO_MIN_V66 - 1e-9 && OFF_NUM < ORDEM_V66.length) simuladaComCatalogoEmbutido();
   const o = ordemQueVale();
   if (o.length === ordemPedal.length && o.every((x, k) => x === ordemPedal[k])) return false;
   ordemPedal = o; posicaoDe = [];
@@ -2195,13 +2967,14 @@ const CATEGORIAS_PRONTAS = [
   ['Cajón', [1, 31, 32, 33]],                        // B Cajon e os mix (Cajón+Cr16, +Cr18, +Pand)
   ['Caixas', [10, 24, 25]],                          // Aro de caixa, Caixa reverb, Caixa Zezé
   ['Pratos', [11, 18, 19, 20]],                      // Chimbal, Crash 16, Splash 10, Crash 18
-  ['Triângulo', [14, 15, 35]],                       // Tri aberto, Tri abafado, Triângulo S
+  ['Triângulo', [14, 15, 41, 35]],                   // Tri aberto, Tri abafado, Triângulo D (v33.0), Triângulo S
   ['Pandeirola e chocalhos', [7, 9, 16]],            // Pandeirola, Afoxé, Maraca
   ['Blocos e cowbell', [12, 13, 34, 8]],             // Bloco L, Bloco H, Blocos S, Cowbell
   ['Carrilhões', [6, 26]],                           // Carrilhão, Carrilhão 2
   ['Violão', [22, 23]],                              // Violão B, Violão A
   ['Efeitos', [27, 28, 29, 30]],                     // Laser Gun, Gun Reload, Chicote, Nextel
-  ['Congas', [36, 37, 38, 39, 40]]                   // v27.0: Conga L, H, H M, H Slap e o Conga U
+  ['Congas', [36, 37, 38, 39, 40]],                  // v27.0: Conga L, H, H M, H Slap e o Conga U
+  ['Abafar', [42]]                                   // v33.0: o Muffle
 ];
 function categoriasProntas(){
   const lista = [], mapa = {};
@@ -2406,7 +3179,8 @@ function frTimbreLivre(lado){ return ritmoFR[lado] == null || ritmoFR[lado] === 
 // v23.0 — as PEÇAS de cada mix e smart (identidade 0-based): o "KX" do catálogo do firmware v59, ou estas, que são
 // as do firmware v59 (CAJON+CR16 = CAJON B e CRASH 16; CAJON+CR18; CAJON+PAND; BLOCOS L/H; TRI SMART = abafado e aberto)
 const PECAS_PADRAO = { 30: [0, 17], 31: [0, 19], 32: [0, 6], 33: [11, 12], 34: [14, 13],
-                       39: [35, 37] };   // v27.0 (firmware v60): o volume do CONGA U é o das peças (a CONGA L e a CONGA H M)
+                       39: [35, 37],     // v27.0 (firmware v60): o volume do CONGA U é o das peças (a CONGA L e a CONGA H M)
+                       40: [14, 13] };   // v33.0 (firmware v66): o do TRI D, o do abafado e o do aberto, como no TRI S
 function tabelaPecas(){ try { if (catPedal && catPedal.pecas && Object.keys(catPedal.pecas).length && catPedal.n >= OFF_NUM) return catPedal.pecas; } catch(e){} return PECAS_PADRAO; }   // v27.1: + o tamanho (um catálogo v59 não tem o CONGA U)
 // as peças do timbre i (0-based), só com o firmware v59, que tirou o volume próprio do mix e do smart; null = timbre comum
 function pecasDe(i){ if (!pedalV59()) return null; const p = tabelaPecas()[i]; return (Array.isArray(p) && p.length) ? p : null; }
@@ -2490,7 +3264,8 @@ function avisoStatus(txt, kind, ms){
    como parar sem fechar a página. */
 let timerReconexao = null, cancelouConexao = false;
 function tentandoConectar(){ return wantConnected && !(rx && !offline.ativo) && (reconectando || !!abrindo); }
-function pintarBtnConn(){ $('#btnConn').textContent = (rx && !offline.ativo) ? 'Desconectar' : tentandoConectar() ? 'Cancelar' : 'Conectar'; }
+function pintarBtnConn(){ $('#btnConn').textContent = (rx && !offline.ativo) ? 'Desconectar' : tentandoConectar() ? 'Cancelar' : 'Conectar';
+  $('#btnConn').classList.toggle('quieto', !!(rx && !offline.ativo)); }   // v32.0 — conectada, o botão fica discreto
 function cancelarConexao(){
   wantConnected = false; cancelouConexao = true;
   clearTimeout(timerReconexao); timerReconexao = null; reconectando = false;
@@ -2754,7 +3529,7 @@ function handleLine(line){
     Object.keys(volSabido).forEach(k => { volSabido[k] = OFF_VOL[k - 1] || 256; });   // v26.3 — o pedal voltou todos à tabela
     Object.keys(mesaVolumes).forEach(k => { volSabido[k] = OFF_VOL[k - 1] || 256; });
     renderVolAlterados();
-    if (vpt.timbre != null && vpt.timbre !== TIMBRE_MUTE_N) send('V' + pad(vpt.timbre, 2) + '?');          // relê o painel
+    if (vpt.timbre != null && !semVolume(vpt.timbre)) send('V' + pad(vpt.timbre, 2) + '?');          // relê o painel
     if (volJanela.n != null) send('V' + pad(volJanela.n, 2) + '?');                                     // e a janela do segurar
     return;
   }
@@ -2965,7 +3740,10 @@ function handleLine(line){
     state.slots[s].nm = m[3].trim();
     garanteTamanho(n);
     // v3.14 — é ESTA resposta que confirma a troca pedida
-    if (pendentes[s] && pendentes[s].n === n) resolverPendente(s);
+    if (pendentes[s] && pendentes[s].n === n){
+      resolverPendente(s);
+      if (n === N_MUFFLE && s <= 4) avisoStatus(nomeDoNumero(n) + ' no ' + nomeDoSlot(s) + ': abafa o que soa no ' + nomeDoSlot(vizinhoDoSlot(s)), 'on', 5000);   // v33.0
+    }
     // nos modos 01/11 o "1nn" volta como T5 (metrônomo), não como T1.
     // v4.6 — no FR o slot 1 É o metrônomo: confirma calado (o aviso
     // "Modo metrônomo: …" deixava a bolinha cinza e parecia desconexão)
@@ -3076,8 +3854,22 @@ function pedalV631(){ try { return versaoPedal >= VERSAO_MIN_V631 - 1e-9; } catc
 function timbreDoAux(s){
   const d = state.slots[s]; if (!d || d.n == null) return null;
   if (d.n === TIMBRE_MUTE_N) return TIMBRE_MUTE_N;
+  if (d.n === N_MUFFLE) return N_MUFFLE;   // v33.0 (firmware v66) — o auxiliar do MUFFLE também abafa
   let i = d.n - 1; const cj = conjuntoDe(i); if (cj) i = s === 4 ? cj[1] : cj[0];
-  const N = OLED_NOMES.length || TIMBRES.length;
+  const N = pedalV66() ? (OLED_NOMES.length || TIMBRES.length) : Math.min(NUM_ATE_V65, OLED_NOMES.length || TIMBRES.length);   // v33.0: até a v65.1 o pedal tem 40
+  // v33.0 (firmware v66) — como o proximoTimbreAux: na tabela, pulando o conjunto e o MUFFLE; um smart sai como o 1º passo
+  // dele e o TRI D como o aberto (o auxiliar do TRI D é o abafado, que fecha o triângulo)
+  if (pedalV66()){
+    let v = numVisor(i + 1);
+    for (let k = 0; k < N; k++){
+      v = v % N + 1; const id = idDoVisor(v) - 1;
+      if (conjuntoDe(id) || id === ID_MUFFLE) continue;
+      if (id === ID_TRI_D) return 13 + 1;
+      const pcs = OLED_SMART[id] ? tabelaPecas()[id] : null;
+      return (pcs ? pcs[0] : id) + 1;
+    }
+    return i + 1;
+  }
   if (pedalV631()){   // v30.1 — na tabela: o número do visor seguinte, pulando o conjunto
     let v = numVisor(i + 1);
     for (let k = 0; k < N; k++){ v = v % N + 1; const id = idDoVisor(v); if (!conjuntoDe(id - 1)) return id; }
@@ -3161,6 +3953,29 @@ function ligarDisparo(b, n, antigo){
   b.classList.toggle('pisado', !!d); b.classList.toggle('segurando', !!(d && d.segurando));
 }
 
+/* v32.1 — O NOME GRANDE NOS CARTÕES. O CSS divide a largura do cartão pela largura do nome mais comprido dos quatro (--w, em
+   "em", na letra condensada), e os quatro ficam do mesmo tamanho. Um nome fora do padrão (mais de 3,5 em: um nome inteiro do
+   catálogo) diminui só o cartão dele. As medidas ficam guardadas por texto; quando a letra embutida carrega, mede de novo. */
+function nomeCurtoDoNumero(n){ return OLED_CURTOS[n - 1] || nomeDoNumero(n); }   // o nome curto, o que o pedal manda
+const larguraDoNome = new Map(); let medidorSlots = null;
+function emsDoNome(txt){
+  if (!larguraDoNome.has(txt)){
+    medidorSlots = medidorSlots || document.createElement('canvas').getContext('2d');
+    medidorSlots.font = '700 100px "Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif';
+    larguraDoNome.set(txt, medidorSlots.measureText(txt).width / 100 || 1);
+  }
+  return larguraDoNome.get(txt);
+}
+function medirNomesDosSlots(){
+  const wrap = $('#slots'); if (!wrap) return;
+  let maior = 1;
+  wrap.querySelectorAll('.slot:not(.sampler)').forEach(b => {
+    const w = emsDoNome(b.querySelector(b.classList.contains('ritmo') ? '.num' : '.nm').textContent);
+    if (w > 3.5) b.style.setProperty('--w', w.toFixed(3)); else { b.style.removeProperty('--w'); if (!b.classList.contains('semDado')) maior = Math.max(maior, w); }
+  });
+  wrap.style.setProperty('--w', maior.toFixed(3));
+}
+if (document.fonts && document.fonts.load) document.fonts.load('700 100px "Barlow Condensed"').then(() => { larguraDoNome.clear(); medirNomesDosSlots(); }).catch(() => {});
 function renderSlots(){
   const wrap = $('#slots');
   wrap.innerHTML = '';
@@ -3192,15 +4007,18 @@ function renderSlots(){
     b.classList.toggle('conjElo', parConj && s === 3);
     if (parConj && s === 3){ const elo = document.createElement('span'); elo.className = 'elo'; elo.textContent = '🔗'; elo.title = 'A Pele e o Aro estão em link (o ' + nomeDoNumero(state.slots[3].n) + ')'; elo.setAttribute('aria-hidden', 'true'); b.appendChild(elo); }
     b.querySelector('.num').textContent = p ? pad(numVisor(p.n), 2) : (d.n != null ? pad(numVisor(d.n), 2) : '--');   // v17.0: o número do visor
-    b.querySelector('.nm').textContent = p ? 'aguardando o pedal…'
+    // v32.1 — o nome é o que aparece grande: no pedido que espera o pedal, o do timbre pedido, apagado (ATÉ A v32.0: 'aguardando o pedal…')
+    b.querySelector('.nm').textContent = p ? (p.n === TIMBRE_MUTE_N ? 'MUTE' : nomeCurtoDoNumero(p.n))
       : mudo ? 'MUTE'
       : (d.nm || (d.n ? (TIMBRES[d.n-1] || '') : 'sem leitura'));
+    if (p) b.title = 'Aguardando o pedal…';   // v32.1
+    b.classList.toggle('semDado', !p && !mudo && !d.nm && !d.n);   // v32.1 — "sem leitura", em letra menor
     // v23.0 — FR do firmware v59: o cartão 1 e o 2 mostram o RITMO; o 3 e o 4, cinza fora do RETO, dizem por quê
     if (frRitmo() && s <= 2){
       const pr = pendRitmo[s], r = pr ? pr.r : d.ritmo;
-      b.classList.add('ritmo'); b.classList.toggle('pend', !!pr);
+      b.classList.add('ritmo'); b.classList.toggle('pend', !!pr); b.classList.remove('semDado');   // v32.1
       b.querySelector('.num').textContent = r != null ? RITMOS_FR[r] : '--';
-      b.querySelector('.nm').textContent = pr ? 'aguardando o pedal…' : 'pedal ' + s;
+      b.querySelector('.nm').textContent = pr ? 'aguarde…' : 'pedal ' + s;   // v32.1 (ATÉ A v32.0: 'aguardando o pedal…', que não cabia)
     } else if (frRitmo() && !vale){
       b.title = 'No ' + RITMOS_FR[ritmoFR[s - 2]] + ' o timbre é o do ritmo — no RETO dá pra trocar';
     }
@@ -3261,6 +4079,7 @@ function renderSlots(){
   sb.querySelector('.nm').textContent = modoSampler ? 'toque num nome' : 'desligado';
   sb.onclick = () => { modoSampler = !modoSampler; renderSlots(); renderGrid(); };
   wrap.appendChild(sb);
+  medirNomesDosSlots();   // v32.1 — o tamanho do nome grande
 
   // Slot 5 (metrônomo) fica fora da linha fixa — só leitura, não navega/seleciona.
   const metro = $('#slotMetro'), d5 = state.slots[5], d6 = state.slots[6];
@@ -3381,6 +4200,11 @@ function pedirSubmodo(sinal){
 }
 
 // Botão de um timbre (índice 0-based em TIMBRES) — usado na grade e na barra de favoritos.
+// v32.0 — a marca do canto (os slots que já usam o timbre): cada número na cor do slot dele. O texto continua "34".
+function marcarSlots(tag, slots){
+  tag.textContent = '';
+  slots.forEach(s => { const i = document.createElement('i'); i.className = 's' + s; i.textContent = s; tag.appendChild(i); });
+}
 function criarBotaoTimbre(i){
   const cjB = conjuntoDe(i);   // v27.0 — o CONGA U: só na Pele e no Aro (nem no sampler); nos outros, apagado e com o porquê
   if (cjB && !modoSampler && modoPedal === '11') return criarBotaoConjunto(i, cjB);   // v29.5: + !modoSampler (no Sampler ele é um som como os outros)
@@ -3388,6 +4212,12 @@ function criarBotaoTimbre(i){
   //   // v28.0: só no FR ele fica apagado (até a v27.1: fora da Pele e do Aro)
   const n = i + 1, nome = TIMBRES[i];
   const b = document.createElement('button');
+  if (i === ID_MUFFLE && (modoSampler || modoPedal === '01' || modoPedal === '11')){   // v33.0 — sem som e sem slot pra abafar: só de enfeite, como o 00 MUTE
+    b.className = 'tim muffle enfeite'; b.disabled = true; b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = '<span class="n mono"></span><span class="t"></span>';
+    b.querySelector('.n').textContent = pad(numVisor(n), 2); b.querySelector('.t').textContent = nome;
+    return b;
+  }
   if (modoSampler){
     // v3.17 — no sampler, o balão é só um "botão de som": sem marca de slot
     b.className = 'tim';
@@ -3410,11 +4240,13 @@ function criarBotaoTimbre(i){
   b.innerHTML = '<span class="n mono"></span><span class="t"></span>';
   b.querySelector('.n').textContent = pad(numVisor(n), 2);   // v17.0: o número do visor
   b.querySelector('.t').textContent = nome;
+  if (i === ID_MUFFLE){ b.classList.add('muffle'); b.title = nome + ': sem som. Acionado, abafa o que soa no slot vizinho (o 1 e o 2 são par, o 3 e o 4 também)'; }   // v33.0
+  if (faltaNoPedal(n)) b.classList.add('semPedal');   // v33.0
   if (cjB) b.classList.add('conj');   // v28.0 — o CONGA U: a borda tracejada continua dizendo "conjunto"
   const outros = [1,2,3,4].filter(s => s !== ativo && slotVale(s) && dadosDoSlot(s).n === n);   // v10.0: dadosDoSlot (no FR, o T5 e o T6)
   if (outros.length){
     const tag = document.createElement('span');
-    tag.className = 'badge mono'; tag.textContent = outros.join('');
+    tag.className = 'badge mono'; marcarSlots(tag, outros);   // v32.0 (era tag.textContent = outros.join(''))
     b.appendChild(tag);
   }
   b.onclick = () => {
@@ -3451,6 +4283,7 @@ function ligarSegurar(b, n){
 
 function abrirVolumeTimbre(n){
   if (n === TIMBRE_MUTE_N) return;
+  if (n === N_MUFFLE){ avisoStatus(nomeDoNumero(n) + ' não tem volume: ele não toca, só abafa o slot vizinho', '', 4500); return; }   // v33.0
   volJanela.n = n; volJanela.vol = null;
   volJanela.pecas = montarPecas(n); renderFadersPecas($('#volGrupo'), 'vol', volJanela.pecas);   // v23.0 — mix e smart
   $('#volTitulo').textContent = pad(numVisor(n), 2) + ' ' + nomeDoNumero(n);
@@ -3781,6 +4614,7 @@ function renderFireAmostra(){
     : 'Tocar de novo ' + pad(numVisor(ultimaAmostra), 2) + ' ' + nomeDoNumero(ultimaAmostra));
 }
 function tocarAmostra(n, botao){
+  if (n === N_MUFFLE) return;   // v33.0 — o MUFFLE não é um som ("A42" dá ERR)
   if (!rx){ avisoStatus('Sem conexão — nada enviado', 'err'); return; }
   send('A' + pad(n, 2));
   if (ultimaAmostra !== n){ ultimaAmostra = n; renderFireAmostra(); }   // v3.20
@@ -3819,12 +4653,15 @@ function pedirTimbre(s, n){
     if (!frTimbreLivre(s - 2)){ avisoTimbreDoRitmo(s - 2); return; }
   }
   if (!slotVale(s)) return;   // v4.6
+  if (faltaNoPedal(n)){ avisoStatus(nomeDoNumero(n) + ' precisa do firmware v66.0 no pedal (o dele é o v' + versaoPedalTxt + ')', '', 5000); return; }   // v33.0
+  if (n === N_MUFFLE && modoPedal === '11'){ avisoStatus(nomeDoNumero(n) + ' não vale no FR: lá o timbre é o som do metrônomo', '', 4500); return; }   // v33.0
   // v31.0 — UM SLOT QUE ESTÁ NA VOLTA, com ela tocando: com o firmware v64.0 o pedal troca o som dele (e das notas
   // dele, no lugar, sem parar); o MUTE (calar é o + e o −) e o CONGA U ali, não. Com firmware anterior, nada troca:
   // a página explica e não manda (ATÉ A v30.2 mandava e, sem a resposta, avisava que o pedal não trocou).
   if (modoPedal === '10' && loopTocando() && loop.slots[s - 1]){
     if (!pedalV64()){ avisoStatus(nomeDoSlot(s) + ' está na volta: trocar o timbre dele tocando precisa do firmware v64', '', 5000); return; }
     if (n === TIMBRE_MUTE_N){ avisoStatus(nomeDoSlot(s) + ' está na volta: pra silenciar, use o + ou o − (cala e traz de volta)', '', 5000); return; }
+    if (n === N_MUFFLE){ avisoStatus('O ' + nomeDoNumero(n) + ' não entra num slot que está na volta (ele só abafa o que você toca ao vivo)', '', 5000); return; }   // v33.0
     const atual = (state.slots[s] || {}).n;
     if (conjuntoDe(n - 1) || (atual != null && atual !== TIMBRE_MUTE_N && conjuntoDe(atual - 1))){
       avisoStatus('O CONGA U não entra nem sai de um slot que está na volta', '', 5000); return; }
@@ -3928,7 +4765,7 @@ function criarBotaoConjunto(i, cj){
   b.title = TIMBRES[i] + ': põe o ' + pad(numVisor(cj[0] + 1), 2) + ' ' + nomeDoNumero(cj[0] + 1) + ' na Pele (slot 3) e o ' +
             pad(numVisor(cj[1] + 1), 2) + ' ' + nomeDoNumero(cj[1] + 1) + ' no Aro (slot 4)';
   if (!modoSampler && state.slots[3] && state.slots[4] && state.slots[3].n === cj[0] + 1 && state.slots[4].n === cj[1] + 1 && modoPedal !== '11'){
-    const tag = document.createElement('span'); tag.className = 'badge mono'; tag.textContent = '34'; b.appendChild(tag);
+    const tag = document.createElement('span'); tag.className = 'badge mono'; marcarSlots(tag, [3, 4]); b.appendChild(tag);
   }
   b.onclick = () => {
     if (b.dataset.segurou){ b.dataset.segurou = ''; return; }
@@ -3949,7 +4786,7 @@ function criarBotaoConjunto(i, cj){
    trava a página; desligar devolve a rolagem. A grade fica com a altura que sobra embaixo dos favoritos; as linhas
    dividem essa altura. Com as colunas escolhidas, se a linha ficar mais baixa que SAMPLER_SECO_MIN_PX, a grade ganha
    colunas (até 6). A ordem é a escolhida (Índice, A–Z, Minha ordem ou Categoria, sem os nomes das categorias). */
-const SAMPLER_SECO_MIN_PX = 38;
+const SAMPLER_SECO_MIN_PX = 38, SAMPLER_SECO_MIN_PX_NOVO = 40;   // v32.1: no desenho novo o topo é outro: 360 x 700 continua em 5 colunas com o número
 let samplerSecoAtivo = false, samplerSecoRolagem = 0;
 function samplerSecoTrocar(liga){
   if (liga === samplerSecoAtivo) return;
@@ -3975,7 +4812,7 @@ function ajustarSamplerSeco(){
   const alto = Math.max(120, Math.floor(window.innerHeight - g.getBoundingClientRect().top - 6));
   const gap = parseFloat(getComputedStyle(g).rowGap) || 6;
   let c = Math.max(2, base), linhas = Math.ceil(n / c);
-  while (c < 6 && (alto - gap * (linhas - 1)) / linhas < SAMPLER_SECO_MIN_PX){ c++; linhas = Math.ceil(n / c); }
+  while (c < 6 && (alto - gap * (linhas - 1)) / linhas < (desenhoNovo() ? SAMPLER_SECO_MIN_PX_NOVO : SAMPLER_SECO_MIN_PX)){ c++; linhas = Math.ceil(n / c); }
   g.style.setProperty('--cols', c);
   g.style.gridTemplateRows = 'repeat(' + linhas + ', minmax(0, 1fr))';
   g.style.height = alto + 'px';
@@ -4021,7 +4858,7 @@ function renderGradeRitmos(wrap, lado){
     b.innerHTML = '<span class="n mono"></span><span class="t"></span>';
     b.querySelector('.n').textContent = String(r);
     b.querySelector('.t').textContent = nome;
-    if (outro === r){ const tag = document.createElement('span'); tag.className = 'badge mono'; tag.textContent = lado === 1 ? '2' : '1'; b.appendChild(tag); }
+    if (outro === r){ const tag = document.createElement('span'); tag.className = 'badge mono'; marcarSlots(tag, [lado === 1 ? 2 : 1]); b.appendChild(tag); }
     b.onclick = () => pedirRitmo(lado, r);
     wrap.appendChild(b);
   });
@@ -4051,7 +4888,7 @@ function criarBotaoMute(){
     .filter(s => s !== state.active && s !== 5 && s !== 6 && state.slots[s].n === n);   // v10.0: nem o T6 (slot 2 do FR)
   if (outros.length){
     const tag = document.createElement('span');
-    tag.className = 'badge mono'; tag.textContent = outros.join('');
+    tag.className = 'badge mono'; marcarSlots(tag, outros);   // v32.0 (era tag.textContent = outros.join(''))
     b.appendChild(tag);
   }
   b.onclick = () => pedirTimbre(state.active, n);
@@ -4153,6 +4990,7 @@ function renderVpt(){
     $('#vLabel').textContent =
         !vpt.slot                          ? 'Escolha um slot — a página pergunta o volume ao pedal'
       : vpt.timbre === TIMBRE_MUTE_N       ? nomeSlot + ' está em MUTE — sem volume pra ajustar'
+      : vpt.timbre === N_MUFFLE            ? nomeSlot + ' está no MUFFLE — sem volume pra ajustar'   // v33.0
       : vpt.timbre == null                 ? nomeSlot + ' sem leitura — conecte e espere o cartão'
       : vpt.semResposta                    ? 'Sem resposta — o volume por timbre precisa do firmware v34'
       :                                      'Lendo o volume do ' + pad(numVisor(vpt.timbre), 2) + '…';
@@ -4202,6 +5040,7 @@ function renderFire(){
       nm.textContent = fn && fn.nome ? fn.nome : ((d && d.n != null) ? nomeDoNumero(d.n) : '—');
       sl.textContent = fn && fn.para ? (slotCalado(n === 1 && oneVale() ? one.slot : n) ? '■ calado · para tudo' : '■ na volta · para tudo')   // v30.0: calado
                      : fn && fn.det ? fn.det : (desvio ? nomeDoSlot(1) + ' → ' + SLOT_NAMES[one.slot] : nomeDoSlot(n));
+      if (fn && !fn.para && !fn.nome && !fn.det && d && d.n === N_MUFFLE) sl.textContent = 'abafa: ' + nomeDoSlot(vizinhoDoSlot(desvio ? one.slot : n));   // v33.0 — o MUFFLE diz quem ele corta
       b.textContent = fn && fn.para ? '■' : String(n);
       b.classList.toggle('para', !!(fn && fn.para)); it.classList.toggle('para', !!(fn && fn.para));
       b.setAttribute('aria-label', fn && fn.para ? 'Parar a volta: ' + (SLOT_NAMES[n] || 'slot ' + n) + ' está nela'
@@ -4211,7 +5050,7 @@ function renderFire(){
       const s = n - 2, id = timbreDoAux(s);
       vale = pedalV61() && modoPedal !== '01' && modoPedal !== '11';
       nm.textContent = id == null ? '—' : id === TIMBRE_MUTE_N ? 'MUTE' : nomeDoNumero(id);
-      sl.textContent = 'Aux ' + s + ' · ' + SLOT_NAMES[s];
+      sl.textContent = id === N_MUFFLE ? 'abafa: ' + nomeDoSlot(vizinhoDoSlot(s)) : 'Aux ' + s + ' · ' + SLOT_NAMES[s];   // v33.0: + o MUFFLE
       b.textContent = 'A' + s;
       b.title = pedalV61() ? 'Dispara o auxiliar ' + s + ' ("D' + n + '")' : 'Os auxiliares pela página precisam do firmware v61';
       b.setAttribute('aria-label', 'Auxiliar ' + s + ' de ' + SLOT_NAMES[s] + ' (' + nm.textContent + ')');
@@ -4310,7 +5149,7 @@ function lerVolume(s){
   vpt.pecas = montarPecas(vpt.timbre); if (vpt.pecas) vpt.nome = nomeDoNumero(vpt.timbre);   // v23.0 — mix e smart (firmware v59)
   clearTimeout(vptTimer);
   renderVpt();
-  if (vpt.timbre == null || vpt.timbre === TIMBRE_MUTE_N) return;   // sem leitura, ou MUTE
+  if (vpt.timbre == null || semVolume(vpt.timbre)) return;   // sem leitura, ou MUTE (v33.0: ou o MUFFLE)
   pedirVolume(vpt.timbre);
 }
 function pedirVolume(n){
@@ -4321,7 +5160,7 @@ function pedirVolume(n){
   }, 1500);
 }
 function definirVolume(v){
-  if (vpt.timbre == null || vpt.timbre === TIMBRE_MUTE_N || vpt.vol == null) return;
+  if (vpt.timbre == null || semVolume(vpt.timbre) || vpt.vol == null) return;   // v33.0: semVolume
   if (vpt.pecas){ enviarVolumeGrupo(vpt.timbre, v, vpt.pecas); return; }   // v23.0 — o link do mix/smart
   enviarVolumeTimbre(vpt.timbre, v);
 }
@@ -4705,7 +5544,7 @@ async function carregarCena(){
   // v31.1 — os motivos (ATÉ A v31.0: " (slots só trocam no modo 00)", que não é mais verdade desde o LOOPER)
   const modoTxt = modoPedal === '01' ? 'MN' : 'FR';
   if (falhas.length){
-    avisoStatus('Cena carregada, menos: ' + falhas.join(', ') + (!rx ? ' (a conexão caiu)' : slotFalhou && loopTocando() ? ' (com a volta tocando, o MUTE e o CONGA U não entram num slot dela)' : '') +
+    avisoStatus('Cena carregada, menos: ' + falhas.join(', ') + (!rx ? ' (a conexão caiu)' : slotFalhou && loopTocando() ? ' (com a volta tocando, o MUTE, o MUFFLE e o CONGA U não entram num slot dela)' : '') +
                 (semSlots ? '. Os timbres dos 4 slots só carregam no SB, no AT ou no LOOPER' : ''), 'err', 8000);
   } else if (semSlots){
     avisoStatus((total ? 'Volumes da cena carregados. Os' : 'Nada foi carregado: os') + ' timbres dos 4 slots só carregam no SB, no AT ou no LOOPER, e o pedal está no ' + modoTxt, '', 8000);
@@ -4777,7 +5616,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v31.1';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v33.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -4844,6 +5683,11 @@ function lerArquivoTexto(arquivo){
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(r.error); r.readAsText(arquivo); });
 }
 function recarregarPagina(){ location.reload(); }
+// v32.2 — ATUALIZAR A PÁGINA (Console e ajustes): o que o puxar pra baixo fazia. Com o pedal conectado, pergunta antes: recarregar desconecta
+$('#atualizarPagina').onclick = () => {
+  if (rx && !offline.ativo && !confirm('Atualizar a página?\n\nO Bluetooth desconecta; depois é só tocar em Conectar. O pedal continua tocando.')) return;
+  recarregarPagina();
+};
 function backupRecusado(msg){ renderBackupInfo(msg, 'err'); avisoStatus(msg, 'err', 6000); }
 async function restaurarDoArquivo(arquivo){
   let p = null;
@@ -4904,7 +5748,7 @@ document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
   definirVolume(vpt.vol + passo);
 });
 $('#mAsk').onclick = () => send('M?');
-$('#vAsk').onclick = () => { if (vpt.timbre != null && vpt.timbre !== TIMBRE_MUTE_N) pedirVolume(vpt.timbre); };
+$('#vAsk').onclick = () => { if (vpt.timbre != null && !semVolume(vpt.timbre)) pedirVolume(vpt.timbre); };   // v33.0: semVolume (o MUTE e o MUFFLE)
 $('#mMute').onclick = alternarMuteGeral;   // v3.15
 $('#tap').onclick = tap;
 const bpmInput = $('#bpmInput');
@@ -5406,12 +6250,13 @@ function pintarFader(id){
   const slim = el.closest('.swSlimZone');
   if (slim){
     slim.style.setProperty('--sw-p', p.toFixed(4));
-    slim.style.setProperty('--sw-cor', (typeof swing !== 'undefined' && swing.dir < 0) ? '#ffb347' : '#5aa9e6');
+    slim.style.setProperty('--sw-cor', (typeof swing !== 'undefined' && swing.dir < 0) ? '#ffb347' : '#5aa9e6');   // (no desenho novo a barra é neutra)
     return;
   }
   const zone = el.closest('.fader-zone');
   if (!zone) return;
   zone.style.setProperty('--level', (p * 100) + '%');
+  zone.style.setProperty('--p', p.toFixed(4));   // v32.0 — a barra cheia vai até o meio da alça
   zone.style.setProperty('--level-alpha', Math.max(.06, .16 + p * .22));
 }
 ['mFader','vFader','volFader','swFader','vgFader'].forEach(id => {   // v3.18: + a janela do segurar; v26.0: + a do volume geral
@@ -5429,16 +6274,16 @@ function pintarFader(id){
    gesto (pointercancel), o valor volta ao de antes e nada é enviado.
    Os eventos 'input' e 'change' do input continuam sendo os de sempre, então
    o resto da página não precisou mudar. */
-const ALCA_LARGURA = 25;   // a largura da alça no CSS (::-webkit-slider-thumb)
+const ALCA_LARGURA = 25, ALCA_LARGURA_NOVO = 30;   // a largura da alça no CSS (::-webkit-slider-thumb), no clássico e no desenho novo (v32.1)
 const ALCA_PEGA_PX = 26;   // distância do centro da alça que ainda conta como pegar
-function faderSoPelaAlca(input, largAlca){
-  const alcaW = largAlca || ALCA_LARGURA;
+function faderSoPelaAlca(input, largAlca, largAlcaNovo){   // v32.1 — a largura no clássico e a no desenho novo
   const zona = input.closest('.fader-zone, .swSlimZone');
   if (!zona) return;
   let arrasto = null;
   const faixa = () => ({ min: +input.min, max: +input.max, passo: +input.step || 1 });
   zona.addEventListener('pointerdown', e => {
     if (input.disabled || arrasto) return;
+    const alcaW = desenhoNovo() ? (largAlcaNovo || ALCA_LARGURA_NOVO) : (largAlca || ALCA_LARGURA);   // v32.1: na hora do toque (o desenho pode mudar)
     const r = input.getBoundingClientRect(), f = faixa();
     const util = r.width - alcaW;
     const xAlca = r.left + alcaW / 2 + util * ((+input.value - f.min) / (f.max - f.min));
@@ -5543,9 +6388,11 @@ faderSoPelaAlca($('#volFader'));   // v3.18
 const OLED_FONTE_CLASSICA = 'AAAAAAA+W09bPj5rT2s+HD58PhwYPH48GBxXfVccHF5/XhwAGDwYAP/nw+f/ABgkGAD/59vn/zBIOgYOJil5KSZAfwUFB0B/BSU/WjznPFp/PhwcCAgcHD5/FCJ/IhRfXwBfXwYJfwF/AGaJlWpgYGBgYJSi/6KUCAR+BAgQIH4gEAgIKhwICBwqCAgeEBAQEAweDB4MMDg+ODAGDj4OBgAAAAAAAABfAAAABwAHABR/FH8UJCp/KhIjEwhkYjZJViBQAAgHAwAAHCJBAABBIhwAKhx/HCoICD4ICACAcDAACAgICAgAAGBgACAQCAQCPlFJRT4AQn9AAHJJSUlGIUFJTTMYFBJ/ECdFRUU5PEpJSTFBIREJBzZJSUk2RklJKR4AABQAAABANAAAAAgUIkEUFBQUFABBIhQIAgFZCQY+QV1ZTnwSERJ8f0lJSTY+QUFBIn9BQUE+f0lJSUF/CQkJAT5BQVFzfwgICH8AQX9BACBAQT8BfwgUIkF/QEBAQH8CHAJ/fwQIEH8+QUFBPn8JCQkGPkFRIV5/CRkpRiZJSUkyAwF/AQM/QEBAPx8gQCAfP0A4QD9jFAgUYwMEeAQDYVlJTUMAf0FBQQIECBAgAEFBQX8EAgECBEBAQEBAAAMHCAAgVFR4QH8oREQ4OERERCg4REQofzhUVFQYAAh+CQIYpKSceH8IBAR4AER9QAAgQEA9AH8QKEQAAEF/QAB8BHgEeHwIBAR4OERERDj8GCQkGBgkJBj8fAgEBAhIVFRUJAQEP0QkPEBAIHwcIEAgHDxAMEA8RCgQKERMkJCQfERkVExEAAg2QQAAAHcAAABBNggAAgECBAI8JiMmPB6hoWESOkBAIHo4VFRVWSFVVXlBIlRUeEIhVVR4QCBUVXlADB5SchI5VVVVWTlUVFRZOVVUVFgAAEV8QQACRX1CAAFFfEB9EhESffAoJSjwfFRVRQAgVFR8VHwKCX9JMklJSTI6REREOjJKSEgwOkFBIXo6QkAgeACdoKB9PUJCQj09QEBAPTwk/yQkSH5JQ2YrL/wvK/8JKfYgwIh+CQMgVFR5QQAARH1BMEhISjI4QEAiegB6CgpyfQ0ZMX0mKSkvKCYpKSkmMEhNQCA4CAgICAgICAg4LxDIrLovECg0+gAAewAACBQqFCIiFCoUCFUAVQBVqlWqVar/Vf9V/wAAAP8AEBAQ/wAUFBT/ABAQ/wD/EBDwEPAUFBT8ABQU9wD/AAD/AP8UFPQE/BQUFxAfEBAfEB8UFBQfABAQEPAAAAAAHxAQEBAfEBAQEPAQAAAA/xAQEBAQEBAQEP8QAAAA/xQAAP8A/wAAHxAXAAD8BPQUFBcQFxQU9AT0AAD/APcUFBQUFBQU9wD3FBQUFxQQEB8QHxQUFPQUEBDwEPAAAB8QHwAAAB8UAAAA/BQAAPAQ8BAQ/xD/FBQU/xQQEBAfAAAAAPAQ///////w8PDw8P///wAAAAAA//8PDw8PDzhERDhE/EpKSjR+AgIGBgJ+An4CY1VJQWM4REQ8BEB+IB4gBgJ+AgKZpeelmRwqSSocTHIBckwwSk1NMDBIeEgwvGJaRj0+SUlJAH4BAQF+KioqKipERF9EREBRSkRAQERKUUAAAP8BA+CA/wAACAhrawg2EjYkNgYPCQ8GAAAYGAAAABAQADBA/wEBAB8BAR4AGR0XEgA8PDw8AAAAAAA=';
 const OLED_SLOT13 = { bitmap: '/+PAmZASFv8kJP7+SEgQT/TT48Xf4QQwizNkbQegScFISRkiPBh8YGBx29/O7nvgLW22zZDJtttvYBBXzNxAGBgY//8YGBj+/PATIiZEyDD7Nmz58+b88PLDDDDDP/xz+MMMYxj/8HPww3nww9/gOHHizZ//jBj/DD6cMPf4GPuGD92z5uzw/DHGGMMcYDP883/8883wM+zzz/fDn+DwPPA/gAEPPODwPAcB/wAA/4DgPAcPOOCAZ8YzOYBjAB4YZAp5kmyZLn7AGEPwHA8NhsNzGfzHwYD9nx/v2PH//Bj/jgwYMGB+fP7Ox8PDw8f+/P8MP/8MP/z/DD//DDDAHH7iwMDPw8N/PsPDw///w8PDw///wDMzMzMz/MfM2PDw+NzOx8MMMMMMP/zj/P8/X9/3fN8HwcDj4/PT28vPx8cYfufDw8PDw/58/Z8eP/8wYMAYfufDw8PDw/58Dgb8zs7M+NzOxsc5+xYPj4OH/fj/GBgYGBgYGBjHjx48ePG/fOOxmM5jYbD4OBwAznnPKeU/vPec845xwMbZscOPm2PG42Y+PBwYGBgY/hhwwww4f/7/zMzMzP/ERGIjEf2222/wcWhA/ND6M//PfsDBgwfu+PHj7fg91jhh08AMMN/PPPP98DzNn/YMT4A72f+xjGMAfzzzz/fD/cDDDD/vPPPPMPP/8Gw22238wYMGbZ48fN2c///w//u8zzPM8zzM/7zzzzzAPGZm52Z+PP3fHjx9v2DBgH8888/3wwww//GMYwD+cfHP4GM/9jGPOM8888/3wMbNm2PHBgDZ7vd6tXO5nM9njHtswMbNmWPHBgxw4P/M7n/gHPMMM88MMMOH////wOPDDDDxzDDDPPue', glifos: [[0,0,0,4,0,0],[0,2,9,5,2,-10],[3,4,3,6,1,-10],[5,8,9,10,1,-10],[14,6,12,8,1,-10],[23,11,10,12,0,-10],[37,8,10,10,1,-10],[47,1,3,4,1,-10],[48,3,12,5,1,-10],[53,3,12,5,1,-10],[58,6,6,6,0,-10],[63,8,8,10,1,-9],[71,2,4,4,1,-3],[72,3,2,5,1,-5],[73,2,2,4,1,-3],[74,4,10,4,0,-10],[79,7,10,8,1,-10],[88,6,9,8,1,-10],[95,6,10,8,1,-10],[103,6,10,8,1,-10],[111,7,9,8,1,-10],[119,6,9,8,1,-10],[126,7,10,8,1,-10],[135,6,9,8,1,-10],[142,6,10,8,1,-10],[150,6,10,8,1,-10],[158,2,7,5,1,-8],[160,2,9,5,1,-8],[163,8,8,10,1,-8],[171,8,4,10,1,-7],[175,8,8,10,1,-8],[183,5,10,7,1,-10],[190,10,11,12,1,-10],[204,9,9,9,0,-10],[215,7,9,9,1,-10],[223,7,10,9,1,-10],[232,8,9,10,1,-10],[241,6,9,8,1,-10],[248,6,9,8,1,-10],[255,8,10,10,1,-10],[265,8,9,10,1,-10],[274,2,9,4,1,-10],[277,4,12,4,-1,-10],[283,8,9,9,1,-10],[292,6,9,7,1,-10],[299,10,9,12,1,-10],[311,8,9,10,1,-10],[320,8,10,10,1,-10],[330,7,9,9,1,-10],[338,8,12,10,1,-10],[350,8,9,9,1,-10],[359,7,10,8,1,-10],[368,8,9,8,0,-10],[377,7,9,10,1,-10],[385,9,9,9,0,-10],[396,11,9,13,1,-10],[409,7,9,9,1,-10],[417,8,9,8,-1,-10],[426,7,9,8,1,-10],[434,4,12,5,1,-10],[440,4,10,4,0,-10],[445,3,12,5,1,-10],[450,6,3,10,2,-10],[453,6,1,6,0,2],[454,2,2,6,1,-11],[455,6,7,8,1,-8],[461,7,10,8,1,-10],[470,6,7,7,0,-8],[476,6,10,8,1,-10],[484,7,7,8,0,-8],[491,5,10,5,0,-10],[498,6,10,8,1,-8],[506,6,10,8,1,-10],[514,2,10,4,1,-10],[517,3,13,4,-1,-10],[522,7,10,8,1,-10],[531,2,10,4,1,-10],[534,10,7,12,1,-8],[543,6,7,8,1,-8],[549,8,7,8,0,-8],[556,7,10,8,1,-8],[565,6,10,8,1,-8],[573,5,7,6,1,-8],[578,5,7,7,1,-8],[583,5,9,6,0,-10],[589,6,7,8,1,-8],[595,7,7,8,0,-8],[602,9,7,11,1,-8],[610,6,7,8,1,-8],[616,7,10,8,0,-8],[625,5,7,7,1,-8],[630,6,12,8,1,-10],[639,2,13,4,1,-10],[643,6,12,8,1,-10],[652,8,2,10,1,-6]], primeiro: 32, ultimo: 126, avanco: 15 };
 const OLED_NOMES = ["CAJON B", "BUMBO 24", "BUMBO 22", "BUMBO 20", "BUMBO 808", "CARRILHAO", "PANDEIROLA", "COWBELL", "AFOXE", "ARO DE CAIXA", "CHIMBAL", "BLOCO L", "BLOCO H", "TRI ABERTO", "TRI ABAFADO", "MARACA", "SURDO", "CRASH 16", "SPLASH 10", "CRASH 18", "BUMBO FSA", "VIOLAO B", "VIOLAO A", "CAIXA REVERB", "CAIXA ZEZE", "CARRILHAO 2", "LASER GUN", "GUN RELOAD", "CHICOTE", "NEXTEL", "CAJON+CR16", "CAJON+CR18", "CAJON+PAND", "BLOCOS L/H", "TRI SMART",
-                    "CONGA L", "CONGA H", "CONGA H M", "CONGA H SLAP", "CONGA U"];   // v27.0: o CATALOGO do firmware v60.0
+                    "CONGA L", "CONGA H", "CONGA H M", "CONGA H SLAP", "CONGA U",   // v27.0: o CATALOGO do firmware v60.0
+                    "TRI D", "MUFFLE"];   // v33.0: + os do firmware v66.0
 const OLED_CURTOS = ["CAJON B", "BB 24", "BB 22", "BB 20", "BE 808", "CARRILL", "PANDEIL", "COWBELL", "AFOX3", "ARO CX", "CHIMBAL", "BLOCO L", "BLOCO H", "TRI ABE", "TRI ABA", "MARACA", "SURDO", "CRASH16", "SPLAS10", "CRASH18", "B FSA", "VIOL B", "VIOL A", "CX REV", "CX ZEZE", "CARRIL2", "LASER", "RELOAD", "CHICOTE", "NEXTEL", "CAJ+C16", "CAJ+C18", "CAJ+PAN", "BLOCOS", "TRI S",
-                     "CONGA L", "CONGA H", "CONG HM", "CG SLAP", "CONGA U"];   // v27.0
+                     "CONGA L", "CONGA H", "CONG HM", "CG SLAP", "CONGA U",   // v27.0
+                     "TRI D", "MUFFLE"];   // v33.0
 /* ---------- v5.0 — SIMULAÇÃO DO PEDAL: O VISOR ----------
    O OLED da StompBox desenhado AQUI, pixel a pixel, com o mesmo desenho do
    firmware v39.1: as duas fontes dele (a clássica 5x7 da Adafruit GFX e a
@@ -6063,7 +6910,7 @@ function desenharVisor(){
   else if (calib.cal && calib.pagina > 0 && pedalV45()) oledTelaCalib(t, calib.pagina);   // v10.0 — o pedal no modo calibração
   else oledTelaModo(t, visorEstado());
   const h = document.querySelector('h2[data-rec="simulacao"]');
-  if (h && (h.classList.contains('fechado') || h.classList.contains('secaoOculta')) && !document.querySelector('#simDoca .pedalSim')) return;   // recolhido: não pinta (v6.3: preso embaixo, pinta; v26.0: oculta também não)
+  if (h && (h.classList.contains('fechado') || h.classList.contains('secaoOculta') || h.classList.contains('foraDaAba')) && !document.querySelector('#simDoca .pedalSim')) return;   // recolhido: não pinta (v6.3: preso embaixo, pinta; v26.0: oculta também não)
   // v5.1 — ampliado, o dobro de pontos e o vão bem leve entre os pixels, como o OLED de perto
   const mod = document.getElementById('moduloVisor'), zoom = !!(mod && mod.classList.contains('zoom'));
   pintarVisor($('#visorMini'), t.px, zoom ? 8 : 4, zoom ? 0.4 : 0);
@@ -6140,9 +6987,9 @@ function ledSimComando(cmd){
   // v29.5 — com a volta tocando, o disparo do slot que está nela PARA tudo, em silêncio: o LED não acende
   const slv = s >= 5 ? s - 2 : (s === 1 && oneVale() ? one.slot : s);
   if (loopTocando() && loop.slots[slv - 1]) return;
-  if (s >= 5){ const id = timbreDoAux(s - 2); if (id != null && id !== TIMBRE_MUTE_N) piscarLedSim(LED_DISPARO_MS); return; }   // v29.5: os auxiliares
+  if (s >= 5){ const id = timbreDoAux(s - 2); if (id != null && !semVolume(id)) piscarLedSim(LED_DISPARO_MS); return; }   // v33.0: nem o MUFFLE   // v29.5: os auxiliares
   const d = state.slots[s === 1 && oneVale() ? one.slot : s];   // v8.0 — ONE PEDAL: o pedal 1 toca o slot escolhido
-  if (!(d && d.n === 0)) piscarLedSim(LED_DISPARO_MS);
+  if (!(d && (d.n === 0 || d.n === N_MUFFLE))) piscarLedSim(LED_DISPARO_MS);   // v33.0: nem o MUFFLE
 }
 
 /* ---------- v6.1 — MODO OFFLINE: SÓ A TELA ----------
@@ -6154,7 +7001,7 @@ function ledSimComando(cmd){
    Não roda firmware nem toca som: é só a tela. Os números abaixo vêm do
    firmware v40 (presets, volumes da tabela, rota do click), iguais na v41. */
 const TEXTO_OFFLINE = 'Modo offline · a página faz o papel da StompBox';
-let OFF_NUM = 40, OFF_MUTE = 40;              // timbres do firmware; o 00 MUTE é a posição depois do último (v9.0: let — o catálogo do pedal muda) · v27.0: 40 (eram 35)
+let OFF_NUM = 42, OFF_MUTE = 42;              // (v33.0: 42; ATÉ A v32.3: 40) timbres do firmware; o 00 MUTE é a posição depois do último (v9.0: let — o catálogo do pedal muda) · v27.0: 40 (eram 35)
 const PRESETS_FABRICA_PADRAO = [
   { nome: 'FORRO',     slots: [1, 7, 15, 14] },
   { nome: 'BAIAO',     slots: [2, 6, 14, 15] },
@@ -6170,7 +7017,8 @@ const PRESETS_FABRICA_PADRAO = [
 const OFF_PRESETS = PRESETS_FABRICA_PADRAO.map(p => [p.nome, ...p.slots]);
 const OFF_VOL = [200, 256, 256, 256, 200, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 256,
                  256, 256, 256, 256, 256, 256, 256, 256, 256, 256, 250, 250, 250, 256, 256,
-                 256, 256, 256, 256, 256];   // VOLUME_TIMBRE (v27.0: + as congas e o CONGA U)
+                 256, 256, 256, 256, 256,    // VOLUME_TIMBRE (v27.0: + as congas e o CONGA U)
+                 256, 256];                  // v33.0: + o TRI D e o MUFFLE
 // v27.1 — AS TABELAS EMBUTIDAS, guardadas antes de um catálogo salvo (o do pedal de verdade) escrever por cima delas.
 // A StompBox simulada imita sempre o firmware v60.0: ao ligar, se o catálogo que vale é menor (o de um pedal v59, com
 // 35 timbres), ela volta a estas — sem isso, as congas não existiam pra ela ("o pedal não trocou pro 36").
@@ -6346,6 +7194,7 @@ function offTrocarTimbre(p, slot, delta, abs){
   // e o absoluto é recusado. Escolhido, põe os dois slots, e o slot dele fica parado nele na lista (p.prox).
   const conj = i => i !== OFF_MUTE && !!conjuntoDe(i);
   const passo = i => delta > 0 ? prox(i) : ant(i);
+  const muf = i => i === ID_MUFFLE && OFF_NUM > ID_MUFFLE;   // v33.0 (firmware v66.0) — o MUFFLE não vale no FR
   if (!p.prox) p.prox = [null, null, null, null, null];
   if (p.modo === '01') return [];                       // MN: não há timbre — o pedal descarta
   if (p.modo === '11'){                                 // FR: o 1 (T5) e, v10.0, o 2 (T6) — sem MUTE
@@ -6353,8 +7202,8 @@ function offTrocarTimbre(p, slot, delta, abs){
     const campo = slot === 2 ? 'metro2' : 'metro';
     if (p.ritmoFR[slot - 1] !== 0) return [offLinhaT(slot === 2 ? 6 : 5, p[campo])];   // v23.0 — como a v59: fora do RETO, o timbre é o do ritmo
     let i = abs != null ? abs : (delta > 0 ? prox(p[campo]) : ant(p[campo]));
-    for (let k = 0; k <= OFF_NUM && abs == null && (i === OFF_MUTE || conj(i)); k++) i = passo(i);   // v27.0: pula o MUTE e o conjunto
-    if (i === OFF_MUTE || conj(i)) return [];
+    for (let k = 0; k <= OFF_NUM && abs == null && (i === OFF_MUTE || conj(i) || muf(i)); k++) i = passo(i);   // v27.0: pula o MUTE e o conjunto (v33.0: e o MUFFLE)
+    if (i === OFF_MUTE || conj(i) || muf(i)) return [];
     p[campo] = i;
     return [offLinhaT(slot === 2 ? 6 : 5, i)];
   }
@@ -6450,7 +7299,8 @@ function offComandoValido(p, c){
     return dig(r) && num(r) >= 1 && num(r) <= qtdPresets;
   }
   if (c[0] === 'M') return dig(c.slice(1)) && num(c.slice(1)) <= 16;
-  if (c[0] === 'A') return /^A\d{1,2}$/.test(c) && +c.slice(1) >= 1 && +c.slice(1) <= OFF_NUM;   // v28.0: o conjunto toca a peça do slot 3 (até a v27.1: ERR)
+  if (c[0] === 'A') return /^A\d{1,2}$/.test(c) && +c.slice(1) >= 1 && +c.slice(1) <= OFF_NUM && offOrdem(p)[+c.slice(1) - 1] !== ID_MUFFLE;   // v33.0: o MUFFLE, ERR (a v66.0)
+  // (ATÉ A v32.3:) if (c[0] === 'A') return /^A\d{1,2}$/.test(c) && +c.slice(1) >= 1 && +c.slice(1) <= OFF_NUM;   // v28.0: o conjunto toca a peça do slot 3 (até a v27.1: ERR)
   if (c[0] === 'V'){
     if (!(m = c.match(/^V(\d{1,2})(\?|=(\d{1,4}))$/))) return false;
     return +m[1] >= 1 && +m[1] <= OFF_NUM;
@@ -6580,7 +7430,7 @@ function pedalFalsoRespondeId(p, bruto){
     return ['ONE=' + p.one];
   }
   if (c0 === 'A'){                                      // sampler
-    if (!(m = c.match(/^A(\d{1,2})/)) || +m[1] < 1 || +m[1] > OFF_NUM) return [];
+    if (!(m = c.match(/^A(\d{1,2})/)) || +m[1] < 1 || +m[1] > OFF_NUM || +m[1] === N_MUFFLE) return [];   // v33.0: nem o MUFFLE
     // (ATÉ A v27.1: o conjunto não tocava. v28.0: toca a CONGA L e responde "A40 CONGA U".)
     return ['A' + pad(+m[1], 2) + ' ' + offNome(+m[1] - 1)];
   }
@@ -6624,7 +7474,7 @@ function pedalFalsoRespondeId(p, bruto){
     if (c1 === '+' || c1 === '-' || c1 === '?'){       // relativo, no timbre do último slot usado
       const passo = c[2] === c1 ? 32 : 8, d = c1 === '?' ? 0 : (c1 === '+' ? passo : -passo);
       const i = (p.ultimoSlot === 1 && metro) ? p.metro : (p.ultimoSlot === 2 && p.modo === '11') ? p.metro2 : p.slots[p.ultimoSlot];   // v10.0: no FR, o slot 2 é o T6
-      if (i === OFF_MUTE) return [];
+      if (i === OFF_MUTE || i === ID_MUFFLE) return [];   // v33.0: nem o MUFFLE
       // v23.0 — como o firmware v59.0: um mix ou smart não tem volume próprio; as peças andam juntas, uma linha cada
       const pcsRel = tabelaPecas()[i];
       if (pcsRel){ pcsRel.forEach(k => { p.ajuste[k] = Math.max(1, Math.min(256, (p.ajuste[k] || OFF_VOL[k]) + d)); }); return pcsRel.map(k => offVolTimbre(k, p.ajuste[k])); }
@@ -6645,7 +7495,7 @@ function pedalFalsoRespondeId(p, bruto){
       }
       return pcs.map(k => offVolTimbre(k, atual(k)));
     }
-    if (m[2] === '?') return [offVolTimbre(i, p.ajuste[i] || OFF_VOL[i])];
+    if (m[2] === '?' || i === ID_MUFFLE) return [offVolTimbre(i, p.ajuste[i] || OFF_VOL[i])];   // v33.0: o MUFFLE não tem volume (responde o de sempre)
     p.ajuste[i] = Math.max(1, Math.min(256, +m[3]));
     return [offVolTimbre(i, p.ajuste[i])];
   }
@@ -6709,7 +7559,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v65.1';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
+const OFF_FIRMWARE = 'v66.0';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
@@ -6800,7 +7650,8 @@ function renderOffline(){
   }
   $('#offlineSelo').hidden = !offline.ativo;
   $('#offlineInfo').hidden = !offline.ativo;
-  prenderGabinete(offline.ativo || simPreso);   // v6.3 (v16.4: ou preso pela opção)
+  // prenderGabinete(offline.ativo || simPreso);   // v6.3 (v16.4: ou preso pela opção)   (ATÉ A v32.0)
+  prenderGabinete(gabinetePreso()); pintarPrender();   // v32.1 — ligada, também solta pelo botão do gabinete
   renderBarraStatus();
 }
 /* v6.3 — LIGADA, A STOMPBOX SIMULADA FICA PRESA EMBAIXO DA TELA. Só o
@@ -6809,7 +7660,8 @@ function renderOffline(){
 function folgaDaDoca(){
   const doca = $('#simDoca');
   const h = (doca && !doca.hidden) ? doca.getBoundingClientRect().height : 0;
-  document.body.style.paddingBottom = h ? Math.ceil(h + 30) + 'px' : '';
+  const nav = $('#abas'), hn = nav ? nav.getBoundingClientRect().height : 0;   // v32.0 — as abas (0 com "Tudo numa página só")
+  document.body.style.paddingBottom = h ? Math.ceil(h + hn + 30) + 'px' : '';   // (ATÉ A v31.1: h + 30)
 }
 function prenderGabinete(sim){
   const ped = document.querySelector('.pedalSim'), doca = $('#simDoca'), sec = $('#simPedal');
@@ -6828,19 +7680,50 @@ if (window.ResizeObserver && $('#simDoca')) new ResizeObserver(folgaDaDoca).obse
 /* v16.4 — OPÇÕES NO CONSOLE E AJUSTES: ocultar as instruções; prender a StompBox
    simulada embaixo também com o pedal de verdade (ela espelha o pedal). */
 var simPreso = false;
+/* v32.1 — O BOTÃO PEQUENO DO GABINETE SOLTA TAMBÉM COM A STOMPBOX SIMULADA LIGADA (Saulo: "Vamos usar para destravar com ele
+   ligado"). Ligar continua prendendo o gabinete embaixo da tela, a não ser que ele tenha sido solto assim da última vez
+   (sbRemote.simSolto). Prender, ligada ou não, desfaz isso; soltar solta de vez, e desligar não prende de volta.
+   O anel verde diz se o gabinete está preso agora (ATÉ A v32.0: só a opção com ela desligada). */
+var simSolto = false;
+var gabineteBtn = null;
+function gabinetePreso(){ return offline.ativo ? !simSolto : simPreso; }
+function pintarPrender(){
+  const preso = gabinetePreso(), pe = document.querySelector('.pedalSim');
+  if (pe) pe.classList.toggle('simPreso', preso);
+  if (!gabineteBtn) return;
+  gabineteBtn.setAttribute('aria-pressed', preso ? 'true' : 'false');
+  gabineteBtn.setAttribute('aria-label', preso ? 'Soltar a StompBox simulada' : 'Prender a StompBox simulada embaixo da tela');
+  gabineteBtn.title = gabineteBtn.getAttribute('aria-label');
+}
+function alternarPrender(gravar){
+  const prende = !gabinetePreso();
+  if (prende){ simSolto = false; if (!offline.ativo) simPreso = true; }
+  else { simPreso = false; if (offline.ativo) simSolto = true; }
+  gravar('sbRemote.simPreso', simPreso); gravar('sbRemote.simSolto', simSolto);
+  prenderGabinete(prende); pintarPrender();
+  if (prende) return;
+  // solto, o gabinete volta pra seção dele: abre a seção se estava fechada, e rola até ele se a aba dela é a que está aberta
+  const h = document.querySelector('h2[data-rec="simulacao"]'), sec = $('#simPedal');
+  if (h.classList.contains('fechado')) h.click();
+  if (h.classList.contains('secaoOculta')) avisoStatus('Gabinete solto: a seção dele está oculta', null, 5000);
+  else if (sec.classList.contains('foraDaAba')) avisoStatus('Gabinete solto: está na aba Tocar', null, 5000);
+  else sec.scrollIntoView({ block: 'nearest' });
+}
 (function(){
   const ler = k => { try { return localStorage.getItem(k) === '1'; } catch(e){ return false; } };
   const gravarOp = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch(e){} };
   const ci = $('#optSemInstr'), bp = $('#simPrenderBtn');   // v16.5: o prender virou botão na seção do simulador
   simPreso = ler('sbRemote.simPreso');
+  simSolto = ler('sbRemote.simSolto'); gabineteBtn = bp;   // v32.1
   const semInstr = ler('sbRemote.semInstrucoes');
   document.body.classList.toggle('semInstrucoes', semInstr);
   if (ci){ ci.checked = semInstr; ci.onchange = () => { document.body.classList.toggle('semInstrucoes', ci.checked); gravarOp('sbRemote.semInstrucoes', ci.checked); }; }
-  const pintar = () => { bp.setAttribute('aria-pressed', simPreso ? 'true' : 'false'); const pe = document.querySelector('.pedalSim'); if (pe) pe.classList.toggle('simPreso', simPreso); bp.setAttribute('aria-label', simPreso ? 'Soltar a StompBox simulada' : 'Prender a StompBox simulada embaixo da tela'); bp.title = bp.getAttribute('aria-label'); };
+  // const pintar = () => { bp.setAttribute('aria-pressed', simPreso ? 'true' : 'false'); const pe = document.querySelector('.pedalSim'); if (pe) pe.classList.toggle('simPreso', simPreso); bp.setAttribute('aria-label', simPreso ? 'Soltar a StompBox simulada' : 'Prender a StompBox simulada embaixo da tela'); bp.title = bp.getAttribute('aria-label'); };   (ATÉ A v32.0: desde a v32.1, pintarPrender())
   if (bp){ const pe = document.querySelector('.pedalSim'), solta = () => { if (pe) pe.classList.remove('prendeApertado'); };
     bp.addEventListener('pointerdown', () => { if (pe) pe.classList.add('prendeApertado'); });
     ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(ev => bp.addEventListener(ev, solta)); }
-  if (bp){ pintar(); bp.onclick = () => { simPreso = !simPreso; gravarOp('sbRemote.simPreso', simPreso); prenderGabinete(offline.ativo || simPreso); pintar(); }; }
+  // if (bp){ pintar(); bp.onclick = () => { simPreso = !simPreso; gravarOp('sbRemote.simPreso', simPreso); prenderGabinete(offline.ativo || simPreso); pintar(); }; }   (ATÉ A v32.0)
+  if (bp){ pintarPrender(); bp.onclick = () => alternarPrender(gravarOp); }   // v32.1
   if (simPreso) prenderGabinete(true);
 })();
 function ligarOffline(){
@@ -6852,7 +7735,7 @@ function ligarOffline(){
                        masterDb: state.masterDb, boot: state.boot, modoPedal, modoExtra, ultimoNivelGeral,
                        presetsLista: JSON.parse(JSON.stringify(presetsLista)),
                        one: { conhecido: one.conhecido, ativo: one.ativo, slot: one.slot } };   // v8.0 / v16.0
-  if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v60.0 (40 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
+  if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v66.0 (42 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
   offline.pedal = pedalFalsoNovo();
   offline.ativo = true; offline.fase = 'splash'; offline.t0 = performance.now();
   ordemAoVivo = null; if (recalcularOrdem()) renderDaOrdem();   // v17.0 — a ordem da simulada (v52.0)
@@ -6913,6 +7796,8 @@ const CHAVE_RECOLHIDOS = 'sb_recolhidos';
 let recolhidos = [];
 try { recolhidos = JSON.parse(localStorage.getItem(CHAVE_RECOLHIDOS) || '[]') || []; } catch(e){ recolhidos = []; }
 if (!Array.isArray(recolhidos)) recolhidos = [];   // v31.1
+// v32.3 — o Console (que sempre abria recolhido) e o Mapa de pinos começam recolhidos; depois, vale o que ficou, como nas outras seções
+try { if (localStorage.getItem('sb_recolhidos323') !== '1'){ recolhidos = recolhidos.filter(k => k !== 'console' && k !== 'pinos').concat('pinos', 'console'); localStorage.setItem(CHAVE_RECOLHIDOS, JSON.stringify(recolhidos)); localStorage.setItem('sb_recolhidos323', '1'); } } catch(e){}
 function conteudoDoBalao(h){
   const lista = [];
   for (let el = h.nextElementSibling; el; el = el.nextElementSibling){
@@ -7106,18 +7991,16 @@ $('#vgMute').onclick = alternarMuteGeral;
 const CHAVE_ORDEM_SECOES = 'sb_ordemSecoes';
 const NOMES_SECOES = { painel: 'Painel', favoritos: 'Favoritos', timbres: 'Timbres', presets: 'Presets',
   simulacao: 'Simulação do Pedal', modo: 'Modo da StompBox', volumegeral: 'Volume geral', andamento: 'Andamento',
-  disparo: 'Disparo', volumetimbre: 'Volume por timbre', console: 'Console e ajustes', cena: 'Cena', calibracao: 'Calibração do pad' };
+  disparo: 'Disparo', volumetimbre: 'Volume por timbre', console: 'Console e ajustes', cena: 'Cena', calibracao: 'Calibração do pad', pinos: 'Mapa de pinos' };
 function chavesDasSecoesNoDOM(){
   const ks = [];
   for (const el of document.body.children){
     if (el.matches('h2[data-rec]')) ks.push(el.dataset.rec);
-    else if (el.matches('details.panel')) ks.push('console');
   }
   return ks;
 }
 const ORDEM_PADRAO_SECOES = chavesDasSecoesNoDOM();   // a do HTML, antes de aplicar a guardada
 function blocoDaSecao(k){
-  if (k === 'console') return [document.querySelector('details.panel')].filter(Boolean);
   const h = document.querySelector('h2[data-rec="' + k + '"]');
   return h ? [h].concat(conteudoDoBalao(h)) : [];
 }
@@ -7137,7 +8020,8 @@ function aplicarOrdemSecoes(ordem){
   const blocos = ordemCompleta(ordem).map(blocoDaSecao);   // lê todos os blocos antes de mover qualquer um
   blocos.forEach(b => b.forEach(el => fim.before(el)));
 }
-aplicarOrdemSecoes(lerJSON(CHAVE_ORDEM_SECOES, null));
+let ordemSecoes = ordemCompleta(lerJSON(CHAVE_ORDEM_SECOES, null));   // v32.2 — a ordem escolhida; na aba Pessoal, a página fica na ordem dela
+aplicarOrdemSecoes(ordemSecoes);
 
 /* v26.0 — OCULTAR SEÇÕES: a seção oculta (o título e o bloco dela, os mesmos que a ordem move) ganha a classe
    secaoOculta (display:none). A escolha fica no aparelho (sb_secoesOcultas, que vai no arquivo de backup). O
@@ -7178,8 +8062,175 @@ function aplicarSemTitulos(on){
   };
 }
 
+/* ---------- v32.0 — AS CINCO ABAS ----------
+   (v32.2: seis. A primeira, PESSOAL, mostra as seções que o usuário escolheu, na ordem que ele escolheu (sb_pessoal, que vai no
+   backup). A seção é a mesma da aba de sempre, não uma cópia: aparece nas duas, igual. Como cada seção existe uma vez só na página,
+   entrar na aba Pessoal põe os blocos na ordem dela, e sair devolve a de sempre (ordemSecoes). Uma seção oculta nas outras
+   abas aparece na Pessoal, se escolhida.) */
+/* ----------
+   As seções continuam as mesmas, na mesma ordem escolhida e com as mesmas ocultas; a aba só diz quais aparecem agora: as
+   das outras ganham a classe foraDaAba (display:none). O bloco de cada seção é o de sempre (blocoDaSecao). O topo (a
+   barra e os cartões) fica em todas; o – / + e a leitura do metrônomo, só em Tocar, Timbres e Ritmo (no CSS). Cada aba
+   guarda a rolagem dela. O Sampler seco vale por cima de qualquer aba. A aba e a opção "Tudo numa página só" ficam no
+   aparelho (sb_aba e sb_paginaUnica, que vão no arquivo de backup). Seção nova que não esteja na lista cai em Ajustes. */
+const PAGINA_UNICA_PADRAO = false;
+const CHAVE_ABA = 'sb_aba', CHAVE_PAGINA_UNICA = 'sb_paginaUnica';
+const CHAVE_PESSOAL = 'sb_pessoal';   // v32.2
+const secoesValidas = l => (Array.isArray(l) ? l : []).filter((k, i, a) => ORDEM_PADRAO_SECOES.includes(k) && a.indexOf(k) === i);
+const ABAS = { pessoal: secoesValidas(lerJSON(CHAVE_PESSOAL, [])),
+               tocar: ['painel', 'favoritos', 'disparo', 'simulacao'], timbres: ['timbres', 'presets'], ritmo: ['modo', 'andamento'],
+               volume: ['volumegeral', 'volumetimbre'], ajustes: ['pinos', 'cena', 'calibracao', 'console'] };
+let abaAtual = 'tocar', paginaUnica = PAGINA_UNICA_PADRAO;
+const rolagemDaAba = {};
+function abaDaSecao(k){ return Object.keys(ABAS).find(a => a !== 'pessoal' && ABAS[a].includes(k)) || 'ajustes'; }   // a de sempre (v32.2: a Pessoal não conta)
+function secaoNaAba(k){ return abaAtual === 'pessoal' ? ABAS.pessoal.includes(k) : abaDaSecao(k) === abaAtual; }   // v32.2
+function aplicarAbas(){
+  document.body.dataset.aba = abaAtual;
+  document.body.classList.toggle('umaPagina', paginaUnica);
+  let alguma = false;
+  const pessoal = abaAtual === 'pessoal' && !paginaUnica;   // v32.2
+  const ordem = pessoal ? ABAS.pessoal.concat(ordemSecoes.filter(k => !ABAS.pessoal.includes(k))) : ordemSecoes;
+  if (chavesDasSecoesNoDOM().join() !== ordem.join()) aplicarOrdemSecoes(ordem);
+  ORDEM_PADRAO_SECOES.forEach(k => {
+    const fora = !paginaUnica && !secaoNaAba(k), oculta = secoesOcultas.includes(k) && !(pessoal && !fora);
+    blocoDaSecao(k).forEach(el => { el.classList.toggle('foraDaAba', fora); el.classList.toggle('secaoOculta', oculta); });
+    if (!fora && !oculta) alguma = true;
+  });
+  $('#abaVazia').hidden = alguma || pessoal;
+  $('#pessoalTxt').hidden = ABAS.pessoal.length > 0;
+  $('#pessoalAbrir').textContent = ABAS.pessoal.length ? 'Mudar as seções desta aba' : 'Escolher as seções';
+  document.querySelectorAll('#abas [data-ir]').forEach(b => b.setAttribute('aria-selected', b.dataset.ir === abaAtual ? 'true' : 'false'));
+  const c = $('#optUmaPagina'); if (c) c.checked = paginaUnica;
+  folgaDaDoca(); agendarVisor(); agendarAjusteNomes();
+}
+function irParaAba(a){
+  if (!ABAS[a]) return;
+  if (a === abaAtual){ window.scrollTo(0, 0); return; }   // tocar na aba aberta sobe pro começo dela
+  rolagemDaAba[abaAtual] = window.scrollY || 0;
+  abaAtual = a;
+  try { localStorage.setItem(CHAVE_ABA, a); } catch(e){}
+  aplicarAbas();
+  window.scrollTo(0, rolagemDaAba[a] || 0);
+}
+// abre a aba em que está um elemento (o campo do PIN, quando o pedal pede)
+function mostrarAbaDe(el){
+  if (paginaUnica || !el) return;
+  const k = ORDEM_PADRAO_SECOES.find(x => blocoDaSecao(x).some(b => b.contains(el)));
+  if (k && !secaoNaAba(k)) irParaAba(abaDaSecao(k));
+}
+{
+  try {
+    const a = localStorage.getItem(CHAVE_ABA); if (a && ABAS[a]) abaAtual = a;
+    const u = localStorage.getItem(CHAVE_PAGINA_UNICA); if (u != null) paginaUnica = u === '1';
+  } catch(e){}
+  document.querySelectorAll('#abas [data-ir]').forEach(b => { b.onclick = () => irParaAba(b.dataset.ir); });
+  $('#abas').addEventListener('keydown', e => {   // as setas andam entre as abas
+    const bs = [...document.querySelectorAll('#abas [data-ir]')], i = bs.indexOf(document.activeElement);
+    if (i < 0 || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    const b = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length];
+    b.focus(); irParaAba(b.dataset.ir); e.preventDefault();
+  });
+  $('#optUmaPagina').onchange = e => {
+    paginaUnica = e.target.checked;
+    try { localStorage.setItem(CHAVE_PAGINA_UNICA, paginaUnica ? '1' : '0'); } catch(_){}
+    aplicarAbas();
+    if (!paginaUnica) window.scrollTo(0, 0); else e.target.scrollIntoView({ block: 'center' });
+  };
+  aplicarAbas();
+}
+
+/* ---------- v32.1 — OS DOIS DESENHOS (Saulo: "com o tempo eu decido qual vai ficar") ----------
+   Troca na hora, sem recarregar (recarregar derrubaria o Bluetooth). Fica no aparelho em sb_desenho, que vai no backup. */
+function pintarDesenho(){
+  document.querySelectorAll('#desenhoBtns [data-desenho]').forEach(b => b.setAttribute('aria-checked', (b.dataset.desenho === 'novo') === desenhoNovo() ? 'true' : 'false'));
+}
+function escolherDesenho(novo){
+  aplicarDesenho(novo);
+  try { localStorage.setItem('sb_desenho', novo ? 'novo' : 'classico'); } catch(e){}
+  aplicarTema(document.documentElement.classList.contains('escuro'));   // a cor da barra do Android é de cada desenho
+  pintarDesenho(); medirNomesDosSlots(); aplicarAbas(); marcarColunas();
+  $('#desenhoBtns').scrollIntoView({ block: 'center' });   // as alturas mudam: a escolha continua à vista
+}
+document.querySelectorAll('#desenhoBtns [data-desenho]').forEach(b => { b.onclick = () => { if ((b.dataset.desenho === 'novo') !== desenhoNovo()) escolherDesenho(b.dataset.desenho === 'novo'); }; });
+pintarDesenho();
+
+/* ---------- v32.3 — O MAPA DE PINOS ----------
+   PINOS: [GPIO, grupo, nome curto, nome inteiro, #define no firmware, como liga, cuidado]. Conferido com o firmware v66.0.
+   Mudou um pino no firmware? Mude aqui também (e no mestre MAPA_DE_PINOS_ATUAL.md). A placa é a DevKitC-1 de 44 pinos. */
+const PIN_GRUPOS = { T: 'Pedais e pad', B: 'Botões e chaves', A: 'Áudio', O: 'Tela', L: 'LED', V: 'Livre', N: 'Não usar', E: 'Energia' };
+const LIGA_GND = 'Um fio no GPIO e o outro no GND, sem resistor.', LIGA_PIEZO = 'Piezo, entrada analógica. Só pode ser um pino do 1 ao 10: os outros não leem sensor com o Bluetooth ligado.',
+      LIGA_LED = 'Saída, com um resistor em série.', DOS_MODOS = 'O modo sai das duas chaves (7 e 11): as duas abertas = SB; só a 7 fechada = MN; só a 11 fechada = AT / LOOPER; as duas fechadas = FR.',
+      DO_JTAG = 'É um pino de JTAG: só atrapalha com um depurador externo ligado.';
+const PINOS = [
+  [4, 'T', 'Pedal 1', 'Pedal 1', 'PEDAL_PIN', LIGA_GND], [5, 'T', 'Pedal 2', 'Pedal 2', 'PEDAL2_PIN', LIGA_GND],
+  [10, 'T', 'Piezo Pele', 'Piezo da pele (slot 3)', 'PIEZO_PIN', LIGA_PIEZO], [1, 'T', 'Piezo Aro', 'Piezo do aro (slot 4)', 'PIEZO2_PIN', LIGA_PIEZO],
+  [8, 'T', 'Ped. zona', 'Pedal de zona (chimbal)', 'PEDAL_ZONA_PIN', LIGA_GND],
+  [39, 'T', 'AUX 3', 'Gatilho AUX 3 (o auxiliar do slot 3)', 'AUX_PIN', LIGA_GND, DO_JTAG],
+  [40, 'T', 'Gatilho 4', 'Gatilho direto do slot 4', 'GATILHO4_PIN', LIGA_GND, DO_JTAG],
+  [47, 'T', 'AUX 4', 'Gatilho AUX 4 (o auxiliar do slot 4)', 'AUX4_PIN', LIGA_GND],
+  [0, 'B', 'Botão 1', 'Botão de timbre do pedal 1 (é o BOOT da placa)', 'BUTTON_PIN', LIGA_GND, 'Apertado ao ligar, a placa entra no modo de gravação e o pedal não sobe: solte, desligue e ligue.'],
+  [6, 'B', 'Botão 2', 'Botão de timbre do pedal 2', 'BUTTON2_PIN', LIGA_GND],
+  [9, 'B', 'Bot. Pele', 'Botão de timbre da pele', 'PIEZO_BOTAO_PIN', LIGA_GND],
+  [38, 'B', 'Bot. Aro', 'Botão de timbre do aro', 'BOTAO_ARO_PIN', LIGA_GND, 'na DevKitC-1 v1.1, o LED RGB da própria placa também está neste pino e pode atrapalhar.'],
+  [18, 'B', 'SHIFT', 'SHIFT', 'SHIFT_PIN', LIGA_GND],
+  [3, 'B', 'Volume', 'Botão do volume geral (com o SHIFT, sobe)', 'VOLUME_BOTAO_PIN', LIGA_GND, 'É lido pela placa ao ligar, mas o pedal sobe normal mesmo com ele apertado.'],
+  [7, 'B', 'Chave 1', 'Chave 1 (stomp ou metrônomo)', 'MODE_PIN', LIGA_GND + ' ' + DOS_MODOS], [11, 'B', 'Chave 2', 'Chave 2 (sem som ou com som)', 'MODE2_PIN', LIGA_GND + ' ' + DOS_MODOS],
+  [15, 'A', 'DIN', 'Áudio: DIN (o dado)', 'I2S_DIN', 'Vai no DIN do PCM5102.'], [16, 'A', 'BCLK', 'Áudio: BCLK (o clock)', 'I2S_BCLK', 'Vai no BCK do PCM5102.'],
+  [17, 'A', 'LRCK', 'Áudio: LRCK (esquerda / direita)', 'I2S_LRCK', 'Vai no LCK (ou LRCK) do PCM5102.'],
+  [12, 'O', 'SCK', 'Tela: SCK (o clock)', 'OLED_SCK', 'No módulo pode estar escrito SCL ou CLK.'], [13, 'O', 'MOSI', 'Tela: MOSI (o dado)', 'OLED_MOSI', 'No módulo pode estar escrito SDA.'],
+  [14, 'O', 'DC', 'Tela: DC (comando / dado)', 'OLED_DC', 'O CS da tela não usa pino: vai direto no GND.'], [21, 'O', 'RES', 'Tela: RES (o reset)', 'OLED_RES', 'O CS da tela não usa pino: vai direto no GND.'],
+  [2, 'L', 'LED azul', 'LED azul: o que você toca', 'LED_PIN', LIGA_LED], [42, 'L', 'LED verm.', 'LED vermelho: o que a máquina toca', 'LED2_PIN', LIGA_LED, DO_JTAG],
+  [41, 'L', 'LED verde', 'LED verde: andamento pego', 'LED3_PIN', LIGA_LED, DO_JTAG],
+  [48, 'V', 'livre', 'Livre: o único que sobrou', '', 'Na DevKitC-1 v1.0, o LED RGB da placa está nele.'],
+  [19, 'N', 'USB D−', 'USB nativa (D−)', '', 'Não ligar nada. Na placa atual, essa porta queimou num curto.'], [20, 'N', 'USB D+', 'USB nativa (D+)', '', 'Não ligar nada. Na placa atual, essa porta queimou num curto.'],
+  [35, 'N', 'PSRAM', 'Memória PSRAM', '', 'Não ligar nada: é da memória, dentro do módulo.'], [36, 'N', 'PSRAM', 'Memória PSRAM', '', 'Não ligar nada: é da memória, dentro do módulo.'], [37, 'N', 'PSRAM', 'Memória PSRAM', '', 'Não ligar nada: é da memória, dentro do módulo.'],
+  [43, 'N', 'TX', 'Serial TX: a porta COM de gravação', '', 'Não ligar nada: é por ela que se grava o firmware.'], [44, 'N', 'RX', 'Serial RX: a porta COM de gravação', '', 'Não ligar nada: é por ela que se grava o firmware.'],
+  [45, 'N', 'boot', 'Pino de partida (tensão da flash)', '', 'Não ligar nada: no nível errado, a placa não sobe.'], [46, 'N', 'boot', 'Pino de partida (modo de boot)', '', 'Não ligar nada: no nível errado, a placa não sobe.'],
+  ['3V3', 'E', '3,3 V', '3,3 V', '', 'Saída de 3,3 V da placa.'], ['5V', 'E', '5 V', '5 V', '', 'Alimentação de 5 V. Nunca num GPIO: eles são de 3,3 V.'],
+  ['RST', 'N', 'reset', 'Reset da placa', '', 'Levado ao GND, reinicia o ESP32.'], ['GND', 'E', 'terra', 'GND (terra)', '', 'O outro fio dos pedais, botões, chaves e gatilhos, e o CS da tela.'] ];
+const PLACA_ESQ = ['3V3', '3V3', 'RST', 4, 5, 6, 7, 15, 16, 17, 18, 8, 3, 46, 9, 10, 11, 12, 13, 14, '5V', 'GND'];
+const PLACA_DIR = ['GND', 43, 44, 1, 2, 42, 41, 40, 39, 38, 37, 36, 35, 0, 45, 48, 47, 21, 20, 19, 'GND', 'GND'];
+{
+  let vista = 'placa', grupo = '';
+  const doPino = g => PINOS.find(p => p[0] === g);
+  const botao = (p, lista) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pnP'; b.dataset.g = p[1]; b.dataset.pino = p[0]; b.setAttribute('aria-pressed', 'false');
+    const nome = document.createElement('span'), ch = document.createElement('span');
+    nome.className = 'nome'; nome.textContent = lista ? p[3] : p[2]; ch.className = 'ch' + (p[6] ? ' av' : ''); ch.textContent = p[0];
+    if (lista){ const c = document.createElement('span'); c.className = 'cod'; c.textContent = p[4]; b.append(ch, nome, c); } else { b.append(nome, ch); b.setAttribute('aria-label', p[0] + ': ' + p[3]); }
+    b.onclick = () => abrirPino(b.getAttribute('aria-pressed') === 'true' ? null : b);
+    return b;
+  };
+  const abrirPino = b => {
+    document.querySelectorAll('#pinosBox .pnP').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    const d = $('#pnDet'); d.textContent = ''; d.classList.toggle('vazio', !b); d.removeAttribute('data-g');
+    if (!b){ d.textContent = 'Toque num pino pra ver o que é e como liga.'; return; }
+    const p = PINOS.find(x => String(x[0]) === b.dataset.pino), por = (tag, txt, cl) => { const e = document.createElement(tag); e.textContent = txt; if (cl) e.className = cl; d.append(e); };
+    d.dataset.g = p[1]; por('b', (typeof p[0] === 'number' ? 'GPIO ' + p[0] + ' · ' : '') + p[3]);
+    if (p[4]) por('code', p[4]);
+    por('p', p[5]); if (p[6]) por('p', 'Cuidado: ' + p[6][0].toLowerCase() + p[6].slice(1), 'aviso');
+    const falta = b.getBoundingClientRect().bottom + 12 - d.getBoundingClientRect().top; if (falta > 0 && falta < innerHeight) window.scrollBy({ top: falta, behavior: 'smooth' });   // a ficha não cobre o pino tocado
+  };
+  const pintar = () => {
+    document.querySelectorAll('#pnVista button').forEach(b => b.setAttribute('aria-checked', b.dataset.vista === vista ? 'true' : 'false'));
+    document.querySelectorAll('#pnFiltro button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === grupo ? 'true' : 'false'));
+    $('#pnPlaca').hidden = vista !== 'placa'; $('#pnPlaca').style.display = vista === 'placa' ? '' : 'none'; $('#pnLista').style.display = vista === 'lista' ? '' : 'none'; $('#pnLista').hidden = vista !== 'lista';
+    $('#pnPlaca').classList.toggle('pnosFiltrado', !!grupo);
+    document.querySelectorAll('#pnPlaca .pnP').forEach(b => b.classList.toggle('fora', !!grupo && b.dataset.g !== grupo));
+    document.querySelectorAll('#pnLista > div').forEach(d => { d.style.display = !grupo || d.dataset.g === grupo ? '' : 'none'; });
+    abrirPino(null);
+  };
+  PLACA_ESQ.forEach(g => $('#pnEsq').append(botao(doPino(g)))); PLACA_DIR.forEach(g => $('#pnDir').append(botao(doPino(g))));
+  for (const g of Object.keys(PIN_GRUPOS)){
+    const f = document.createElement('button'); f.type = 'button'; f.dataset.g = g; f.textContent = PIN_GRUPOS[g]; f.onclick = () => { grupo = grupo === g ? '' : g; pintar(); }; $('#pnFiltro').append(f);
+    const d = document.createElement('div'), h = document.createElement('h4'); d.dataset.g = g; h.textContent = PIN_GRUPOS[g]; d.append(h); PINOS.filter(p => p[1] === g).forEach(p => d.append(botao(p, true))); $('#pnLista').append(d);
+  }
+  document.querySelectorAll('#pnVista button').forEach(b => { b.onclick = () => { vista = b.dataset.vista; pintar(); }; });
+  pintar();
+}
+
 const secoesDlg = $('#secoesDlg');
-let secoesTrabalho = [];
+let secoesTrabalho = [], secoesPessoal = false;   // v32.2: a mesma janela escolhe as seções da aba Pessoal
 function renderSecoesLista(){
   const wrap = $('#secoesLista');
   wrap.innerHTML = '';
@@ -7197,7 +8248,7 @@ function renderSecoesLista(){
     olho.innerHTML = oculta ? OLHO_FECHADO : OLHO_ABERTO;
     olho.setAttribute('aria-pressed', oculta ? 'false' : 'true');
     olho.setAttribute('aria-label', (oculta ? 'Mostrar ' : 'Ocultar ') + (NOMES_SECOES[k] || k));
-    if (k === 'console'){ olho.disabled = true; olho.title = 'O Console fica sempre: é nele que está este botão'; }
+    if (k === 'console' && !secoesPessoal){ olho.disabled = true; olho.title = 'O Console fica sempre: é nele que está este botão'; }
     olho.onclick = () => { ocultasTrabalho = oculta ? ocultasTrabalho.filter(x => x !== k) : ocultasTrabalho.concat(k); renderSecoesLista(); };
     const up = row.querySelector('[data-dir="up"]'), down = row.querySelector('[data-dir="down"]');
     up.disabled = (pos === 0);
@@ -7237,14 +8288,33 @@ function renderSecoesLista(){
   window.addEventListener('pointerup', soltar);
   window.addEventListener('pointercancel', soltar);
 })();
-$('#secoesAbrir').onclick = () => { secoesTrabalho = chavesDasSecoesNoDOM(); ocultasTrabalho = secoesOcultas.slice(); renderSecoesLista(); secoesDlg.showModal(); };   // v26.0: + as ocultas
-$('#secoesPadrao').onclick = () => { secoesTrabalho = ORDEM_PADRAO_SECOES.slice(); ocultasTrabalho = []; renderSecoesLista(); };   // v26.0: "Como veio" = a ordem original e todas à mostra
+function abrirSecoes(pessoal){   // v32.2
+  secoesPessoal = pessoal; secoesDlg.classList.toggle('pessoal', pessoal);
+  $('#secoesTitulo').textContent = pessoal ? 'Aba Pessoal' : 'Seções';
+  $('#secoesNotaPessoal').hidden = !pessoal; $('#secoesNota').hidden = pessoal;
+  $('#secoesPadrao').textContent = pessoal ? 'Esvaziar' : 'Como veio';
+  const resto = ordemSecoes.filter(k => !ABAS.pessoal.includes(k));
+  secoesTrabalho = pessoal ? ABAS.pessoal.concat(resto) : ordemSecoes.slice();
+  ocultasTrabalho = pessoal ? resto : secoesOcultas.slice();
+  renderSecoesLista(); secoesDlg.showModal(); $('#secoesLista').scrollTop = 0;
+}
+$('#pessoalAbrir').onclick = () => abrirSecoes(true);
+$('#secoesAbrir').onclick = () => abrirSecoes(false);   // v26.0: + as ocultas
+$('#secoesPadrao').onclick = () => { secoesTrabalho = ORDEM_PADRAO_SECOES.slice(); ocultasTrabalho = secoesPessoal ? secoesTrabalho.slice() : []; renderSecoesLista(); };   // v26.0: "Como veio" = a ordem original e todas à mostra
 $('#secoesCancelar').onclick = () => secoesDlg.close();
 $('#secoesSalvar').onclick = () => {
-  aplicarOrdemSecoes(secoesTrabalho);
+  if (secoesPessoal){   // v32.2
+    ABAS.pessoal = secoesTrabalho.filter(k => !ocultasTrabalho.includes(k));
+    try { if (ABAS.pessoal.length) localStorage.setItem(CHAVE_PESSOAL, JSON.stringify(ABAS.pessoal)); else localStorage.removeItem(CHAVE_PESSOAL); } catch(e){}
+    aplicarAbas(); secoesDlg.close(); window.scrollTo(0, 0);
+    const n = ABAS.pessoal.length; avisoStatus(n ? 'Aba Pessoal salva · ' + n + (n === 1 ? ' seção' : ' seções') : 'Aba Pessoal vazia');
+    return;
+  }
+  ordemSecoes = secoesTrabalho.slice();   // v32.2: quem põe na ordem é a aplicarAbas, logo abaixo
   const padrao = secoesTrabalho.join() === ORDEM_PADRAO_SECOES.join();
   try { if (padrao) localStorage.removeItem(CHAVE_ORDEM_SECOES); else localStorage.setItem(CHAVE_ORDEM_SECOES, JSON.stringify(secoesTrabalho)); } catch(e){}
   aplicarOcultas(ocultasTrabalho);   // v26.0
+  aplicarAbas();   // v32.0 — uma aba pode ter ficado vazia, ou deixado de ficar
   try { if (!secoesOcultas.length) localStorage.removeItem(CHAVE_SECOES_OCULTAS); else localStorage.setItem(CHAVE_SECOES_OCULTAS, JSON.stringify(secoesOcultas)); } catch(e){}
   secoesDlg.close();
   agendarVisor();
@@ -7263,6 +8333,7 @@ $('#secoesSalvar').onclick = () => {
    janelas de edição ficam como eram. */
 const CHAVE_COLUNAS = 'sb_colunas';
 const NOME_MIN_PX = 10;
+const NOME_MAX_PX = { 2: 30, 3: 24, 4: 20 };   // v32.0 — o teto do nome por número de colunas (no sampler seco, 24)
 let colunasGrade = 0;   // 0 = sem escolha
 try { const c = +localStorage.getItem(CHAVE_COLUNAS); colunasGrade = [2, 3, 4].includes(c) ? c : 0; } catch(e){ colunasGrade = 0; }
 let medidorNomes = null;
@@ -7305,6 +8376,7 @@ function ajustarNomesDaGrade(){
     medidorNomes.font = m.fonte;
     const w100 = medidorNomes.measureText(m.t.textContent).width || 1;
     let px = Math.max(NOME_MIN_PX, Math.min(m.larg * 100 / w100 * 0.97, m.alt / 1.1));   // v29.2: let (ATÉ A v29.1: const)
+    if (desenhoNovo()) px = Math.min(px, seco ? 24 : NOME_MAX_PX[colunasEfetivas()] || 30);   // v32.0 (v32.1: só no desenho novo)
     // v29.2 — NO SAMPLER SECO (blocos baixos e estreitos), um nome que só caberia miúdo (menos de 13 px) numa linha vai em duas, maior: o
     // corte no espaço mais perto do meio, a letra pela metade mais comprida (e pela metade da altura).
     m.t.classList.remove('duas');
@@ -7452,7 +8524,9 @@ function renderPresets(){
     const ativo = igualAosSlots(p);
     b.className = ativo ? 'cur' : '';
     b.innerHTML = '<span class="n mono"></span><span class="t"></span><span class="ed" role="button" tabindex="0" aria-label="Editar preset" title="Editar ou excluir">✎</span>';
-    b.querySelector('.n').textContent = pad(i + 1, 2) + ' · ' + p.slots.map(n => pad(numVisor(n), 2)).join('·');   // v17.0: os números do visor
+    // v32.0 — cada número na cor do slot dele; o texto é o mesmo de antes ("01 · 01·19·23·24")
+    // b.querySelector('.n').textContent = pad(i + 1, 2) + ' · ' + p.slots.map(n => pad(numVisor(n), 2)).join('·');   // v17.0: os números do visor   (ATÉ A v31.1)
+    b.querySelector('.n').innerHTML = pad(i + 1, 2) + ' · ' + p.slots.map((n, k) => '<i class="s' + (k + 1) + '">' + pad(numVisor(n), 2) + '</i>').join('·');
     b.querySelector('.t').textContent = p.nome;
     b.onclick = e => {
       if (e.target.closest('.ed')) abrirMeuPreset(i);
@@ -8242,7 +9316,7 @@ function enviarSwingIntensidade(mag){
     $('#swRot').textContent = rotuloSwing(vPrev, swing.dir);
   });
   swF.addEventListener('change', () => { swing.drag = false; enviarSwingIntensidade(+swF.value); });
-  faderSoPelaAlca(swF, 14);
+  faderSoPelaAlca(swF, 14, 24);   // v32.1: 14 no clássico, 24 no desenho novo
 }
 document.querySelectorAll('[data-sw-dir]').forEach(b => {
   b.onclick = () => {
