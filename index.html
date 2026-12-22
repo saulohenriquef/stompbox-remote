@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v34.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
+ STOMPBOX REMOTE — v34.2 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -58,7 +58,7 @@
  linha "LPE=1100001" (os slots 1 a 4, os auxiliares do 3 e do 4 e o sampler), como está o sampler na "LPA=1 0" (na
  volta; calado) e, no MN e no FR, a luz dele na "LUZ=10" (o verde aceso; o ritmo tocando). Na v67.1 o "AUD?" ganha a
  memória de agora: "AUDM M=m T=t" (a menor RAM livre; o total), "AUDM2 L=l B=b" (a livre; o maior pedaço, "-" com som),
- "AUDS A=a L=l" (as pilhas) e "AUDQ L=l T=t" (a PSRAM, em KB).
+ "AUDS A=a L=l" (as pilhas) e "AUDQ L=l T=t" (a PSRAM, em KB). Na v67.2 o LOOPER vai até a camada 5 ("LOOP=TOCA C5 ...").
  Firmware anterior à
  v34 ignora o M0 e o Vnn; o "s00", nele, ainda é o antigo "volta um timbre" — a página mostra o
  que o pedal responder.
@@ -68,7 +68,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v34.1_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v34.2_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2305,7 +2305,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <p class="note" style="margin-top:8px">Mexer numa chave do pedal troca o modo de novo — as chaves físicas podem ficar diferentes do que aparece aqui. Precisa do firmware v37.</p>
   <p class="note" style="margin-top:6px">ONE PEDAL: ligado, os botões 1 a 4 do pedal escolhem o slot que o pedal 1 toca, em vez de trocar o timbre (no visor e no cartão, o número fica invertido). Aqui na página, um toque no cartão também escolhe (até a v23.0 eram dois toques); para trocar o timbre de outro slot sem mudar o instrumento, toque na faixa de baixo do cartão (ela só aparece com o ONE ligado; a acesa é a do slot que a grade edita). No pedal, três toques rápidos no shift ligam e desligam. Vale no SB e no AT. Precisa do firmware v41.</p>
   <p class="note" style="margin-top:6px">LOOPER, AT COMUM E O SHIFT (firmware v45.5): o pedal GUARDA qual dos dois vale na posição AT — a chave no AT volta pro guardado. O botão SHIFT faz o papel do shift do pedal: com a chave no AT, tocar nele troca na hora (LOOPER ⇄ AT comum); fora do AT, ele arma, e a próxima ida da chave pro AT troca. A troca fica guardada no pedal (vale também pra alavanca, e depois de desligar). No looper você toca a levada nos botões do pedal; quando o LED verde acender (ele entendeu a repetição), segure o último toque e a máquina assume a volta. Qualquer botão de slot para. Daqui da página dá pra entrar, tocar (os ▶) e parar, mas não pra largar: isso é o hold no pedal (até o firmware v61; com o v62, dá: segure o ▶ do último toque, como o pé). Com o firmware v45.4 (sem a memória) a chave no AT liga o looper e o SHIFT armado dá o AT comum; com o v45.0 a v45.3 a página faz igual, só a alavanca do pedal é que ainda é ao contrário. Os comandos são os de sempre ("CL" é o looper, "C10" o AT comum).</p>
-  <p class="note" style="margin-top:6px">AT E LOOPER (firmware v46; MUTE como tempo + hold na v49): a posição AT tem dois loopers — o AT, de uma camada, e o LOOPER, com camadas; o SHIFT troca entre os dois e o pedal guarda a escolha. Nos dois você toca a levada no pedal; quando o LED verde acender, segure o último toque e a máquina assume a volta. Com o firmware v50, se a levada tocada no AT ou no LOOPER for um dos ritmos do FR (<b>Vaneira</b> e <b>Samba</b> num timbre de bumbo — CAJON B, BUMBO 24, 22, 20, 808 ou FSA; até o firmware v51.2, em qualquer timbre —, <b>Forró</b> só no triângulo, <b>Moda</b> com os blocos e <b>Moda B</b> com os blocos e um bumbo nos dois tempos), o pedal reconhece sozinho e aplica os <b>acentos e o Swing</b>; desde a v51.2, por cima da força que você tocou (o volume do smart e a dinâmica do pad ficam), e dá pra desligar no Andamento, em <b>Ritmo no AT/LOOPER</b>. E desde a v49, um pedal em <b>00 MUTE</b> conta tempo em silêncio (vira um Tap Tempo ao vivo na tela sem mudar de modo) e serve de pedal de <b>hold</b> pra quem está tocando o PAD (tanto pra largar uma frase tocada só no PAD quanto pra lançar uma grade silenciosa e gravar camadas de PAD por cima). Com a volta tocando, o slot que está nela PARA tudo (aqui o ▶ dele vira ■) e os outros tocam por cima, como o pad. No LOOPER, o que você toca por cima vira uma CAMADA: quando o verde acender de novo, segure o último toque (ou um pedal MUTE livre), ou o shift por meio segundo, ou toque em GRAVAR CAMADA — até 3 camadas por cima da volta. O T+ e o T− mudam o andamento de tudo junto; o "Tnnn" não vale no looper. CALAR UM SLOT (firmware v63): com a volta tocando, no LOOPER e no AT, o botão de troca de timbre de um slot que está na volta (no pedal) e o + e o − dele (aqui) calam aquele slot — as notas dele somem da volta e das camadas e o resto segue — e outro toque traz de volta, no tempo. No OLED a bolinha do REC fica vazada; aqui, o cartão diz CALADO. A pisada no slot calado ainda para tudo, e parar descala. Com o ONE ligado, os botões do pedal escolhem o slot do pedal 1: aí o calar fica por aqui.</p>
+  <p class="note" style="margin-top:6px">AT E LOOPER (firmware v46; MUTE como tempo + hold na v49): a posição AT tem dois loopers — o AT, de uma camada, e o LOOPER, com camadas; o SHIFT troca entre os dois e o pedal guarda a escolha. Nos dois você toca a levada no pedal; quando o LED verde acender, segure o último toque e a máquina assume a volta. Com o firmware v50, se a levada tocada no AT ou no LOOPER for um dos ritmos do FR (<b>Vaneira</b> e <b>Samba</b> num timbre de bumbo — CAJON B, BUMBO 24, 22, 20, 808 ou FSA; até o firmware v51.2, em qualquer timbre —, <b>Forró</b> só no triângulo, <b>Moda</b> com os blocos e <b>Moda B</b> com os blocos e um bumbo nos dois tempos), o pedal reconhece sozinho e aplica os <b>acentos e o Swing</b>; desde a v51.2, por cima da força que você tocou (o volume do smart e a dinâmica do pad ficam), e dá pra desligar no Andamento, em <b>Ritmo no AT/LOOPER</b>. E desde a v49, um pedal em <b>00 MUTE</b> conta tempo em silêncio (vira um Tap Tempo ao vivo na tela sem mudar de modo) e serve de pedal de <b>hold</b> pra quem está tocando o PAD (tanto pra largar uma frase tocada só no PAD quanto pra lançar uma grade silenciosa e gravar camadas de PAD por cima). Com a volta tocando, o slot que está nela PARA tudo (aqui o ▶ dele vira ■) e os outros tocam por cima, como o pad. No LOOPER, o que você toca por cima vira uma CAMADA: quando o verde acender de novo, segure o último toque (ou um pedal MUTE livre), ou o shift por meio segundo, ou toque em GRAVAR CAMADA — até 4 camadas por cima da volta, 5 no total (até o firmware v67.1, 3 por cima, 4 no total). O T+ e o T− mudam o andamento de tudo junto; o "Tnnn" não vale no looper. CALAR UM SLOT (firmware v63): com a volta tocando, no LOOPER e no AT, o botão de troca de timbre de um slot que está na volta (no pedal) e o + e o − dele (aqui) calam aquele slot — as notas dele somem da volta e das camadas e o resto segue — e outro toque traz de volta, no tempo. No OLED a bolinha do REC fica vazada; aqui, o cartão diz CALADO. A pisada no slot calado ainda para tudo, e parar descala. Com o ONE ligado, os botões do pedal escolhem o slot do pedal 1: aí o calar fica por aqui.</p>
   <p class="note" style="margin-top:6px">O SAMPLER NA VOLTA (firmware v67): na tela do Sampler, no AT e no LP, a chave <b>GRAVA NA VOLTA</b> faz o que você toca ali contar pra volta, como um sexto slot. Na primeira volta, toque junto com os pedais: eles mandam no tempo, e o Sampler se encaixa na batida mais próxima (o toque do celular chega um pouco atrasado). Com o verde aceso, segure o último toque, no pedal ou no próprio timbre. No LP, com a volta tocando, repita igual até ficar verde e segure o timbre ou toque em GRAVAR CAMADA; vale até com os 4 slots na volta. <b>CALAR</b> deixa mudos todos os sons do Sampler; tocar de novo calado, até ficar verde, troca o que estava gravado. O ■ embaixo do Sampler para tudo. Com a chave ligada, segurar um timbre é o hold da volta; desligada, abre o volume dele e o toque é só um efeito solto.</p>
   <p class="note" style="margin-top:6px">O VERDE-LIMÃO E O LED: quando o pedal entende a levada, os disparos de quem está nela ficam em verde-limão (firmware v67): segure um deles, na última nota. No desenho da StompBox, o LED fica verde quando ela entendeu, vermelho enquanto a volta ou o ritmo toca, e pisca azul nos seus toques; juntas, as cores se misturam, como no pedal.</p>
   <p class="note" style="margin-top:6px">FR (firmware v59): o ritmo de cada pedal é escolhido, como num teclado arranjador. Os cartões são os botões do pedal: Ritmo 1 e Ritmo 2 (a grade vira a lista dos ritmos: RETO, VANEIRA, SAMBA, FORRO, FORRO 2, MODA e MODA B) e Timbre 1 e Timbre 2. O timbre vem com o ritmo (VANEIRA = CAJON B, SAMBA = BUMBO 24, FORRO = TRI ABERTO, FORRO 2 = TRI ABAFADO, MODA = BLOCO L, MODA B = BLOCO H, RETO = COWBELL); só no RETO dá pra escolher outro, que toca reto. No pedal: botão 1 e 2 = o ritmo (o SHIFT volta), segurar o 1 por 1 s = TAP SOM / TAP MUDO, botão 3 e 4 = o timbre. Ao ligar sem cena: VANEIRA no pedal 1 e FORRO no pedal 2. A cena guarda os ritmos.</p>
@@ -2360,7 +2360,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   </div>
 </section>
 
-<!-- v32.3 — O MAPA DE PINOS: a placa vista de cima, ou a lista por função. Os dados estão no JavaScript (PINOS), conferidos com os #define do firmware v67.1 -->
+<!-- v32.3 — O MAPA DE PINOS: a placa vista de cima, ou a lista por função. Os dados estão no JavaScript (PINOS), conferidos com os #define do firmware v67.2 -->
 <h2 data-rec="pinos">Mapa de pinos</h2>
 <section class="box pinosBox" id="pinosBox">
   <div class="pnTopo"><span class="pnVista" id="pnVista" role="radiogroup" aria-label="Como mostrar os pinos"><button type="button" role="radio" data-vista="placa" aria-checked="true">Na placa</button><button type="button" role="radio" data-vista="lista" aria-checked="false">Por função</button></span></div>
@@ -2527,7 +2527,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v34.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1)</p>
+    <p class="note versaoNota">StompBox Remote v34.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2)</p>
   </div>
 </section>
 
@@ -3354,11 +3354,11 @@ function renderFaixaSampler(){
   ca.disabled = !na; ca.textContent = mudo ? 'CALADO' : 'CALAR';
   ca.className = mudo ? 'mudo' : na ? 'pode' : '';
   ca.setAttribute('aria-label', !na ? 'Calar o Sampler: ele não está na volta' : mudo ? 'O Sampler está calado: tocar traz de volta' : 'Calar o Sampler na volta');
-  const toca = loopTocando(), verde = !!(loop && loop.verde), cheio = !!loop && loop.camadas >= LP_MAX_CAMADAS;
+  const toca = loopTocando(), verde = !!(loop && loop.verde), cheio = !!loop && loop.camadas >= lpMaxCamadas();
   cm.className = ''; cm.disabled = true;
   if (!toca){ cm.textContent = verde ? 'SEGURE O ÚLTIMO TOQUE' : 'OUVINDO'; if (verde) cm.className = 'aviso'; }
   else if (!modoLooper) cm.textContent = 'TOCANDO';
-  else { cm.textContent = cheio && !verde ? '4 CAMADAS' : 'GRAVAR CAMADA'; if (verde){ cm.disabled = false; cm.className = 'grava'; } }
+  else { cm.textContent = cheio && !verde ? lpMaxCamadas() + ' CAMADAS' : 'GRAVAR CAMADA'; if (verde){ cm.disabled = false; cm.className = 'grava'; } }
 }
 const VERSAO_MIN_V63 = 63;
 function pedalV63(){ try { return versaoPedal >= VERSAO_MIN_V63 - 1e-9; } catch(e){ return false; } }
@@ -3373,7 +3373,10 @@ const VERSAO_MIN_V651 = 65.1;
 function pedalV651(){ try { return versaoPedal >= VERSAO_MIN_V651 - 1e-9; } catch(e){ return false; } }
 function caladoLivre(s){ return pedalV632() && slotCalado(s); }
 function textoCaladoLivre(){ return modoLooper ? 'calado · regrava' : 'calado · ao vivo'; }
-const LP_MAX_CAMADAS = 4;   // a volta + 3 camadas (o do firmware v46)
+// v34.2 — o máximo de camadas é o do firmware ligado: 5 da v67.2 em diante (a volta + 4), 4 até a v67.1 (ATÉ A v34.1: sempre 4)
+const VERSAO_MIN_V672 = 67.2;
+function pedalV672(){ try { return versaoPedal >= VERSAO_MIN_V672 - 1e-9; } catch(e){ return false; } }
+function lpMaxCamadas(){ return pedalV672() ? 5 : 4; }
 function loopTocando(){ return !!(loop && loop.toca && modoPedal === '10'); }
 function listaPt(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]; }
 function renderBarraStatus(){
@@ -4692,7 +4695,7 @@ function renderVolta(){
   vb.hidden = !mostra;
   if (!mostra){ g.disabled = true; return; }
   const grav = [1, 2, 3, 4].filter(s => loop.slots[s - 1]), lista = listaPt(grav);
-  const cheio = loop.camadas >= LP_MAX_CAMADAS;
+  const cheio = loop.camadas >= lpMaxCamadas();
   vb.classList.toggle('verde', loop.verde);
   const tagRitmo = loop.ritmo ? ' · ritmo ' + loop.ritmo + ' (acentos + swing)' : '';
   let txt;
@@ -5802,7 +5805,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v34.1';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v34.2';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -7807,7 +7810,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v67.1';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
+const OFF_FIRMWARE = 'v67.2';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
@@ -7984,7 +7987,7 @@ function ligarOffline(){
                        masterDb: state.masterDb, boot: state.boot, modoPedal, modoExtra, ultimoNivelGeral,
                        presetsLista: JSON.parse(JSON.stringify(presetsLista)),
                        one: { conhecido: one.conhecido, ativo: one.ativo, slot: one.slot } };   // v8.0 / v16.0
-  if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v67.1 (42 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
+  if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v67.2 (42 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
   offline.pedal = pedalFalsoNovo();
   offline.ativo = true; offline.fase = 'splash'; offline.t0 = performance.now();
   ordemAoVivo = null; if (recalcularOrdem()) renderDaOrdem();   // v17.0 — a ordem da simulada (v52.0)
@@ -8404,7 +8407,7 @@ document.querySelectorAll('#desenhoBtns [data-desenho]').forEach(b => { b.onclic
 pintarDesenho();
 
 /* ---------- v32.3 — O MAPA DE PINOS ----------
-   PINOS: [GPIO, grupo, nome curto, nome inteiro, #define no firmware, como liga, cuidado]. Conferido com o firmware v67.1.
+   PINOS: [GPIO, grupo, nome curto, nome inteiro, #define no firmware, como liga, cuidado]. Conferido com o firmware v67.2.
    Mudou um pino no firmware? Mude aqui também (e no mestre MAPA_DE_PINOS_ATUAL.md). A placa é a DevKitC-1 de 44 pinos. */
 const PIN_GRUPOS = { T: 'Pedais e pad', B: 'Botões e chaves', A: 'Áudio', O: 'Tela', L: 'LED', V: 'Livre', N: 'Não usar', E: 'Energia' };
 const LIGA_GND = 'Um fio no GPIO e o outro no GND, sem resistor.', LIGA_PIEZO = 'Piezo, entrada analógica. Só pode ser um pino do 1 ao 10: os outros não leem sensor com o Bluetooth ligado.',
