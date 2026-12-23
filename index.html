@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v34.5 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
+ STOMPBOX REMOTE — v34.6 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -69,7 +69,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v34.5_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v34.6_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2349,7 +2349,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <p class="note" style="margin-top:8px">Mexer numa chave do pedal troca o modo de novo — as chaves físicas podem ficar diferentes do que aparece aqui. Precisa do firmware v37.</p>
   <p class="note" style="margin-top:6px">ONE PEDAL: ligado, os botões 1 a 4 do pedal escolhem o slot que o pedal 1 toca, em vez de trocar o timbre (no visor e no cartão, o número fica invertido). Aqui na página, um toque no cartão também escolhe (até a v23.0 eram dois toques); para trocar o timbre de outro slot sem mudar o instrumento, toque na faixa de baixo do cartão (ela só aparece com o ONE ligado; a acesa é a do slot que a grade edita). No pedal, três toques rápidos no shift ligam e desligam. Vale no SB e no AT. Precisa do firmware v41.</p>
   <p class="note" style="margin-top:6px">LOOPER, AT COMUM E O SHIFT (firmware v45.5): o pedal GUARDA qual dos dois vale na posição AT — a chave no AT volta pro guardado. O botão SHIFT faz o papel do shift do pedal: com a chave no AT, tocar nele troca na hora (LOOPER ⇄ AT comum); fora do AT, ele arma, e a próxima ida da chave pro AT troca. A troca fica guardada no pedal (vale também pra alavanca, e depois de desligar). No looper você toca a levada nos botões do pedal; quando o LED verde acender (ele entendeu a repetição), segure o último toque e a máquina assume a volta. Qualquer botão de slot para. Daqui da página dá pra entrar, tocar (os ▶) e parar, mas não pra largar: isso é o hold no pedal (até o firmware v61; com o v62, dá: segure o ▶ do último toque, como o pé). Com o firmware v45.4 (sem a memória) a chave no AT liga o looper e o SHIFT armado dá o AT comum; com o v45.0 a v45.3 a página faz igual, só a alavanca do pedal é que ainda é ao contrário. Os comandos são os de sempre ("CL" é o looper, "C10" o AT comum).</p>
-  <p class="note" style="margin-top:6px">AT E LOOPER (firmware v46; MUTE como tempo + hold na v49): a posição AT tem dois loopers — o AT, de uma camada, e o LOOPER, com camadas; o SHIFT troca entre os dois e o pedal guarda a escolha. Nos dois você toca a levada no pedal; quando o LED verde acender, segure o último toque e a máquina assume a volta. Com o firmware v50, se a levada tocada no AT ou no LOOPER for um dos ritmos do FR (<b>Vaneira</b> e <b>Samba</b> num timbre de bumbo — CAJON B, BUMBO 24, 22, 20, 808 ou FSA; até o firmware v51.2, em qualquer timbre —, <b>Forró</b> só no triângulo, <b>Moda</b> com os blocos e <b>Moda B</b> com os blocos e um bumbo nos dois tempos), o pedal reconhece sozinho e aplica os <b>acentos e o Swing</b>; desde a v51.2, por cima da força que você tocou (o volume do smart e a dinâmica do pad ficam), e dá pra desligar no Andamento, em <b>Ritmo no AT/LOOPER</b>. E desde a v49, um pedal em <b>00 MUTE</b> conta tempo em silêncio (vira um Tap Tempo ao vivo na tela sem mudar de modo) e serve de pedal de <b>hold</b> pra quem está tocando o PAD (tanto pra largar uma frase tocada só no PAD quanto pra lançar uma grade silenciosa e gravar camadas de PAD por cima). Com a volta tocando, o slot que está nela PARA tudo (aqui o ▶ dele vira ■) e os outros tocam por cima, como o pad. No LOOPER, o que você toca por cima vira uma CAMADA: quando o verde acender de novo, segure o último toque (ou um pedal MUTE livre), ou o shift por meio segundo, ou toque em GRAVAR CAMADA — até 4 camadas por cima da volta, 5 no total (até o firmware v67.1, 3 por cima, 4 no total). O T+ e o T− mudam o andamento de tudo junto; o "Tnnn" não vale no looper. CALAR UM SLOT (firmware v63): com a volta tocando, no LOOPER e no AT, o botão de troca de timbre de um slot que está na volta (no pedal) e o + e o − dele (aqui) calam aquele slot — as notas dele somem da volta e das camadas e o resto segue — e outro toque traz de volta, no tempo. No OLED a bolinha do REC fica vazada; aqui, o cartão diz CALADO. A pisada no slot calado ainda para tudo, e parar descala. Com o ONE ligado, os botões do pedal escolhem o slot do pedal 1: aí o calar fica por aqui.</p>
+  <p class="note" style="margin-top:6px">AT E LOOPER (firmware v46; MUTE como tempo + hold na v49): a posição AT tem dois loopers — o AT, de uma camada, e o LOOPER, com camadas; o SHIFT troca entre os dois e o pedal guarda a escolha. Nos dois você toca a levada no pedal; quando o LED verde acender, segure o último toque e a máquina assume a volta. Com o firmware v50, se a levada tocada no AT ou no LOOPER for um dos ritmos do FR (<b>Vaneira</b> e <b>Samba</b> num timbre de bumbo — CAJON B, BUMBO 24, 22, 20, 808 ou FSA; até o firmware v51.2, em qualquer timbre —, <b>Forró</b> só no triângulo, <b>Moda</b> com os blocos e <b>Moda B</b> com os blocos e um bumbo nos dois tempos), o pedal reconhece sozinho e aplica os <b>acentos e o Swing</b>; desde a v51.2, por cima da força que você tocou (o volume do smart e a dinâmica do pad ficam), e dá pra desligar no Andamento, em <b>Ritmo no AT/LOOPER</b>. E desde a v49, um pedal em <b>00 MUTE</b> conta tempo em silêncio (vira um Tap Tempo ao vivo na tela sem mudar de modo) e serve de pedal de <b>hold</b> pra quem está tocando o PAD (tanto pra largar uma frase tocada só no PAD quanto pra lançar uma grade silenciosa e gravar camadas de PAD por cima). Com a volta tocando, o slot que está nela PARA tudo (aqui o ▶ dele vira ■) e os outros tocam por cima, como o pad. No LOOPER, o que você toca por cima vira uma CAMADA: quando o verde acender de novo, segure o último toque (ou um pedal MUTE livre), ou o shift por meio segundo, ou toque em GRAVAR CAMADA — até 4 camadas por cima da volta, 5 no total (até o firmware v67.1, 3 por cima, 4 no total). O T+ e o T− mudam o andamento de tudo junto; o "Tnnn" não vale no looper. CALAR UM SLOT (firmware v63): com a volta tocando, no LOOPER e no AT, o botão de troca de timbre de um slot que está na volta (no pedal) e o + e o − dele (aqui) calam aquele slot — as notas dele somem da volta e das camadas e o resto segue — e outro toque traz de volta, no tempo. No OLED a bolinha do REC fica vazada; aqui, o cartão diz CALADO. Desde o firmware v63.2 a pisada no slot calado não para mais a volta: no LOOPER, o que você tocar nele vira uma camada nova, que troca o que estava calado; no AT, ele toca ao vivo. A pisada num slot que está tocando na volta para tudo, e parar descala. Com o ONE ligado, os botões do pedal escolhem o slot do pedal 1: aí o calar fica por aqui.</p>
   <p class="note" style="margin-top:6px">O SAMPLER NA VOLTA (firmware v67): na tela do Sampler, no AT e no LP, a chave <b>GRAVA NA VOLTA</b> faz o que você toca ali contar pra volta, como um sexto slot. Na primeira volta, toque junto com os pedais: eles mandam no tempo, e o Sampler se encaixa na batida mais próxima (o toque do celular chega um pouco atrasado). Com o verde aceso, segure o último toque, no pedal ou no próprio timbre. No LP, com a volta tocando, repita igual até ficar verde e segure o timbre ou toque em GRAVAR CAMADA; vale até com os 4 slots na volta. <b>CALAR</b> deixa mudos todos os sons do Sampler; tocar de novo calado, até ficar verde, troca o que estava gravado. O ■ embaixo do Sampler para tudo. Com a chave ligada, segurar um timbre é o hold da volta; desligada, abre o volume dele e o toque é só um efeito solto.</p>
   <p class="note" style="margin-top:6px">O VERDE-LIMÃO E O LED: quando o pedal entende a levada, os disparos de quem está nela ficam em verde-limão (firmware v67): segure um deles, na última nota. No desenho da StompBox, o LED fica verde quando ela entendeu, vermelho enquanto a volta ou o ritmo toca, e pisca azul nos seus toques; juntas, as cores se misturam, como no pedal.</p>
   <p class="note" style="margin-top:6px">FR (firmware v59): o ritmo de cada pedal é escolhido, como num teclado arranjador. Os cartões são os botões do pedal: Ritmo 1 e Ritmo 2 (a grade vira a lista dos ritmos: RETO, VANEIRA, SAMBA, FORRO, FORRO 2, MODA e MODA B) e Timbre 1 e Timbre 2. O timbre vem com o ritmo (VANEIRA = CAJON B, SAMBA = BUMBO 24, FORRO = TRI ABERTO, FORRO 2 = TRI ABAFADO, MODA = BLOCO L, MODA B = BLOCO H, RETO = COWBELL); só no RETO dá pra escolher outro, que toca reto. No pedal: botão 1 e 2 = o ritmo (o SHIFT volta), segurar o 1 por 1 s = TAP SOM / TAP MUDO, botão 3 e 4 = o timbre. Ao ligar sem cena: VANEIRA no pedal 1 e FORRO no pedal 2. A cena guarda os ritmos.</p>
@@ -2415,7 +2415,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   </div>
   <div class="pnLista" id="pnLista" hidden></div>
   <div class="pnDet vazio" id="pnDet" aria-live="polite"></div>
-  <p class="note">Placa vista de cima, com a antena pra cima e as USB embaixo. A posição é a da DevKitC-1 de 44 pinos: numa placa de outra marca, siga o número escrito nela. Ponto laranja: pino em uso com um cuidado. Conferido com o firmware v65.1.</p>
+  <p class="note">Placa vista de cima, com a antena pra cima e as USB embaixo. A posição é a da DevKitC-1 de 44 pinos: numa placa de outra marca, siga o número escrito nela. Ponto laranja: pino em uso com um cuidado. Conferido com o firmware v67.3.</p>
 </section>
 
 <h2 data-rec="cena">Cena</h2>
@@ -2461,7 +2461,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
       <p id="cenaPedalInfo"></p>
     </div>
     <details class="ajuda"><summary>como funciona</summary>
-      <p class="note">Grava na flash (NVS) exatamente o estado completo de palco da StompBox — os 6 slots (4 principais + os 2 do FR; com o firmware v59, também o ritmo de cada pedal no FR), modo atual (SB, MN, AT, LP ou FR), escolha SHIFT do AT, ONE PEDAL, PAD ON/OFF, submodos (rota do click e TAP SOM), volume geral (inclusive MUTE), todos os 35 volumes de timbre ao vivo, o Swing e o BPM armado — para que ao ligar ela já abra direto nesse estado, sem celular. "Apagar" tira a cena da flash sem desmontar o som de agora (no próximo boot volta ao padrão das chaves). Os dois cortam o som por um instante: use entre músicas. Precisa do firmware v48.</p>
+      <p class="note">Grava na flash (NVS) exatamente o estado completo de palco da StompBox — os 6 slots (4 principais + os 2 do FR; com o firmware v59, também o ritmo de cada pedal no FR), modo atual (SB, MN, AT, LP ou FR), escolha SHIFT do AT, ONE PEDAL, PAD ON/OFF, submodos (rota do click e TAP SOM), volume geral (inclusive MUTE), os volumes de todos os timbres ao vivo, o Swing e o BPM armado — para que ao ligar ela já abra direto nesse estado, sem celular. "Apagar" tira a cena da flash sem desmontar o som de agora (no próximo boot volta ao padrão das chaves). Os dois cortam o som por um instante: use entre músicas. Precisa do firmware v48.</p>
       <!-- v31.1 (firmware v65.1) -->
       <p class="note">Com o firmware v65.1, o que você gravar depois da cena entra nela: os volumes de timbre, o swing com o reconhecimento de ritmo e a escolha entre o AT e o LOOPER. Os timbres dos slots, os ritmos do FR, o modo, o volume geral, o ONE, o PAD e o BPM continuam os da cena, até gravar a cena de novo. Uma cena gravada antes da v65.1 fica com os volumes certos na primeira vez que você gravar os volumes de novo.</p>
     </details>
@@ -2539,7 +2539,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
         <p class="note"><b>AUDK N= R= D=</b> — os cutucões do vigia desde o boot: o N tem de ficar 0.</p>
         <p class="note"><b>AUDB R= P= C=</b> — mensagens do Bluetooth recusadas, perdidas e sem lugar na fila: o P e o C têm de ficar 0. <b>AUDR D=</b> — comandos que não couberam na fila de entrada: tem de ficar 0.</p>
         <p class="note"><b>AUDT X= M=</b> — o envio da tela, o mais lento e a média, em µs (~3.000: a displaytask não vale). <b>AUDA X= M=</b> — o bloco de áudio, em µs (ele dura ~363 µs; um pico isolado acima disso não corta o som, a fila de 3 blocos segura). <b>AUDF T= B= D=</b> (firmware v67.3) — quantos blocos passaram do tempo; <b>os buracos no som</b>, em blocos de 0,36 ms de silêncio (tem de ficar 0); e quantas notas gravadas saíam no bloco mais lento.</p>
-        <p class="note">As linhas AUDT, AUDA, AUDF, AUDM, AUDS e AUDQ somem se o firmware for compilado com <b>MODO_DIAGNOSTICO 0</b>.</p>
+        <p class="note">As linhas AUDT, AUDA, AUDF, AUDM, AUDM2, AUDS e AUDQ somem se o firmware for compilado com <b>MODO_DIAGNOSTICO 0</b>.</p>
         <p class="note"><b>AUDL W= F= M=</b> — escritas do som na saída que demoraram (o M é a mais lenta, em ms). <b>AUDN</b> — o núcleo e as prioridades agora. <b>AUD9</b> — a versão do ESP-IDF.</p>
         <p class="note"><b>AUDP N= G=</b> — o limitador: quantas vezes entrou desde o boot e o menor ganho, em % (100 = nunca agiu). <b>AUDU U=</b> — os segundos de ligado agora.</p>
       </details>
@@ -2548,7 +2548,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <div class="cenaCartao" id="stressCx">
       <div class="cenaCartaoTit">Teste de stress</div>
       <p class="cenaCartaoSub">Enche o pedal de sons por 1 minuto e diz se ele aguentou.</p>
-      <p class="bombaAviso"><b>Baixe o volume do amplificador antes.</b> São uns 2 minutos de muito prato. A volta que estiver no LOOPER se perde; no fim, os timbres, o ONE e o modo voltam como estavam.</p>
+      <p class="bombaAviso"><b>Baixe o volume do amplificador antes.</b> São uns 2 minutos de muito prato. A volta que estiver no LOOPER se perde, e os 4 slots ficam com os timbres do teste: depois, desligue e ligue o pedal, e ele abre na sua cena.</p>
       <!-- v34.4 — O BOTÃO DA BOMBA: a tampa levanta com um toque, e o START só dispara segurado (ATÉ A v34.3: um botão comum e uma pergunta) -->
       <div class="bomba" id="bomba" data-estado="fechada">
         <div class="bombaBase">
@@ -2560,11 +2560,11 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
       </div>
       <div id="stressAnda" hidden><div class="stressBarra" aria-hidden="true"><i id="stressNivel"></i></div><p id="stressTxt" role="status"></p></div>
       <div id="stressRes" hidden></div>
-      <button type="button" class="btn inteiro" id="stressVolta" hidden>Devolver os timbres e o modo de antes do teste</button>
+      <!-- (ATÉ A v34.5 ficava aqui o botão "Devolver os timbres e o modo de antes do teste") -->
       <button type="button" class="btn inteiro" id="stressCopia" hidden>Copiar o resultado</button>
       <details class="ajuda"><summary>como funciona</summary>
         <p class="note">Precisa da StompBox de verdade, com o firmware v67.0 ou mais novo. São uns 2 minutos: a página entra no LP, põe sons longos nos 4 slots, grava todas as camadas só com o Sampler (assim nenhum slot fica preso na volta) e, por 1 minuto, dispara os 4 slots 20 vezes por segundo, com o pedido do estado, o do catálogo e o T+ e o T− no meio. Chega a uns 28 sons juntos, mais do que dá pra tocar com os pés.</p>
-        <p class="note">No fim ela compara o AUD? de antes e o de depois e devolve os timbres dos slots, o ONE e o modo. Nada é gravado no pedal. A volta que estava tocando no LOOPER se perde. Alguns pratos cortados e o limitador trabalhando são normais aqui: o que não pode é picotar.</p>
+        <p class="note">No fim ela para o som e compara o AUD? de antes e o de depois. Nada é gravado no pedal: os timbres do teste ficam nos slots, com o ONE desligado, até você desligar e ligar o pedal, que abre na sua cena (sem cena gravada, como vem de fábrica). A volta que estava tocando no LOOPER se perde. Alguns pratos cortados e o limitador trabalhando são normais aqui: o que não pode é picotar.</p>
         <p class="note">Deixe o celular perto do pedal e com esta tela aberta: se ela sair da frente, o teste para. O bloco mais lento do AUD? é o pior desde que o pedal ligou: pra medir só o teste, desligue e ligue o pedal antes.</p>
       </details>
     </div>
@@ -2597,7 +2597,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v34.5 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3)</p>
+    <p class="note versaoNota">StompBox Remote v34.6 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3)</p>
   </div>
 </section>
 
@@ -5896,7 +5896,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v34.5';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v34.6';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -6406,16 +6406,16 @@ function diagMandar(cmd, re, el, pergunta){
 /* v34.3 — O TESTE DE STRESS (Saulo, 22/12/2026: "Queria meio que fazer um teste de stress"). O pior caso do pedal, achado na
    bancada: a volta e as camadas gravadas só pelo Sampler (as 10 vozes da máquina) e os 4 slots, livres, disparados por cima
    (6 vozes de cada grupo): 28 sons. A página toca, espera o LED verde (a linha LOOP=... V1), grava, ataca, lê o AUD?, compara com o
-   de antes e devolve os timbres, o ONE e o modo. Só comandos que já existiam; nada vai pra flash. */
+   de antes e para o som. Só comandos que já existiam; nada vai pra flash. v34.6: os slots ficam com os timbres do teste, e quem quiser a
+   cena desliga e liga o pedal (Saulo: "não precisa após os testes de stress voltar de onde estava"). ATÉ A v34.5 ela guardava e devolvia
+   os timbres, o ONE e o modo. */
 const STRESS = { passoMs: 200, ataqueMs: 60000, toqueMs: 50, blocoUs: 363,
   slots: ['CRASH 18', 'CRASH 16', 'CARRILHAO 2', 'CAIXA REVERB'],
   camadas: [['CRASH 18', [0, 3, 4, 6]], ['CRASH 16', [1, 3, 5, 7]], ['CARRILHAO', [0, 2, 5, 6]], ['SPLASH 10', [1, 2, 4, 7]], ['SURDO', [0, 3, 5, 6]]],
   extras: [[6, 'E?'], [10, 'K?'], [16, 'T+'], [18, 'T+'], [24, 'E?'], [30, 'K?'], [36, 'T-'], [38, 'T-'], [44, 'E?'], [50, 'K?']] };
 let stress = null;           // o teste que está rodando
-let stressDevolver = null;   // o que falta devolver ao pedal (fica guardado: a conexão pode cair, ou a página fechar, no meio)
 let stressCopiar = '';
-try { stressDevolver = JSON.parse(localStorage.getItem('sb_stressDevolver') || 'null'); } catch(e){}
-function stressGuardar(g){ stressDevolver = g; try { if (g) localStorage.setItem('sb_stressDevolver', JSON.stringify(g)); else localStorage.removeItem('sb_stressDevolver'); } catch(e){} }
+try { localStorage.removeItem('sb_stressDevolver'); } catch(e){}   // v34.6: o que a v34.3 à v34.5 guardavam pra devolver (ia parar no backup)
 const stressId = nome => OLED_NOMES.indexOf(nome) + 1;   // a identidade: o send() troca pelo número do visor
 function stressImpede(){
   if (offline.ativo) return 'Só com a StompBox de verdade: a simulada não toca som.';
@@ -6431,7 +6431,6 @@ function renderStress(){
   bombaPinta();   // v34.4 (ATÉ A v34.3: "Começar o teste de stress" / "Parar o teste")
   $('#stressAnda').hidden = !t;
   if (t){ $('#stressTxt').textContent = t.txt; $('#stressNivel').style.width = Math.round(t.pc) + '%'; }
-  const v = $('#stressVolta'); v.hidden = !!t || !stressDevolver; v.disabled = !rx || offline.ativo;
   $('#stressCopia').hidden = !!t || !stressCopiar;
 }
 function stressPasso(t, txt, pc){ t.txt = txt; t.pc = pc; renderStress(); }
@@ -6486,24 +6485,18 @@ async function stressGravar(t, k){
   }
   return feito();
 }
-async function stressDevolverTudo(g){   // também depois de parado no meio: aqui o `parar` não vale
+/* v34.6 — o fim do teste: para a volta, e só. A escolha entre o AT e o LOOPER é a única coisa que o pedal guardaria sozinho (depois de 2 s de
+   silêncio, na flash e na cena): se era o AT, volta a ser. (ATÉ A v34.5: stressDevolverTudo.) */
+async function stressCalar(atAntes){
   if (!rx || offline.ativo) return false;
   const ate = async (cond, prazo) => { const fim = performance.now() + prazo; while (!cond() && performance.now() < fim && rx) await stressDorme(30); return cond(); };
   if (loopTocando()){ await send('CP'); await ate(() => !loopTocando(), 1500); }
-  // a chave do pedal mudou no meio do teste? No MN e no FR o "1nn" é do metrônomo: devolve os slots no SB e volta pra onde ela está
-  const onde = modoPedal, fora = onde !== '10' && onde !== '00';
-  if (fora){ await send('C00'); await ate(() => modoPedal === '00', 1500); }
-  for (let s = 1; s <= 4; s++) if (g.slots[s - 1] != null) await send(s + pad(g.slots[s - 1], 2));
-  if (g.one) await send('O' + g.one);
-  if (fora) await send('C' + onde);
-  else if (onde === '10'){
-    if (!(g.modo === '10' && g.looper)){ if (g.atSalvo === 'AT' || g.modo === '10') await send('C10'); if (g.modo !== '10') await send('C' + g.modo); }
-    await ate(() => modoPedal === g.modo && (g.modo !== '10' || modoLooper === g.looper), 2000);
+  if (atAntes === 'AT' && atSalvo === 'LP'){
+    const onde = modoPedal;   // a chave pode ter mudado no meio
+    await send('C10'); await ate(() => atSalvo === 'AT' && modoPedal === '10', 1500);
+    if (onde !== '10') await send('C' + onde);
   }
-  await send('E?');
-  const certo = () => [1, 2, 3, 4].every(s => g.slots[s - 1] == null || (state.slots[s] && state.slots[s].n === g.slots[s - 1])) && (one.ativo ? one.slot : 0) === g.one;
-  if (!await ate(certo, 2500)) return false;
-  stressGuardar(null); return true;
+  return !!rx && !loopTocando();
 }
 /* O veredito: o AUD? de depois contra o de antes (as contas do pedal são desde que ligou). */
 function stressVeredito(a, d, t){
@@ -6546,16 +6539,14 @@ async function stressComecar(){
   const nao = stressImpede();
   if (nao){ avisoStatus(nao, 'err', 5000); stressMostrar({ nivel: 'atencao', titulo: 'Agora não dá', itens: [{ t: nao }] }); return; }
   // v34.4 — sem a pergunta (ATÉ A v34.3 havia um confirm): a tampa e os 2 s de START já são ela, e o aviso do volume fica à vista
-  const t = stress = { parar: '', aud: null, txt: '', pc: 0, toques: 0, camadas: 0, max: lpMaxCamadas(), ataqueMs: 0 };
-  // um teste anterior que não conseguiu devolver manda no que é "como estava"
-  if (!stressDevolver) stressGuardar({ slots: [1, 2, 3, 4].map(s => state.slots[s].n), one: one.ativo ? one.slot : 0, modo: modoPedal, looper: modoPedal === '10' && modoLooper, atSalvo: atSalvo });
+  const t = stress = { parar: '', aud: null, txt: '', pc: 0, toques: 0, camadas: 0, max: lpMaxCamadas(), ataqueMs: 0, mexeu: false, at: atSalvo };   // v34.6: + mexeu e at
   stressCopiar = ''; $('#stressRes').hidden = true;
   let erro = '', antes = null, depois = null;
   try {
     stressPasso(t, 'Lendo o AUD? de antes…', 2); antes = await stressLer(t);
     if (!antes.length) throw new Error('o pedal não respondeu ao AUD?');
     if (!antes.some(l => /^AUDA /.test(l))) throw new Error('as medições estão desligadas no firmware (o MODO_DIAGNOSTICO em 0)');   // v34.5
-    stressPasso(t, 'Entrando no LP e pondo sons longos nos slots…', 5);
+    stressPasso(t, 'Entrando no LP e pondo sons longos nos slots…', 5); t.mexeu = true;
     if (loopTocando()){ await stressManda(t, 'CP'); await stressEspera(t, () => !loopTocando(), 1500); }
     if (!(modoPedal === '10' && modoLooper)) await stressManda(t, 'CL');
     if (!await stressEspera(t, () => modoPedal === '10' && modoLooper && !!loop && !loop.toca, 3000)) throw new Error('o pedal não entrou no LP (ele está no modo de calibração?)');
@@ -6581,10 +6572,11 @@ async function stressComecar(){
     stressPasso(t, 'Lendo o AUD? de depois…', 95); depois = await stressLer(t);
     if (!depois.length) throw new Error('o pedal não respondeu ao AUD? no fim');
   } catch(e){ erro = e.message || String(e); }
-  stressPasso(t, 'Devolvendo os timbres e o modo…', 98);
-  let voltou = false; try { voltou = await stressDevolverTudo(stressDevolver); } catch(e){}
-  const fim = voltou ? { c: 'ok', t: 'Os timbres dos slots, o ONE e o modo voltaram como estavam.' }
-                     : { c: 'atencao', t: rx ? 'Não deu pra confirmar que tudo voltou como estava: toque em "Devolver os timbres e o modo".' : 'O pedal ficou no LP, com a volta tocando: pare pela chave de modo dele, ou conecte de novo e toque em "Devolver os timbres e o modo".' };
+  stressPasso(t, 'Parando o som…', 98);
+  let calou = !t.mexeu; if (t.mexeu) try { calou = await stressCalar(t.at); } catch(e){}
+  const fim = !t.mexeu ? { c: 'ok', t: 'Nada mudou no pedal.' }
+            : calou ? { c: '', t: 'O som parou. Os 4 slots ficaram com os timbres do teste: desligue e ligue o pedal, e ele abre na sua cena.' }
+                    : { c: 'atencao', t: 'O pedal ficou tocando a volta do teste: desligue e ligue o pedal, e ele abre na sua cena.' };
   const v = erro ? { nivel: 'atencao', titulo: 'TESTE INTERROMPIDO', itens: [{ t: 'Motivo: ' + erro + '.' }] } : stressVeredito(stressNumeros(antes), stressNumeros(depois), t);
   stress = null; bomba.aberta = false;   // v34.4: a tampa fecha
   stressMostrar(v, erro ? [fim] : [{ t: 'O resto é com o seu ouvido: se o som picotou em algum momento, me conte.' }, fim]);
@@ -6640,7 +6632,9 @@ function bombaSolta(vale){   // vale: soltou em cima do botão (e não por ter e
 (function ligarBomba(){
   const b = $('#stressBtn'), tp = $('#bombaTampa'); if (!b || !tp) return;
   tp.onclick = () => bombaTampa(!bomba.aberta);
-  b.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button !== 0) return; bombaAperta(); });
+  // v34.6 — no toque, o navegador prende o dedo ao botão, e arrastar pra fora não contava como sair: o START disparava e o STOP parava
+  // (com o mouse, não). Soltando o dedo aqui, o pointerleave chega como no mouse.
+  b.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button !== 0) return; try { b.releasePointerCapture(e.pointerId); } catch(x){} bombaAperta(); });
   b.addEventListener('pointerup', () => bombaSolta(true));
   ['pointerleave', 'pointercancel', 'blur'].forEach(x => b.addEventListener(x, () => bombaSolta(false)));
   b.addEventListener('keydown', e => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (!e.repeat) bombaAperta(); });
@@ -6648,11 +6642,6 @@ function bombaSolta(vale){   // vale: soltou em cima do botão (e não por ter e
   [b, tp].forEach(x => x.addEventListener('contextmenu', e => e.preventDefault()));   // segurar no Android não abre menu
   document.addEventListener('visibilitychange', () => { if (document.hidden) bombaSolta(false); });
 })();
-$('#stressVolta').onclick = async () => {
-  const b = $('#stressVolta'); if (!stressDevolver || stress) return;
-  b.disabled = true; const ok = await stressDevolverTudo(stressDevolver);
-  avisoStatus(ok ? 'Os timbres, o ONE e o modo voltaram como estavam' : 'O pedal não confirmou: tente de novo', ok ? 'on' : 'err', 5000); renderStress();
-};
 $('#stressCopia').onclick = () => copiarTexto(stressCopiar, $('#stressCopia'));   // v34.5: + o jeito antigo, se o novo faltar
 $('#logCopia').onclick = () => { const l = [...$('#log').children].map(x => x.textContent); copiarTexto(copiaTopo('REGISTRO') + '\n' + (l.length ? l.join('\n') : '(vazio)'), $('#logCopia')); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) stressParar('a página saiu da frente'); });
