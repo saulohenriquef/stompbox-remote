@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v34.6 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
+ STOMPBOX REMOTE — v34.7 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -69,7 +69,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v34.6_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v34.7_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2548,7 +2548,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <div class="cenaCartao" id="stressCx">
       <div class="cenaCartaoTit">Teste de stress</div>
       <p class="cenaCartaoSub">Enche o pedal de sons por 1 minuto e diz se ele aguentou.</p>
-      <p class="bombaAviso"><b>Baixe o volume do amplificador antes.</b> São uns 2 minutos de muito prato. A volta que estiver no LOOPER se perde, e os 4 slots ficam com os timbres do teste: depois, desligue e ligue o pedal, e ele abre na sua cena.</p>
+      <p class="bombaAviso"><b>Baixe o volume do amplificador antes.</b> São uns 2 minutos de muito barulho. A volta que estiver no LOOPER se perde, e os 4 slots ficam com os timbres do teste: depois, desligue e ligue o pedal, e ele abre na sua cena.</p>
       <!-- v34.4 — O BOTÃO DA BOMBA: a tampa levanta com um toque, e o START só dispara segurado (ATÉ A v34.3: um botão comum e uma pergunta) -->
       <div class="bomba" id="bomba" data-estado="fechada">
         <div class="bombaBase">
@@ -2563,8 +2563,8 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
       <!-- (ATÉ A v34.5 ficava aqui o botão "Devolver os timbres e o modo de antes do teste") -->
       <button type="button" class="btn inteiro" id="stressCopia" hidden>Copiar o resultado</button>
       <details class="ajuda"><summary>como funciona</summary>
-        <p class="note">Precisa da StompBox de verdade, com o firmware v67.0 ou mais novo. São uns 2 minutos: a página entra no LP, põe sons longos nos 4 slots, grava todas as camadas só com o Sampler (assim nenhum slot fica preso na volta) e, por 1 minuto, dispara os 4 slots 20 vezes por segundo, com o pedido do estado, o do catálogo e o T+ e o T− no meio. Chega a uns 28 sons juntos, mais do que dá pra tocar com os pés.</p>
-        <p class="note">No fim ela para o som e compara o AUD? de antes e o de depois. Nada é gravado no pedal: os timbres do teste ficam nos slots, com o ONE desligado, até você desligar e ligar o pedal, que abre na sua cena (sem cena gravada, como vem de fábrica). A volta que estava tocando no LOOPER se perde. Alguns pratos cortados e o limitador trabalhando são normais aqui: o que não pode é picotar.</p>
+        <p class="note">Precisa da StompBox de verdade, com o firmware v67.0 ou mais novo. São uns 2 minutos: a página entra no LP, põe sons longos nos 4 slots, grava todas as camadas só com o Sampler (assim nenhum slot fica preso na volta) e, por 1 minuto, dispara os 4 slots 20 vezes por segundo e, por cima, timbres do Sampler sorteados, uns 20 por segundo, com o pedido do estado, o do catálogo e o T+ e o T− no meio. Chega a uns 28 sons juntos, mais do que dá pra tocar com os pés.</p>
+        <p class="note">No fim ela para o som e compara o AUD? de antes e o de depois. O que está gravado no pedal não muda: os timbres do teste ficam nos slots, com o ONE desligado, até você desligar e ligar o pedal, que abre na sua cena (sem cena gravada, como vem de fábrica). A volta que estava tocando no LOOPER se perde. Alguns pratos cortados e o limitador trabalhando são normais aqui: o que não pode é picotar.</p>
         <p class="note">Deixe o celular perto do pedal e com esta tela aberta: se ela sair da frente, o teste para. O bloco mais lento do AUD? é o pior desde que o pedal ligou: pra medir só o teste, desligue e ligue o pedal antes.</p>
       </details>
     </div>
@@ -2597,7 +2597,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v34.6 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3)</p>
+    <p class="note versaoNota">StompBox Remote v34.7 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3)</p>
   </div>
 </section>
 
@@ -3696,7 +3696,7 @@ function onNotify(ev){
 }
 
 function handleLine(line){
-  log('← ' + line, 'rx');   // v18.0: tudo aparece, o catálogo inteiro também (até a v17.0 virava uma linha só)
+  if (!(stress && stress.sorteados && /^A\d/.test(line))) log('← ' + line, 'rx');   // v34.7: as respostas dos sorteados não enchem o registro · v18.0: tudo aparece, o catálogo inteiro também (até a v17.0 virava uma linha só)
   diagCaptura(line);        // v26.1 — a resposta embaixo da linha da tabela de diagnóstico (como chegou)
   gravarTudoLinha(line);    // v26.4 — as respostas do Gravar tudo
   stressLinha(line);        // v34.3 — o AUD? do teste de stress
@@ -5896,7 +5896,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v34.6';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v34.7';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -6408,8 +6408,9 @@ function diagMandar(cmd, re, el, pergunta){
    (6 vozes de cada grupo): 28 sons. A página toca, espera o LED verde (a linha LOOP=... V1), grava, ataca, lê o AUD?, compara com o
    de antes e para o som. Só comandos que já existiam; nada vai pra flash. v34.6: os slots ficam com os timbres do teste, e quem quiser a
    cena desliga e liga o pedal (Saulo: "não precisa após os testes de stress voltar de onde estava"). ATÉ A v34.5 ela guardava e devolvia
-   os timbres, o ONE e o modo. */
-const STRESS = { passoMs: 200, ataqueMs: 60000, toqueMs: 50, blocoUs: 363,
+   os timbres, o ONE e o modo. v34.7: por cima dos 4 slots, de 0 a `sorteio` timbres do Sampler por passo, de qualquer um dos que têm som (Saulo:
+   "Um tanto de timbre do sampler aleatório rápido"). Eles não tiram vozes dos slots, e fazem o pedal ler da flash muito mais sons diferentes. */
+const STRESS = { passoMs: 200, ataqueMs: 60000, toqueMs: 50, blocoUs: 363, sorteio: 2,
   slots: ['CRASH 18', 'CRASH 16', 'CARRILHAO 2', 'CAIXA REVERB'],
   camadas: [['CRASH 18', [0, 3, 4, 6]], ['CRASH 16', [1, 3, 5, 7]], ['CARRILHAO', [0, 2, 5, 6]], ['SPLASH 10', [1, 2, 4, 7]], ['SURDO', [0, 3, 5, 6]]],
   extras: [[6, 'E?'], [10, 'K?'], [16, 'T+'], [18, 'T+'], [24, 'E?'], [30, 'K?'], [36, 'T-'], [38, 'T-'], [44, 'E?'], [50, 'K?']] };
@@ -6526,7 +6527,9 @@ function stressVeredito(a, d, t){
   const pa = n(d, 'AUDS', 'A'), pl = n(d, 'AUDS', 'L'); if (pa != null && (pa < 500 || pl < 1000)) poe('ruim', 'Pilhas quase no fim: ' + pa + ' na tarefa do som e ' + pl + ' no loop.');
   const g = mais('AUDP', 'N'); if (g != null) poe('', 'O limitador entrou ' + milhar(g) + ' vezes no teste; o menor ganho desde que ligou foi ' + n(d, 'AUDP', 'G') + '%. Aqui é o esperado.');
   const ritmo = t.toques / (t.ataqueMs / 1000), leve = ritmo < 12 || t.camadas < t.max;
-  poe(leve ? 'atencao' : '', 'Foram ' + t.camadas + ' de ' + t.max + ' camadas e ' + milhar(t.toques) + ' toques (' + Math.round(ritmo) + ' por segundo).' + (leve ? ' O teste ficou mais leve do que devia: deixe o celular mais perto e tente de novo.' : ''));
+  poe(leve ? 'atencao' : '', 'Foram ' + t.camadas + ' de ' + t.max + ' camadas' + (t.sampler ? ', ' : ' e ') + milhar(t.toques) + ' toques' + (t.sampler ? ' nos slots' : '') + ' (' + Math.round(ritmo) + ' por segundo)' +
+    (t.sampler ? ' e ' + milhar(t.sampler) + ' no Sampler, com ' + t.sorteados.size + ' timbres sorteados' : '') + '.' +   // v34.7
+    (leve ? ' O teste ficou mais leve do que devia: deixe o celular mais perto e tente de novo.' : ''));
   const nivel = itens.some(i => i.c === 'ruim') ? 'ruim' : itens.some(i => i.c === 'atencao') ? 'atencao' : 'ok';
   return { nivel: nivel, titulo: nivel === 'ok' ? (pc <= 70 ? 'PASSOU, com folga' : 'PASSOU') : nivel === 'atencao' ? 'PASSOU, com ressalva' : 'NÃO PASSOU', itens: itens };
 }
@@ -6539,7 +6542,8 @@ async function stressComecar(){
   const nao = stressImpede();
   if (nao){ avisoStatus(nao, 'err', 5000); stressMostrar({ nivel: 'atencao', titulo: 'Agora não dá', itens: [{ t: nao }] }); return; }
   // v34.4 — sem a pergunta (ATÉ A v34.3 havia um confirm): a tampa e os 2 s de START já são ela, e o aviso do volume fica à vista
-  const t = stress = { parar: '', aud: null, txt: '', pc: 0, toques: 0, camadas: 0, max: lpMaxCamadas(), ataqueMs: 0, mexeu: false, at: atSalvo };   // v34.6: + mexeu e at
+  const t = stress = { parar: '', aud: null, txt: '', pc: 0, toques: 0, camadas: 0, max: lpMaxCamadas(), ataqueMs: 0, mexeu: false, at: atSalvo,   // v34.6: + mexeu e at
+                      sampler: 0, sorteados: null };   // v34.7: os toques e os timbres do Sampler
   stressCopiar = ''; $('#stressRes').hidden = true;
   let erro = '', antes = null, depois = null;
   try {
@@ -6558,6 +6562,7 @@ async function stressComecar(){
       t.camadas = loop.camadas;
     }
     const ini = performance.now(), extras = STRESS.extras.slice(); let prox = ini, tela = 0;
+    const comSom = OLED_NOMES.map((x, i) => i + 1).filter(n => n !== N_MUFFLE), sorteia = n => Math.floor(Math.random() * n); t.sorteados = new Set();   // v34.7
     while (prox < ini + STRESS.ataqueMs){
       await stressAte(t, prox);
       if (!loopTocando()) throw new Error('a volta parou no meio (alguém mexeu na chave ou nos botões do pedal?)');
@@ -6565,10 +6570,11 @@ async function stressComecar(){
       if (seg >= tela){ tela = Math.floor(seg) + 1; stressPasso(t, 'Enchendo de sons: faltam ' + Math.max(0, Math.ceil(STRESS.ataqueMs / 1000 - seg)) + ' s. Escute se o som picota.', 36 + 58 * seg * 1000 / STRESS.ataqueMs); }
       if (extras.length && seg >= extras[0][0]) await stressManda(t, extras.shift()[1]);
       await stressManda(t, 'D' + (t.toques++ % 4 + 1), true);
+      for (let n = sorteia(STRESS.sorteio + 1); n > 0; n--){ const x = comSom[sorteia(comSom.length)]; await stressManda(t, 'A' + pad(x, 2) + 'P', true); t.sampler++; t.sorteados.add(x); }   // v34.7
       prox = Math.max(prox + STRESS.toqueMs, performance.now());   // atrasou? segue daqui, sem despejar tudo de uma vez
     }
     t.ataqueMs = performance.now() - ini;
-    log('— teste de stress: ' + milhar(t.toques) + ' toques, de D1 a D4, que não estão aqui —');   // v34.5
+    log('— teste de stress: ' + milhar(t.toques) + ' toques, de D1 a D4, e ' + milhar(t.sampler) + ' do Sampler, que não estão aqui —');   // v34.5; v34.7: + o Sampler
     stressPasso(t, 'Lendo o AUD? de depois…', 95); depois = await stressLer(t);
     if (!depois.length) throw new Error('o pedal não respondeu ao AUD? no fim');
   } catch(e){ erro = e.message || String(e); }
