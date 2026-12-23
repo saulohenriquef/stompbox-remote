@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v34.4 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
+ STOMPBOX REMOTE — v34.5 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -59,6 +59,7 @@
  volta; calado) e, no MN e no FR, a luz dele na "LUZ=10" (o verde aceso; o ritmo tocando). Na v67.1 o "AUD?" ganha a
  memória de agora: "AUDM M=m T=t" (a menor RAM livre; o total), "AUDM2 L=l B=b" (a livre; o maior pedaço, "-" com som),
  "AUDS A=a L=l" (as pilhas) e "AUDQ L=l T=t" (a PSRAM, em KB). Na v67.2 o LOOPER vai até a camada 5 ("LOOP=TOCA C5 ...").
+ Na v67.3 o "AUD?" ganha a "AUDF T=t B=b D=d" (os blocos que passaram do tempo; os buracos no som; as notas no bloco mais lento).
  Firmware anterior à
  v34 ignora o M0 e o Vnn; o "s00", nele, ainda é o antigo "volta um timbre" — a página mostra o
  que o pedal responder.
@@ -68,7 +69,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v34.4_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v34.5_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -1207,6 +1208,10 @@ button.diagCmd:active{background:var(--headBotaoAtivo);border-color:var(--headBo
 .diagResp .diagTrad.ok{color:#5fd38d}
 .diagResp .diagTrad.atencao{color:var(--amber)}
 .diagResp .diagTrad.sem{color:var(--muted)}
+/* v34.5 — os botões de copiar */
+.copiaBtn{width:100%;margin:6px 0 2px}
+.copiaResp{grid-column:1/-1}
+.copiaResp[hidden]{display:none}
 /* v34.3 — O TESTE DE STRESS (no Console) */
 #stressCx{margin-top:9px}
 #stressTxt{font-size:12px;line-height:1.4;margin:6px 0 0;color:var(--ink)}
@@ -2399,7 +2404,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   </div>
 </section>
 
-<!-- v32.3 — O MAPA DE PINOS: a placa vista de cima, ou a lista por função. Os dados estão no JavaScript (PINOS), conferidos com os #define do firmware v67.2 -->
+<!-- v32.3 — O MAPA DE PINOS: a placa vista de cima, ou a lista por função. Os dados estão no JavaScript (PINOS), conferidos com os #define do firmware v67.3 -->
 <h2 data-rec="pinos">Mapa de pinos</h2>
 <section class="box pinosBox" id="pinosBox">
   <div class="pnTopo"><span class="pnVista" id="pnVista" role="radiogroup" aria-label="Como mostrar os pinos"><button type="button" role="radio" data-vista="placa" aria-checked="true">Na placa</button><button type="button" role="radio" data-vista="lista" aria-checked="false">Por função</button></span></div>
@@ -2518,6 +2523,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <div class="body">
     <p class="statusEco"><span class="dot" id="dotEco"></span><span id="statusEco">Desconectado</span></p>
     <div id="log"></div>
+    <button type="button" class="btn copiaBtn" id="logCopia">Copiar o registro</button>   <!-- v34.5 -->
     <div class="row">
       <input type="text" id="cmd" placeholder="comando manual, ex. 312" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="btn" id="cmdSend">Enviar</button>
@@ -2532,7 +2538,8 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
         <p class="note"><b>AUDM M= T=</b> (firmware v67.1) — a RAM: a menor que sobrou desde que ligou, o pior momento, e o total que o sistema divide, em bytes. <b>AUDM2 L= B=</b> — a livre agora e o maior pedaço inteiro (<b>-</b> com som tocando). <b>AUDS A= L=</b> — a pilha que sobrou na tarefa do som e no loop. <b>AUDQ L= T=</b> — a PSRAM, livre e total, em KB.</p>
         <p class="note"><b>AUDK N= R= D=</b> — os cutucões do vigia desde o boot: o N tem de ficar 0.</p>
         <p class="note"><b>AUDB R= P= C=</b> — mensagens do Bluetooth recusadas, perdidas e sem lugar na fila: o P e o C têm de ficar 0. <b>AUDR D=</b> — comandos que não couberam na fila de entrada: tem de ficar 0.</p>
-        <p class="note"><b>AUDT X= M=</b> — o envio da tela, o mais lento e a média, em µs (~3.000: a displaytask não vale). <b>AUDA X= M=</b> — o bloco de áudio, em µs (ele dura ~363 µs: perto disso, o som picotaria).</p>
+        <p class="note"><b>AUDT X= M=</b> — o envio da tela, o mais lento e a média, em µs (~3.000: a displaytask não vale). <b>AUDA X= M=</b> — o bloco de áudio, em µs (ele dura ~363 µs; um pico isolado acima disso não corta o som, a fila de 3 blocos segura). <b>AUDF T= B= D=</b> (firmware v67.3) — quantos blocos passaram do tempo; <b>os buracos no som</b>, em blocos de 0,36 ms de silêncio (tem de ficar 0); e quantas notas gravadas saíam no bloco mais lento.</p>
+        <p class="note">As linhas AUDT, AUDA, AUDF, AUDM, AUDS e AUDQ somem se o firmware for compilado com <b>MODO_DIAGNOSTICO 0</b>.</p>
         <p class="note"><b>AUDL W= F= M=</b> — escritas do som na saída que demoraram (o M é a mais lenta, em ms). <b>AUDN</b> — o núcleo e as prioridades agora. <b>AUD9</b> — a versão do ESP-IDF.</p>
         <p class="note"><b>AUDP N= G=</b> — o limitador: quantas vezes entrou desde o boot e o menor ganho, em % (100 = nunca agiu). <b>AUDU U=</b> — os segundos de ligado agora.</p>
       </details>
@@ -2590,7 +2597,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v34.4 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2)</p>
+    <p class="note versaoNota">StompBox Remote v34.5 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3)</p>
   </div>
 </section>
 
@@ -3227,6 +3234,23 @@ function sanitizeFavoritos(){
 
 /* ---------- log / status ---------- */
 const LOG_MAX_LINHAS = 5000;   // v18.0 — o console guarda as últimas 5.000 linhas (eram 120)
+/* v34.5 — COPIAR (Saulo: "para eu poder copiar as coisas sem ter que ir lá e selecionar manualmente"). Um lugar só para todos os botões
+   de copiar daqui: o do registro, o de cada resposta do diagnóstico e o do teste de stress. Sem a área de transferência nova, o jeito antigo. */
+async function copiarTexto(txt, b){
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; }
+  catch(e){
+    const a = document.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(a); a.select();
+    try { ok = document.execCommand('copy'); } catch(e2){}
+    a.remove();
+  }
+  if (b){
+    if (!b.dataset.rotulo) b.dataset.rotulo = b.textContent;
+    b.textContent = ok ? 'Copiado ✓' : 'Não deu pra copiar'; clearTimeout(b.volta); b.volta = setTimeout(() => { b.textContent = b.dataset.rotulo; }, 1600);
+  }
+  return ok;
+}
+const copiaTopo = oque => oque + ' (firmware ' + (versaoPedalTxt ? 'v' + versaoPedalTxt : 'sem leitura') + ', Remote ' + VERSAO_PAGINA + ')';
 function log(txt, cls){
   const el = $('#log'), atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 10;
   const line = document.createElement('div');
@@ -3642,7 +3666,8 @@ function zerarLooperConexao(){
 /* ---------- envio ---------- */
 let queue = Promise.resolve();
 let psNomeVisor = '';   // v27.0 — o nome do último "PSnn ... NOME" mandado: vai no aviso GRAVADO do visor, como no pedal
-function send(cmd, cru){   // v17.0 — cru: o console (vai como foi digitado, sem trocar a identidade pela posição)
+function send(cmd, cru, quieto){   // v34.5 — quieto: não vai pro registro (os 1.200 toques do teste de stress)
+    // v17.0 — cru: o console (vai como foi digitado, sem trocar a identidade pela posição)
   /* v9.0 — "Z" COM NÚMERO SÓ VAI PRA FIRMWARE v42 OU MAIS NOVO. No antigo não
      existe o ramo do Z, e o filtro de dígitos lê "ZTR=2300" como "230" (pedal
      2, timbre 30) e "ZAX=3000" como "300" (slot 3 em MUTE). Vale também pro
@@ -3659,7 +3684,7 @@ function send(cmd, cru){   // v17.0 — cru: o console (vai como foi digitado, s
     const data = enc.encode(fio + term());
     if (rx.properties.writeWithoutResponse) await rx.writeValueWithoutResponse(data);
     else await rx.writeValue(data);
-    log('→ ' + mascararPin(fio), 'tx');   // v18.0: o PIN aparece como "••••"
+    if (!quieto) log('→ ' + mascararPin(fio), 'tx');   // v18.0: o PIN aparece como "••••"
   }).catch(err => log('ERRO ao enviar ' + cmd + ': ' + (err.message||err), 'er'));
   return queue;
 }
@@ -5871,7 +5896,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v34.4';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v34.5';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -6046,7 +6071,7 @@ $('#cmd').addEventListener('keydown', e => { if (e.key === 'Enter') $('#cmdSend'
    v59). O AUDX pergunta antes (mexe na flash). O catálogo (K?) fica no cartão "Firmware e catálogo", na Cena. */
 const DIAG_COMANDOS = [
   { g: 'Diagnóstico' },
-  { c: 'AUD?', d: 'O relatório do vigia do áudio: paradas, cutucões, fila do Bluetooth, tela, bloco de áudio, limitador e, do firmware v67.1 em diante, a RAM (o que cada linha diz está no fim da tabela)', re: /^AUD/ },
+  { c: 'AUD?', d: 'O relatório do vigia do áudio: paradas, cutucões, fila do Bluetooth, tela, bloco de áudio, buracos no som (v67.3), limitador e, do firmware v67.1 em diante, a RAM (o que cada linha diz está no fim da tabela)', re: /^AUD/ },
   { c: 'AUDX', d: 'Apaga o registro da última parada do áudio, pro AUD? voltar a AUD=0 (mexe na flash: com som, o pedal espera o silêncio)', re: /^AUDX=/,
     pergunta: 'Apagar o registro da última parada do áudio?\n\nMexe na flash do pedal: com som tocando, ele espera o silêncio para gravar.' },
   { c: 'LS?', d: 'A volta do limitador agora (11 = 46 ms, a de sempre)', re: /^LS=/ },
@@ -6123,8 +6148,12 @@ function traduzirResposta(l){
     if ((m = l.match(/^AUDT X=(\d+) M=(\d+)$/))) return R('A tela: o envio mais lento levou ' + (m[1] / 1000).toFixed(1).replace('.', ',') + ' ms e a média ' + (m[2] / 1000).toFixed(1).replace('.', ',') + ' ms (desde que ligou).');
     if ((m = l.match(/^AUDA X=(\d+) M=(\d+)$/))){
       const pc = Math.round(m[1] / 363 * 100);
-      return R('O bloco de áudio (16 amostras, dura ~363 µs): o mais lento levou ' + m[1] + ' µs (' + pc + '% do bloco) e a média ' + m[2] + ' µs. ' + (pc >= 80 ? 'Perto do limite: o som pode picotar.' : 'Folga boa.'), pc >= 80 ? 'atencao' : 'ok');
+      return R('O bloco de áudio (16 amostras, dura ~363 µs): o mais lento levou ' + m[1] + ' µs (' + pc + '% do bloco) e a média ' + m[2] + ' µs. ' + (pc > 100 ? 'Passou do tempo num pico. Sozinho ele não corta o som, porque há uma fila de 3 blocos: quem diz se cortou é o B da AUDF (firmware v67.3 em diante).' : pc >= 80 ? 'Perto do limite, num pico.' : 'Folga boa.'), pc >= 80 ? 'atencao' : 'ok');   // v34.5 (ATÉ A v34.4: "o som pode picotar")
     }
+    // v34.5 (firmware v67.3) — os buracos no som, contados pelo próprio I2S
+    if ((m = l.match(/^AUDF T=(\d+) B=(\d+) D=(\d+)$/)))
+      return R((+m[2] ? 'O som falhou: ' + plural(milhar(m[2]), 'bloco', 'blocos') + ' de silêncio desde que ligou (' + String(Math.round(m[2] * 3.63) / 10).replace('.', ',') + ' ms ao todo).' : 'Nenhum buraco no som desde que ligou: ótimo (tem de ficar 0).') +
+        (+m[1] ? ' ' + plural(milhar(m[1]), 'bloco passou', 'blocos passaram') + ' do tempo' + (+m[2] ? '.' : ', e a fila segurou.') : ' Nenhum bloco passou do tempo.') + (+m[3] ? ' No bloco mais lento saíam ' + plural(m[3], 'nota gravada', 'notas gravadas') + ' de uma vez.' : ''), +m[2] ? 'atencao' : 'ok');
     // v34.1 (firmware v67.1) — a memória de agora
     if ((m = l.match(/^AUDM M=(\d+) T=(\d+)$/))){
       const menor = +m[1], pc = +m[2] > 0 ? Math.round(menor / m[2] * 100) : null;
@@ -6321,13 +6350,15 @@ function diagCaptura(line){
   div.className = 'diagL'; cru.className = 'diagCru mono'; cru.textContent = line;
   tr.className = 'diagTrad' + (t.c ? ' ' + t.c : ''); tr.textContent = t.t || 'sem tradução: a linha é essa aí em cima';
   div.appendChild(cru); div.appendChild(tr); a.el.appendChild(div);
+  if (a.el.copia) a.el.copia.hidden = false;   // v34.5
   a.el.classList.remove('vazio');
   a.vazio = false;
   a.ate = Math.max(a.ate, Date.now() + 800);
 }
 function diagMandar(cmd, re, el, pergunta){
   if (pergunta && !confirm(pergunta)) return;
-  document.querySelectorAll('#diagTabela .diagResp').forEach(x => { if (x !== el){ x.hidden = true; x.textContent = ''; } });
+  document.querySelectorAll('#diagTabela .diagResp').forEach(x => { if (x !== el){ x.hidden = true; x.textContent = ''; } if (x.copia) x.copia.hidden = true; });   // v34.5: + o Copiar
+  el.cmd = cmd;
   el.hidden = false; el.classList.add('vazio');
   if (!rx){ el.textContent = 'sem conexão — nada enviado'; diagAlvo = null; return; }
   el.textContent = cmd + ' mandado — esperando a resposta…';
@@ -6364,7 +6395,11 @@ function diagMandar(cmd, re, el, pergunta){
       });
       desc.appendChild(bs);
     }
-    linha.appendChild(cmdEl); linha.appendChild(desc); linha.appendChild(resp);
+    // v34.5 — copiar a resposta inteira: cada linha do pedal e o que ela quer dizer
+    const cop = document.createElement('button'); cop.type = 'button'; cop.className = 'btn copiaBtn copiaResp'; cop.textContent = 'Copiar a resposta'; cop.hidden = true;
+    cop.onclick = () => copiarTexto(copiaTopo(resp.cmd || x.c || 'LS') + '\n' + [...resp.querySelectorAll('.diagL')].map(d => [...d.children].map(c => c.textContent).join('\n')).join('\n'), cop);
+    resp.copia = cop;
+    linha.appendChild(cmdEl); linha.appendChild(desc); linha.appendChild(resp); linha.appendChild(cop);
     t.appendChild(linha);
   });
 })();
@@ -6410,8 +6445,8 @@ async function stressEspera(t, cond, prazo){   // true assim que `cond` valer; f
   const fim = performance.now() + prazo;
   for (;;){ stressVale(t); if (cond()) return true; if (performance.now() >= fim) return false; await stressDorme(15); }
 }
-async function stressManda(t, cmd){ stressVale(t); await send(cmd); }
-function stressLinha(line){ if (stress && stress.aud && /^AUD/.test(line)) stress.aud.push(line); }
+async function stressManda(t, cmd, quieto){ stressVale(t); await send(cmd, false, quieto); }
+function stressLinha(line){ if (stress && stress.aud && /^AUD/.test(line)){ stress.aud.push(line); stress.audMs = performance.now(); } }
 function stressNumeros(linhas){   // "AUDA X=180 M=82" -> { AUDA: { X: 180, M: 82 } }; o "AUD=2" -> { AUD: { AUD: 2 } }
   const o = {};
   linhas.forEach(l => { const k = l.match(/^AUD\w*/)[0], v = o[k] = {}; (l.match(/[A-Z]+=\S+/g) || []).forEach(p => { const i = p.indexOf('='); v[p.slice(0, i)] = /^\d+$/.test(p.slice(i + 1)) ? +p.slice(i + 1) : p.slice(i + 1); }); });
@@ -6421,7 +6456,7 @@ async function stressLer(t){
   const ultima = versaoPedal >= 67.1 - 1e-9 ? /^AUDQ / : /^AUDP /;   // a linha que fecha o AUD?
   for (let vez = 0; vez < 2; vez++){
     t.aud = []; await stressManda(t, 'AUD?');
-    if (await stressEspera(t, () => t.aud.some(l => ultima.test(l)), 3500)) break;
+    if (await stressEspera(t, () => t.aud.some(l => ultima.test(l)) || (t.aud.some(l => /^AUDP /.test(l)) && performance.now() - t.audMs > 700), 3500)) break;   // v34.5: sem as medições, a última é a AUDP
   }
   const l = t.aud; t.aud = null; return l;
 }
@@ -6477,10 +6512,19 @@ function stressVeredito(a, d, t){
   const reiniciou = n(d, 'AUDU', 'U') != null && n(a, 'AUDU', 'U') != null && n(d, 'AUDU', 'U') < n(a, 'AUDU', 'U');
   if (reiniciou) poe('ruim', 'O pedal reiniciou no meio do teste.');
   const x = n(d, 'AUDA', 'X'), pc = x == null ? null : Math.round(x / STRESS.blocoUs * 100);
+  // v34.5 — QUEM REPROVA É O BURACO NO SOM (a AUDF do firmware v67.3), a parada ou o reinício. Um pico isolado não corta o som: a fila tem 3
+  // blocos (ATÉ A v34.4 um bloco só acima de 90% reprovava, e o pedal do Saulo levou um NÃO PASSOU com 42% de média).
+  const bur = mais('AUDF', 'B'), tarde = mais('AUDF', 'T'), blocos = t.ataqueMs * 1000 / STRESS.blocoUs, muitos = tarde > blocos / 100;
+  if (bur != null) poe(bur ? 'ruim' : 'ok', bur ? 'O som falhou: ' + plural(milhar(bur), 'buraco', 'buracos') + ' de 0,36 ms no teste (' + String(Math.round(bur * 3.63) / 10).replace('.', ',') + ' ms de silêncio ao todo).' : 'Nenhum buraco no som: a fila de 3 blocos nunca esvaziou.');
   if (pc == null) poe('atencao', 'O pedal não mandou a linha AUDA: não dá pra saber o tempo do som.');
-  else poe(pc <= 70 ? 'ok' : pc <= 90 ? 'atencao' : 'ruim', 'Bloco de áudio mais lento: ' + x + ' de ' + STRESS.blocoUs + ' µs (' + pc + '%).' + (pc <= 70 ? '' : pc <= 90 ? ' A folga está acabando.' : ' No limite: o som pode picotar.') +
-           (!reiniciou && n(a, 'AUDA', 'X') >= x ? ' Esse recorde já era de antes: no teste o pedal não passou dele.' : ''));
-  const w = mais('AUDL', 'W'); if (w != null) poe(w ? 'ruim' : 'ok', w ? plural(w, 'escrita', 'escritas') + ' do som na saída demoraram no teste (a mais lenta, ' + n(d, 'AUDL', 'M') + ' ms).' : 'Nenhum atraso na saída do som.');
+  else {
+    const novo = reiniciou || !(n(a, 'AUDA', 'X') >= x), md = n(d, 'AUDA', 'M'), dn = n(d, 'AUDF', 'D');
+    poe(bur != null ? (muitos ? 'atencao' : pc <= 70 ? 'ok' : '') : pc <= 70 ? 'ok' : 'atencao', 'Bloco de áudio: média de ' + md + ' µs (' + Math.round(md / STRESS.blocoUs * 100) + '%) e o mais lento, ' + x + ' de ' + STRESS.blocoUs + ' µs (' + pc + '%).' +
+      (!novo ? ' Esse recorde já era de antes: no teste o pedal não passou dele.' : dn != null ? (dn ? ' Nele saíam ' + plural(dn, 'nota gravada', 'notas gravadas') + ' de uma vez.' : ' Nele não saía nenhuma nota gravada.') : '') +
+      (bur == null && pc > 70 ? ' Este firmware não conta os buracos no som (a v67.3 conta): aqui, quem diz é o seu ouvido.' : ''));
+    if (tarde) poe(muitos ? 'atencao' : '', plural(milhar(tarde), 'bloco passou', 'blocos passaram') + ' do tempo, de uns ' + milhar(Math.round(blocos / 1000)) + ' mil' + (bur ? '.' : ', e a fila segurou.') + (muitos ? ' É muito: a folga está acabando.' : ''));
+  }
+  const w = mais('AUDL', 'W'); if (w != null) poe(w ? 'ruim' : 'ok', w ? plural(w, 'escrita', 'escritas') + ' do som na saída demoraram no teste (a mais lenta, ' + n(d, 'AUDL', 'M') + ' ms).' : 'A saída do som nunca travou.');   // v34.5 (ATÉ A v34.4: "Nenhum atraso"; esta conta só vê acima de 20 ms)
   const k = mais('AUDK', 'N'), par = mais('AUD', 'AUD');
   if (k != null || par != null) poe(k || par ? 'ruim' : 'ok', k || par ? 'O vigia do áudio precisou agir: ' + plural(k || 0, 'cutucão', 'cutucões') + ' e ' + plural(par || 0, 'parada nova', 'paradas novas') + '.' : 'Nenhuma parada do áudio e nenhum cutucão do vigia.');
   const per = (mais('AUDB', 'P') || 0) + (mais('AUDB', 'C') || 0), ent = mais('AUDR', 'D') || 0;
@@ -6491,7 +6535,7 @@ function stressVeredito(a, d, t){
   const ritmo = t.toques / (t.ataqueMs / 1000), leve = ritmo < 12 || t.camadas < t.max;
   poe(leve ? 'atencao' : '', 'Foram ' + t.camadas + ' de ' + t.max + ' camadas e ' + milhar(t.toques) + ' toques (' + Math.round(ritmo) + ' por segundo).' + (leve ? ' O teste ficou mais leve do que devia: deixe o celular mais perto e tente de novo.' : ''));
   const nivel = itens.some(i => i.c === 'ruim') ? 'ruim' : itens.some(i => i.c === 'atencao') ? 'atencao' : 'ok';
-  return { nivel: nivel, titulo: nivel === 'ok' ? 'PASSOU, com folga' : nivel === 'atencao' ? 'PASSOU, com ressalva' : 'NÃO PASSOU', itens: itens };
+  return { nivel: nivel, titulo: nivel === 'ok' ? (pc <= 70 ? 'PASSOU, com folga' : 'PASSOU') : nivel === 'atencao' ? 'PASSOU, com ressalva' : 'NÃO PASSOU', itens: itens };
 }
 function stressMostrar(v, extra){
   const r = $('#stressRes'); r.textContent = ''; r.hidden = false;
@@ -6510,6 +6554,7 @@ async function stressComecar(){
   try {
     stressPasso(t, 'Lendo o AUD? de antes…', 2); antes = await stressLer(t);
     if (!antes.length) throw new Error('o pedal não respondeu ao AUD?');
+    if (!antes.some(l => /^AUDA /.test(l))) throw new Error('as medições estão desligadas no firmware (o MODO_DIAGNOSTICO em 0)');   // v34.5
     stressPasso(t, 'Entrando no LP e pondo sons longos nos slots…', 5);
     if (loopTocando()){ await stressManda(t, 'CP'); await stressEspera(t, () => !loopTocando(), 1500); }
     if (!(modoPedal === '10' && modoLooper)) await stressManda(t, 'CL');
@@ -6528,10 +6573,11 @@ async function stressComecar(){
       const seg = (performance.now() - ini) / 1000;
       if (seg >= tela){ tela = Math.floor(seg) + 1; stressPasso(t, 'Enchendo de sons: faltam ' + Math.max(0, Math.ceil(STRESS.ataqueMs / 1000 - seg)) + ' s. Escute se o som picota.', 36 + 58 * seg * 1000 / STRESS.ataqueMs); }
       if (extras.length && seg >= extras[0][0]) await stressManda(t, extras.shift()[1]);
-      await stressManda(t, 'D' + (t.toques++ % 4 + 1));
+      await stressManda(t, 'D' + (t.toques++ % 4 + 1), true);
       prox = Math.max(prox + STRESS.toqueMs, performance.now());   // atrasou? segue daqui, sem despejar tudo de uma vez
     }
     t.ataqueMs = performance.now() - ini;
+    log('— teste de stress: ' + milhar(t.toques) + ' toques, de D1 a D4, que não estão aqui —');   // v34.5
     stressPasso(t, 'Lendo o AUD? de depois…', 95); depois = await stressLer(t);
     if (!depois.length) throw new Error('o pedal não respondeu ao AUD? no fim');
   } catch(e){ erro = e.message || String(e); }
@@ -6549,8 +6595,8 @@ async function stressComecar(){
 function stressParar(motivo){ if (stress && !stress.parar){ stress.parar = motivo; renderStress(); } }
 /* v34.4 — O BOTÃO DA BOMBA (Saulo, 23/12/2026: "igual aqueles botão de filmes de bomba que você tem que tirar a capa e apertar o botão, e
    o botão só vai funcionar com hold. Fazer um botão vermelho de Start"). A tampa levanta com um toque e fecha sozinha em 10 s. O START
-   dispara com 2 s segurados; soltou antes, nada. Rodando ele vira STOP, e aí basta um toque: parar não pode ser difícil. */
-const BOMBA = { segurarMs: 2000, fechaMs: 10000 };
+   dispara com 1 s segurado (ATÉ A v34.4: 2 s); soltou antes, nada. Rodando ele vira STOP, e aí basta um toque: parar não pode ser difícil. */
+const BOMBA = { segurarMs: 1000, fechaMs: 10000 };   // v34.5: 1 s, a pedido do Saulo (ATÉ A v34.4: 2 s)
 const bomba = { aberta: false, ini: 0, quadro: 0, fecha: null, parar: false };
 function bombaTremer(x){ try { if (navigator.vibrate) navigator.vibrate(x); } catch(e){} }
 function bombaPinta(){
@@ -6607,7 +6653,8 @@ $('#stressVolta').onclick = async () => {
   b.disabled = true; const ok = await stressDevolverTudo(stressDevolver);
   avisoStatus(ok ? 'Os timbres, o ONE e o modo voltaram como estavam' : 'O pedal não confirmou: tente de novo', ok ? 'on' : 'err', 5000); renderStress();
 };
-$('#stressCopia').onclick = async () => { try { await navigator.clipboard.writeText(stressCopiar); avisoStatus('Resultado copiado', 'on'); } catch(e){ avisoStatus('Não deu pra copiar', 'err'); } };
+$('#stressCopia').onclick = () => copiarTexto(stressCopiar, $('#stressCopia'));   // v34.5: + o jeito antigo, se o novo faltar
+$('#logCopia').onclick = () => { const l = [...$('#log').children].map(x => x.textContent); copiarTexto(copiaTopo('REGISTRO') + '\n' + (l.length ? l.join('\n') : '(vazio)'), $('#logCopia')); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) stressParar('a página saiu da frente'); });
 renderStress();
 $('#term').onchange = () => localStorage.setItem('sb_term', $('#term').value);
@@ -7875,7 +7922,7 @@ function pedalFalsoRespondeId(p, bruto){
   if (/^PIN( |$)/.test(c)) return ['PIN=OK'];   // v18.0: a simulada aceita qualquer PIN (o PIN de verdade não mora no arquivo da página)
   if (c === 'VER?') return ['VER=' + OFF_FIRMWARE.slice(1)];   // v9.0 — a versão que a mentira imita
   if (c === 'AUD?') return ['AUD=0', 'AUDL W=0 F=0 M=0', 'AUDN N=1 L=1 A=23', 'AUD9 I=v5.x-sim', 'AUDK N=0 R=0 D=0', 'AUDK2 B=0 G=0', 'AUDB R=0 P=0 C=0',
-                            'AUDT X=0 M=0', 'AUDA X=0 M=0', 'AUDR D=0',   // v18.0: as linhas da v53.0
+                            'AUDT X=0 M=0', 'AUDA X=0 M=0', 'AUDF T=0 B=0 D=0', 'AUDR D=0',   // v18.0: as linhas da v53.0
                             'AUDU U=' + Math.floor((Date.now() - p.t0) / 1000), 'AUDP N=0 G=100',   // v19.0: as da v54.0
                             'AUDM M=220000 T=342000', 'AUDM2 L=221000 B=130000', 'AUDS A=3100 L=5700', 'AUDQ L=8189 T=8192'];   // v34.1: as da v67.1 (números de exemplo)
   if (c === 'AUDX') return ['AUDX=0'];   // v19.0 (firmware v54.0): a simulada nunca para, não tem registro
@@ -8118,7 +8165,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v67.2';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
+const OFF_FIRMWARE = 'v67.3';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
@@ -8295,7 +8342,7 @@ function ligarOffline(){
                        masterDb: state.masterDb, boot: state.boot, modoPedal, modoExtra, ultimoNivelGeral,
                        presetsLista: JSON.parse(JSON.stringify(presetsLista)),
                        one: { conhecido: one.conhecido, ativo: one.ativo, slot: one.slot } };   // v8.0 / v16.0
-  if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v67.2 (42 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
+  if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v67.3 (42 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
   offline.pedal = pedalFalsoNovo();
   offline.ativo = true; offline.fase = 'splash'; offline.t0 = performance.now();
   ordemAoVivo = null; if (recalcularOrdem()) renderDaOrdem();   // v17.0 — a ordem da simulada (v52.0)
@@ -8715,7 +8762,7 @@ document.querySelectorAll('#desenhoBtns [data-desenho]').forEach(b => { b.onclic
 pintarDesenho();
 
 /* ---------- v32.3 — O MAPA DE PINOS ----------
-   PINOS: [GPIO, grupo, nome curto, nome inteiro, #define no firmware, como liga, cuidado]. Conferido com o firmware v67.2.
+   PINOS: [GPIO, grupo, nome curto, nome inteiro, #define no firmware, como liga, cuidado]. Conferido com o firmware v67.3.
    Mudou um pino no firmware? Mude aqui também (e no mestre MAPA_DE_PINOS_ATUAL.md). A placa é a DevKitC-1 de 44 pinos. */
 const PIN_GRUPOS = { T: 'Pedais e pad', B: 'Botões e chaves', A: 'Áudio', O: 'Tela', L: 'LED', V: 'Livre', N: 'Não usar', E: 'Energia' };
 const LIGA_GND = 'Um fio no GPIO e o outro no GND, sem resistor.', LIGA_PIEZO = 'Piezo, entrada analógica. Só pode ser um pino do 1 ao 10: os outros não leem sensor com o Bluetooth ligado.',
