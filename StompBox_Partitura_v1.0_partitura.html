@@ -1,0 +1,671 @@
+<!doctype html>
+<!--
+ ============================================================
+ STOMPBOX PARTITURA — v1.0 (23/12/2026 18:59)
+ ============================================================
+ O HTML auxiliar da Gravação de ritmos. Mostra um ritmo do FR como partitura, uma pauta por instrumento, deixa editar nota por nota, toca com
+ sons de mentira pra conferir, e entrega a tabela pronta pro ritmos_fr.h do firmware v68.0.
+ Um arquivo só, sem internet e sem Bluetooth: abre no celular ou no computador. Ao lado da StompBox Remote, com o nome partitura.html, o botão
+ "Abrir na partitura" traz o ritmo direto; em outro lugar, é colar o código.
+ O changelog vai num arquivo próprio, o StompBox_Partitura_v1.0_CHANGELOG.md.
+ ============================================================
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StompBox Partitura</title>
+<meta name="theme-color" content="#191c22">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+/* a mesma letra estreita da StompBox Remote (Barlow Condensed, licença OFL), dentro do arquivo */
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:500;font-display:block;src:url(data:font/woff2;base64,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) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAACW0AA4AAAAAWywAACVeAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGnYbm0gcTgZgAIMyEQgKgYUA6TsBNgIkA4V4C4J+AAQgBYN+ByAb8EpFB2KPA5TJVkVEBakn+/+QwA0Z8hr6TNjgOurRKK2U+6m1CPaLdjUNk773tlqUbNwkNSUHbcGh33Fw7Z58aodbof8doF9bo+AmwQDUPD9vQRxiqUdo7JNcqPj9dPa9n7BiFCpCAdtYEwsFVcfCsUJZWYm+QiU3PG3z38Uj7gDhoIVW5ACVEuyZYDBtBGMmmLlIt/45F+2iwq1/5n5F8Pw/h+h9P9mcE9ug0dA8HszuGlSeXJCp3BwvFaS03tJaltiMDRSJnW5t395OSQPwM+3u/c+4VKhUOzBtCUpnDC7lrm71YzZeH0VrWzheTKeWWq1l/Pp739nfqkAEAhagXzpIRO7qWfCIZTJeQV7vafVIz2XcWk8xCyjxVf8fQaXXZHOpeNGvSc9sQOr2wP//27S3fVdX8y394ByFwPrEPimapSqVAtgRtPT03oxHT2/GI7AdjVHLWmtJhhPL/jCa2d0j6ZOtDwBVEKzvJTnsWAGECrhDOn2KOkXRYdE2OTEZ07gEpO27cATesTAdb9LCfVR6LSJDhhx+/ozN/p4xr3oldzpA8QAJwajt53+ZCCAJAOAIoFgQJCGEmBpCywRh5YRIkgThkQWRKw/CpxhitlKIcjUQIc0QYRGIDr0Q/fohBo1AHHQQAgGIi+GCnpz5qwDv9YORPsCDA2D/QwD06slQH2ABOABBMXwCigXDsdpFCC0cIMEtIotXmYB6ERE9hqAwYxYBbE1hO+QQAmqsyDgcYqwZ1FhNC6pDUDaTX+ToylSPAqgLgMT4TItwt1LCK2f6TMQAe6+vCVTXWOugRoOKWsAQKSqJJUDVlyHWgrjEGh9BIOU43ixa+Wh9v0f/FZrWrx4wAJyFBjwpOLWr2f4B4GYAeNZvudJllIMGph5jLRA6Lbq9/lOOhUDi4OKJIqZnECOWkQnNzCKeh1+7TgNGIpo5BeGGQU5skC3sygMMrjaSiq7uvnkKkps9jMcP7TXADOAAgQFMYAG7K9E/kP0SR3BJRAH4IAAKhCAS4lxXZTXqVrSgE/q9MBDEQCwYwSRoEhZqbi0R35vcKvII8sELPiiAQiiC4ub+XsyuKdi9kBF1EPWABpgDjdAEzdGW7rWKNi2EW0daaRcHqsOlTru6AN3QA73RPrP6uw4IGjRrCIa7jghaY9jatz5FazsltN2x2ptI11bXkPYiUeUKywPkgxd8UACFUATFUAf10ABzoBGaoLkQ0VDHPHEB3qIRYamg1L4qLY3OI/DA/OXGTxkokxd7YCkDOi+WPTeWZe6g1N85MA/uKyrlycbFqg4BkodVXns0cs0FbtzKYLfNcLEP4qY300fe1vTTa63ugPBWBnjt8WzmF1Cqtah8SjTwDn3gYP9y7WagpBQEe0TG5fZoJC6hjbHaBVMD8ODUXiXu/fJ5R+QesRR4h9sbATGYaNeEi0URAMg5bJa4hN5UtemZd7xcQW8h9chDbmjHjeQpVzXn8Z6ZDCKgK4YzBn3gDEzndo3IhpU5Vs0fjESy0oYpSbMnccS+ZcWqXFYquO/Bu27RYUPZvtviojCJSHApqfHpGQmZuMlkyxbHp5hJu3bxUDIEAoLEAXHxIKJE4RERQYmJQRISUZSUCCoqGDU1nBjgNhOIDiqDWUVYVMiqMsWrLAmt2BI5EVySkNxGcuQgF7mASEs0EhGFIsBULhElFElMCKIomaigpSMCxBCTIkAMoxGXUMIjMngkY0qFXCeKP6gCs1vzBIVI1WkWpUXrLNqg8oRVqYjkS3ZEOtBKoFMvSp9+QgOmK9ugYUIjUvZmdMQehio3pXJsV6PsVgl7FyHtsx8LGn+dpfvx4gDwLSMQnVcwBMt/7ELE8NOL20xNmLKVV0sUFSTONR5doOO1maPX/pudOlHBADz7T6BViDzUBM5JFR5191wyBPa672DmJWMXxHPp+Kiw98vvWDhlKFKqLICBPExeXgS/UqSAgChBIXx1IigdOqj16acxaJjOdtvFQFHSZMHlyIF/FzOrIeGgSsIorpQSMYmbDyHiiCJDMrmQhWxkA5QiUyMHWQglm77AVK0anFiyQLLJkEAocQsjQ+LmlYhtkYcsh7QnSG5ADFAEJ96IG4OoiGNaGRhIEHocgkCfFzieTP/UozAce6fYizemeIVzB2/dlZlNmR23ANfB6xG47xQlxPCK3AwDup67WUrhntzFAtsbFhXbbA6J9SW8Y7o97VVEQt0c2HSQVQVVDDHECZJlcD5kI4VRSCGFUchDBjKRwiiMQkpGeR7yEUEUMSQQIhdxJBEiiTiSyEEKuSiQLJNIltuZQgsa/3Dr7KC77GgvoCz8AKwoAwGVo39obzvI8ZmBAe7TBAGW8HPUDUdcAESXAWjvba3Oc0JgN+1uz3/RZEBwEIoriht0RjZKgwNfzMAgHRXPrq9MAR+GJVGKRXY745L/tZlGsVFt9KwBaLBJtdtpl9xqCBuFRgVtPgYIAfYm8LUOpZPH9hAyQN+62yh8q8pD9lnvoDPO2W+jTR51yFrbrTFlnQeccMxxDzsLRSBxRRERk5BSUlHT0NKjWVjFS5CYdnB/alJstcE2p+1yXaocufL5+M1WolS1gBoDOHVaMDEsokNncmHgrY3Y7IItTjnvJMbfosoC/0dm4xDiE6BEk5FT4NExMohhEuuIOE42dg7JzNplSpMuS4ZZsuUpVqBQkSrlKlTyqtWoXoNmcxzVpFeXbj2GtBqGQPq/KAB4AkBvAW6B7CagcASA3wf0CwAAXJebobA/6lEUgkik733LBq66d4NqK0D8oBGE6/4YdFUU0Ar2IMqCPxsi/gM+MDrahXH6PrJyLkqjlv/KqA2oDRAT49XZJVSTR2EEfvNxvoGckgkxl2vJ5vPUSmus08pXx0sTjDyeiSflarhKXgw3Ra2WWqwaI83NvpUy8Dztl5PG03GdNM/E4fM54nh+lkljuoy6M4Zn4Bke4El10Yc162L4PLkzP2mWRaQ1iURVnuIpHctwnjUlESHH5XA/bGHhFNVPli+V2e1qNb9FLuE1r7Dykzl8jkyml/N56UQBysXl8ltGRck4HN2DRk/NfhoBGri5ediNRVyhikbG33i10ypb/7NVQIlAPJGxCTxSeeSctwqXnOaLrFZxz+G3cIPHLrM+cwQugFzAH5a+Rn6hkS0975iW6DG2OaniVacXsORkoSOIOnZyisQ+sLwFKqQS9xtbAFkAuf6OUEQWz4KHyF1hl2CLSPHyLkIame5893V28ONmQJ5y0vAl/5REmME2yCWFt1F46fP5p7G+LmvJl07m001QqRGW7XlXIZumGfPpIIuWSe/JFMZ0zVXRTWDQztVjNpy53SaeG9J1ERWYJVwWWwEGQRpB7ZRgGQBXFWzdytd7Eoz7zo1CzSTfHcWEZlGDsW4AQ7DLhmu40xCXMG2+Xj3whfA069k9sRFkIDOLNtHOnFA1mYV1sMBraUVTsqiMm93lNT5FEVhvrc213/uqhucxUmEYb7oQZO4INGBWdyWmzjpoWWvSm3hqJ2vxnylpgYTYQtkMPIYxZ/byjgv8MnX478TfZ4o+Tx78rZn95HEdZTiSnD7pdvfzgk3qDmPTD7wyx/2NsxMoy/ukiWGFu0ac4iuJtGAyXAmFO4Q2sNy06bFN1hfS8rKXQmwO9pJzM9DcHAicjunf0EPR8/xCpXGo04yS2kvh/Apo7sL2I6FXyh2473SClyJfS9GWTJsEwpXJobGYkM9DQpxGnqtDcgvCwTCgsYU95g9JPJJ0+TrPmNiS04oMpATUsM0itUyP3pHhIoDyA3/wh8iu1Snk1YNwYwHx8FD3pbiG5B2mB9YyL79UnAUyEi0WOlHcUbShjVXExhBoXJjfclkHq5ow35OKgUuEpzmx1xKSUyvVJRzLdGm1O0OspEHXbdDap37Te7BmBZKLtQi0vCtUVbpwBkqUl43vl3brKnd/+YlkZe2SlrkMcPuOaJ+w/tfbYtTuPuTCF+TXy5f+DD6R5zsM81IvtIIu+S/FvInXbSwdLt3u6BqDbY2xfVyV5zRgaM2ftMqJf9rdo6f6bm2uN1Tief2u7BraM1JAU8maXjf1nxKBk3SWFOT6L4QdpR3SWbhdmw3glZofKFkGAdY3EYssMQeUASKNKSljvunc2bs718V9KIv9qavrotX6axo6l7KLvLj7Lk52wupW5kmaLqW0vhjcbvz5Y24C5jx28MOD7g7mRsR1Q3HUfePEz7fi5hccW7LomwCZuaWE1tpEUVWUHj3Fq+bvX5X9V1XxMqRu3IkMabRPXelVg9WG82qt+Q5tUXvgiED/eO/vmaWN5MbJiqFfylRtm+/cXaDDxKmSuhA34R4fs/mlnOdt9zTR0MLRHCNExlyCx3EHp8aMS4ZE7vEysXAvH67YLFfBzHiiraVf9V9hMTu1wUyz+WaHPf0LaSWY0rNll2pFHQRTh/mx9CbkNH9J8rIoqydxz8XHL7HsrqPcr/5P4QjiJuXTqWfj2SlXGWWiAZ+03Ct1VRkuiVOGakND8tG54u/2ZAh97rslBqPj0cZz5CzXT6XUOzOzbneo8uZhae31j/A5wsxSZjIHwIxh9k3rGpGrm9pZZ7MG/5NDnERlZmtFfcultrCOcbBv9nZ1KN5+4b1A4t1UN7vMbpA7LNbA3BYNZpoXZw2GO3gtL72B+SFXyN8jpCWCl7VAcPnSAUh8gsvCSTBaSk0wXIuUGNrdq7vA946vdWo06GrP7bRv3GINlYGhNVSt2n/1eWstuXgFvrjul1h+WnD5MqT26n4o4r1PwX2H/H8u+Qu+IeuMx/ry1dpVLu9ZlmvcZ/n0b+P77r5T48BTllam0l3i5T17Kuk+AooQ11r7Wa8qHMFcGRPZAnR4DVe8zF40bBKR44DBlqdSNn5SDhz5ZcHaXodqlwUaWfxHYyrwQHTla30hr8jUqCSgzLIsi9vRTPttyz2kZ1wXs09q9Z79PudgNpQzH/0Sw6Yr5HgS4BOkHPLm5JaZ3IKzu40jIDuWNLLsZchsu3GcddcdDQW4m8pBL5Prc4AafeTXz5JcyLw4Ufs63VW4XM3p6h7nZYIq80YzwdW4HlUjqWwYfJoIK4Jal8QjN4Ir5rPESsSVD5BKQ+mD3e1u5tmKbp5Z1gy718WSi3XmnvZD3rMKTwPZpbPGU78WlgMMbL23M+g38LqQwVzdXRupp1VX0X4St6VEFtRyiqzk2b7ofUtovlelCpgJ6POMxUhviuhgh3CX8guEMzQlnVwX9mzL6lUf6e91/dDqvYKVrmNr0weLpHW5jFkPSqW7kn/58AZ863KqajM/+fed989m11Ir8Y8PnB3dlN7238m2IFLT82aansyvQ45jgnbmQjUYRU6mdZNMNyTr8UicSr9qZzrrMD25Kb1uc0DLN3NCtTXfBM8IiIaJQt9ydPUi6hKdeQJELI5E66t17rwHZObvHrhRiXa0KD2j3c4qMRPPN3p2arOxU4vi1t3CAqs6sI08CWDM+qxH386CidWkjRkgUYDMDmbJfA3BIxa9lKCNdggrFdLaHWfAnn76xWju+m2EjMUMKJ94gjPKta7fpyBXkYpH92FscmLqHbwW4gl8FEetfHC/MAJfhHAXhOMwApthxDlwGu41RNTQYRsh3IgJY1tM5AKmRyzbb5IbMO/WB4OwA0IgxXGqWwqut/a3hq6fif3lt9qhtoHGxtZcq0Nf4unDl8KdEMboa+PoYkOM/8lGq7VSGw/hWQit4CFmT1dtXqins7aupzNEwggcwTmkQvVztOJnVUj1kyL6J1X0fXzIEbW9N68BOP0DwV/MXxLO45Y7PTaudfBrjcK7jGggbr9ko7QrK3K5pW1+Tr3AKeruF+p6O4PJweF9qruwZALe2h2NGY3RKiuEt0DkWnYpjMAkCHnipMCIy0BRselpT8daVRYI97ISS2IXvwvh6d1mHGwrjMCXdKtM4MSqL1n7w6tsBlstIQRsjZIEAsxc+UigIjBMqa3tbQ8YcTmT+hfK/aKuEgqKRNlbYIUQnM1dCfQqR4HxPBu+vREBhG3MGUh+juRrpiJ7KpjL7I5U5389i0/1ilzxseq/9B3+qe6JhMg/Bf/gWdiS/wvYC5he45QGQ3fMRXAWsZA0tUPUJrgrRJ+qzk292QHhy3V+qUHQf40ckWeB2zhOzV7jwzDfmKDm6tsyLThM+IK7DIbqXaDwvO0u8KMsJ+j5y9AsDCyGGWQyuGAaeJjZ212bVTsM1Nf37Uhfk+gJidavlSiVDFmUoQT3rhfqCjBkQSrmMJ7zfB0yKZrMfX1FobbwCLpJ74/g3pctGio68Nujr0u1o5RogWemOimhKbOhtb+8GEJCVjjwt/c009lksTZrrRCehtAK3InVroSmWRnWhnKHuwjCBbYg8wu5LGeZ9T5oAmcOnHm3e6De4c0KL7fh1Xf5aty2fPO34nVk2OqDjlQ3V/OaXP6ppkzzqVz+mgYk0X6hENNb+pP5tKfaldCYmWYNTfAppM6IEeTEyhx4DMJ4TRNtbtLEgwPMmvjECrfKxPG6bYnmV5nsZ5V63lbhfUu5u7ozXBPs6gzITq0wWvOJXPayRt0w8e4X+jxbsLs9CM5fs+f1FkLosLIycZYHwEZmz8CcLze7/a79XaH4fNDTqS/nnI+FwGHFQ73WspdyiLxLGI7lXCI4C7nWh/cpyKVgl2IlkHnh5PZQUnsiPAdSwVEY4yoX7RPRs4XBkGtwejdQesSr/ChaM2ecNkHQOTdRHB1uQBPjzFwYhxvh3BvjwXEQgTj8lVcpm5xP0hnfgXKCnicyApIHNkHckUn02cMs42szKIU9dS3g/pEw46YCF7uzrrhGwf+vSTA7xc5DUqtm1TZE8psTIJRH35EI2vQkZxxwOHhBe6CMs79EkQghHc2Llq8RgwFmKKO+tjmryQmhTrlHRp23K4hRlMPBfJ2VJcZVq5zO/2cr2+qLV8EIfAdCjeyEWLCipGjJIPsMwfCGZpe4igybAAq21MVk/uKCAQiN8lNiyS6F8fKLaTIXhLTy32jFVjEIsL2B8jul+cH8ZLHAhvEd8+PwDIriLoEL2TItpjYbnjRspsTT8pNgktkWKrnjb6sLBlNvATWg03YJyQmxZFpxXDEtEZ8UcwHAm0Ba1FYTBFvKCAqZ3oosDh5sSuBZAut/lDPKjMZ3c7LJgqocTo0Au4/7jfExm0CcnJ8fLL1T7g3kSX5IEtiwZ5SZwn4zyKfFYFcDa1lDueEr9TjIP1jSFqoNtYVKDtotxcXmhDitA3+EEtmLKRuLXoax1j9UbhjbG4MxiT7CPftXRMcvyl1o9CHuTYnklPwRxSkhpwfBlrd1326sfLdYOOGgiSEII5Dhry8JhFqDpeIW6vxLXzr1RiYO2gDiSgAXicBi1WYPhA/1XTQOQTXMIerS6NravBYE92lQigKqzaCgcggQf9X24/1ef8f46ugPTnNauLf3PJ1vxXBKqpfl5wZLb5TnBfIy/qHsmFSx+JT8iPyUWDwtTPUpQXZuqLxSX69XgapfIl2i9tq6/ecw6Pw1BRSlPas3XDMYjhn0M/qMtAj8Cse3DYHmi1VIS67RdCAil8Vp5ty6lWr+jeBH+K1YUdkY3wpAPJdlFOM2KrDJQ04wfUndh4ToXHenW3QuQc96DLWhmBBdd1eXnp5Olc7Orass3e5VD4gkCtSOpA252PYXnYvZBc7/tUTFx5JKD6u1oHwVFP4d5nTvq3Wbe0bpPXeiVb89+QdJzs1bWbQi5UeenNvxR2sDOdXKRm8vJJwI9Rn/HeebIJ57U35C7k1UKGaDw/8UPoEhMQkn3rpeahcVitbnFMVvLHwEQ8eSypWaUrPxWtGjJ/2PPvpIhdycDWrZ3mDJ3XKf74cou+eEzzpxC74LbJ6WiKcVJxTTYglvAAF2XtcnuafKepmy4Z8qPeTNTsz9bTrGSgSP39hxwP6rj/jIMJsg6QdJnjdQfrckP5jviRHYsCjl8i2GJwxbKF5tACPzyxE5NULc2ceP2td6QyO8Vr5sHodrqaMpYAGjrSyPuRZ9/TIx8VsSUYSSBD9Y1lrkzS1srCyrbKppI6IbX1GWaLVIPI+SrZ0+dWsmIb+trArcisD73c0jodpIGAQa/6zIcccF05q7ulsgjMAm2A6hxpmYiN2CC7LFMPnlWPwpmXSN6bth6C5B1IEITIbwO1V1mQDQclZTYaEtPwZCXeckOtHPMEBjBibnXAkg/7L5AQWYnfrkljp9doG/4/GtFKr6JJJHVV7wAD3xNT7ZZeKpOXqCQoslCM86/iVNrgSLFN1fXZD+sFkQsggSrfOJEijUhtLlvQjX2vWFghxq4N+Q6d/pfUDoNQ5+j6L9QkKURS4hkm0DsbHmBsnEYmbm7otJk20kLg5fPBO5BBged8N6Dtt2IxEu/Alnk4s4RLwJwzGLieAsRHjWSYawwFoQ0FVAII/AHpZ7+6+xjA4p2gHxie4t7IGd0DE9BawhuvvqMuuGMwZTQ3ZbXXpmOk3NUmUTn+tKdJ/L5fflpd+Xg+5rzLl+897ocehnoSSJVhOT5VpwZ4EQWzjD0HsUZueP/FQzUJhUnabfL5We59AwEn/rJGLlvS3VVZHOGpe2If9ybuBrMIXEWDOZvjkVZZXtNViBWcPhjHI4UgO9Qyza7tHHJha5VwujvqlE8bwZJ8QNExsEQuy8T2iT+NtqY3n7H0Bw9Fy6LwyeT1RzswbC3Xc0puFfto0Ktnj5FE0sZgQk4+MQNkBo3zgtB2rA9I8yXTzmb6uuLmsuZZdYJHi3SIZ8qVG01kOrxBnuVULjXjMxphUbe6X5s/o2hIcxOwVeUmT5K7EisPsfg0SMloQD1WUtpawSlx7JqehoqimPNJer5xVfyegpgeSsMozZBKTZW1WH+demkdEO41yhaG2cUSyLpdeJRA+aQU2NeG+CmNEHoQFGYC2MQLChEf+BRHD5fjtNLAClPTn4r6mpCf966zIzMuoyfH84k+WveSsq4j622N3GklpXWmrI0Zjisps/dh/dLZVGnO0CwYSzUqZozonwBZG8xhZKXZ3fIaDmur1ypdMzXyh8wASmgh1NNRXhpgqBTzRJSfYq2wJ/3QD3m7W1PPMsKch5kNDHygRfUmqQGt1zhcK1HnCNqLM7fIoONI2kp9enSH2T6Ik4XYkuTqmUSl6qBB/qKhysEI06+A90u2F4PgStzQMfzgNvKR8EJ084qyTYHUkNHIUrFL+ocOxTUjbYGgx2dQWc+saKSM7sL8A13GROQXBGfkdVWXVPABbGq5KlZYbCd2TSt735Bktf3tMS/j9XBziRhOHOZevzWU9wwu4D5S2ayicTs/Orwf1gdW3wX1gFi2Du6k2fZS24LUGSYhO1uL+jKlgZLiFmmzGUIEc5JJqQ/IRE+rTbo1UUeC9JEvYVsh1NGSBfkSMfiAAYlLml5YxC8DiIkxmwks5AsDJSwi5xiM1T9DbVVnef6GOx4iflxCeAionOK6uGxWuLow2p3isS6VVfvFobn/yMVPYsDZYEJOfcmlYHlkZY4guf3/6eilisKM3xZ6AxM3tWU0bNn46keEZeTm6sOMXh8vQ1JGWkz3H0FyQ5UkTGyzuF0UO5h4Sii3lYLoclmz+0i0Lhoar+Drmo33tJJLxc00DxS33HJJJnC8DVo0Kv1hP8OWSnJipzy6ug36lopCNQ+3lJjz69/GmPJ0Yek/K0VPZOiopnSHW/KQGG5ggUf64gIjyr63MzkQ9Kkn+MNTh0OochNr23JVtJ/id4BEa41sRPFKQXhL6PQN65BQeDyweJ7xZRKwMPvhuBWscDzX+/odZ+JlfJ9HyS8+uMZaQ76xscGaHOrqD1obhLT+5TSEeitPT99wpX9YZr+ucDDGBq3acIVGB2gY+2o9B7RogyKv0WAc73mzcFz8csy/FaBHYMVMLIeJQGlfdCXsu9me7zC8GqYjMfFxRbVhQaZWmg4sAgf1sEZjAgtwXi5mFwXDoDUpOEO9+RWgrxSsSy4s1McrBA87pmcMh8OfHIcvnnAYAkIHlrH02MMuKDgodIjE2OEvTb+5D4gwDDtR67P/2FZZPpr9iLPcQw0xdb+/hrr9XeG8s2DIM7v52KfXHZssn37s9zPBkXSNrbsz4rK+2FipVnyBrO6VVlz6RlzUqrlPbtUuK9yj2N83JyFs45oNwrpkb6jZUgbv2BYTvPKg/M6T26q3GP8iw0t6xKy8pKfaZ87DSnhjwzVvHC8kBpQL8+ArfDCHz2qeCF8CIc9Uo2PQvS1uWv3mI1U2/aDtRfIYDxLd0F31eSOpKAzSEFxA4q+wYhrAyw3gxI8p+iiSqu1fyUguzf65XkpsGUHwCnrvlgXoA2TwKpBsumfsB8kzgYuu8oONcTDBYyvD4GOU9zyD5utNwZI8woO4vmgP4NHyKfImMD3Kfwc+HyfX2zW7K42TjTJsuFfqXgtvcLGnIuOZR5Cxv/s0GQZUkZ271SbFm8olbfJYgxsLk7At04vQi+tMPqC5VFsGgIqP9P+vrhtgUYnIa4s6ZGgAuCQQd1HnXiaCVHGRSPJqG4E0I1NQ50bh1sA24BaNgKbm5frVSuKsn4jU0oZ7Yyn7v9HOb9AS6MTfYSk9+3VFR837yc3cscreg/MkmE2ctlAOxKRjqXs8PEZJJPRY+oIk6Jluz3Uy+wP6Xc2XpmghRipztXfLqC/q8oPV7iT7v9HKUe6tyYY9pYtCA3hQYaOiAZn0sTLQQ9by6Csck5JJ35KYqjmZ/SZAPYudpH0wUWC+3zmc1mr9nks1hMBV7abFvtie0+4CGLmdvDFb9022B4Uaf/wBDzgT7vrXtaEYo4wjRNaDrldIUvKcgH5MV/sV7UA/DQ2gL/8hoZzWnp7CvJTXYYPr0ldj8cL86idYU7Vjs5bx5rY2IEx8fhSE4yOJpbEh2dG44RZiU1NjkzvXMLypawy+PEvtS2ersrd3MOyohlCCAjt8LdUbassGhNvTqV09l36EhDU/Kb+frFuiLBb3x+RNBGLKAgH6QQOJNYzA4s0tsLEuvr2kM12ckhscPw7vHYirbmSk9NvL3CnZkRrM5x7v3i53pD/YKiAwHbxiJDTrneUNlV4XpIQd0Y1Ns98fKTYv6rW536cxl+g+OiSWXUgeX3i6wWf2KCxV9kSUgotvyFEhLbLLYmaGqP63THtZoZnW5GA5SlEWibAPh2Hpg4N/5nBDg+FlnMChSHYzAm0UB40sLg+qyapNSwh2wgmFiMPxxgFQFHhted2e4hlrJ92e1ihEkEieT7MTH3C4gasNPh9SYleb0ul8+b5PL5XMLCd8SSd0SiZyXiZ0VgvBCZ7CUkr3Vu3DlK3/lQqZYI/vyUJb3bvWl+DoPh45IbMxnQggJEXMmQq0js1WyKvZgdsZdjjb2W+shMNltR1WFYicI1ShQ+rEShBqWjV/wMrAxKFSmqgtK7OWlpOasHzSh6tdcVRW8/EjCwNwGD6jiIzGS9lViBHAisRLA3hAzsbcBAmsHylME+SBUe928EYq9mMvZi1sRejjz2WgojM1lh+arDOsWHixWfQcUBxVh2+SveD2OvBou9GHbksm1WHS+co9ThMqUOVyt1tgyYxLhc6cQGpROXKp24SulEaXCwP5XAQ1hYHnHJE3se4uJRHxkXmOm9ooA1ol3Knykja/JZ8zUQ9zE6rAUD4ugcPWQ25kLASNC7tAqAR09VJ68V6h+zH9xlYtr+jk3Msw5lgNVHIDU4IAH9WBjb1tuAKp+qS1nF9zOPoGYDhPgL9yAWAFpiKxfqd3fn9iem+4VJ+qJcWhiFelOhugR9ZRcXxsDeAFEZJHdBemXTMwN13oJ7LFjUJ2hgqwfYb0GnDOAj3WcA/+TcAbSGvtW3AM5p6++Aem+FxSfoi6vyCOy3gkFuU2h5EKeldC3dtE06xFv6HA3PgVZ6r3BLg2SOZjrPEiHLpuD/waQDn3wqxJPlSTcDAdDzN5mO3rc8T/rvKBP7AoDPyD+fgW5WeuTfwfL914sJEEwoAAj4P7a0/5MhxVcC8fyz9ZQNAO8A/US+LTo/i8rrrHmR/ir6Dmv+WttFOCBeyZMP+n0GYXsfnij9Lvfw8jXOeJR1YtCDMniyeZN+45hRx8GXWEA8B3Ff95OeEZ1XyfI+Oij/gmTOEOXtnPUWPD92EOUGaa5n5+S2aMxZGoDrcHtt55k84gotepPR26jdIBOE+wycW/otb9qTuc3oJfSzTywdh0d/lWbwKZJQvYUGPZ1FHm/bQZbnyDHgflZf/9Z5Hn/CJbmEl0N56yC0GkXlMeoosXORTBOV5hM8R5PLEJsRvUydc85P4gG5kABWEEKS5coHxyc2zvvovIIqQum+QDOP0UUqIxcIfIg+nXjTQZ9pfERj44EcnZogJYZOGEwxWRaEprxLDuClCRYFPMBODHQhytHBJwHNCxcZ2A8fPQC+an6QYv5jnd9ppk7Tqh3PVRLgcABYLSBLpK/hi4iOv0sxvIMYAvBkALQRs0u0F8ABoiIwyCIbADbA8ViE1nqB5pWzx2IyXT0WZ/bHsZAi+mMZTEn/xPC40iZXvwFzDenUrsMILQcbOw+tqh2EnRzNZXmPfuO0ynhivy5hrbRLZxs1okO/IcO0TFXEvRhYzU6VKFG7TmzpqBYJWln0nqhdBkRi4aq4Hs2Hyeb0aQMdYdhpk7ODnt+wXQIXm2RpqlTIEZKmpN/Gjoe94mBrk8GAsEqyE1+l5blP+BiG4Jt4RrYamqlNZ5lQKSWZYDjRnptVyssP8/y07AI4AA==) format("woff2")}
+:root{color-scheme:dark;--fundo:#101216;--painel:#191c22;--painel2:#22262e;--linha:#333944;--texto:#eef0f3;--fraco:#9aa3af;--papel:#fffdf7;--tinta:#15171b;--guia:#e3ddcf;--guia2:#b9b1a0;--marca:#e4570f;--tap:#15803d;--verde:#45d483;--alerta:#ffb84d;
+  --f:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fc:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.45 var(--f);padding-bottom:calc(150px + env(safe-area-inset-bottom,0px));overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--linha);background:var(--painel2);border-radius:10px;min-height:42px;padding:0 13px;font-weight:600;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:default}
+button.forte{background:var(--texto);color:#111318;border-color:var(--texto)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+select,input[type=text],input[type=number]{min-height:42px;border:1px solid var(--linha);border-radius:10px;background:#0c0e12;padding:0 10px}
+.topo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--linha);background:var(--painel)}
+.marca{flex:1 1 150px;font:700 20px/1.1 var(--fc);letter-spacing:.01em}.marca small{display:block;font:500 12px/1.3 var(--f);color:var(--fraco)}
+.fichas{display:flex;gap:7px;overflow-x:auto;padding:11px 14px;scrollbar-width:thin}
+.fichas button{flex:none;min-height:38px;border-radius:19px;padding:0 15px;font:600 16px/1 var(--fc)}
+.fichas button[aria-selected=true]{background:var(--texto);color:#111318;border-color:var(--texto)}
+.fichas button.falta::after{content:"";display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;background:var(--alerta);vertical-align:1px}
+.dados{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;padding:0 14px 12px}
+.campo{display:grid;gap:4px;font-size:12px;color:var(--fraco)}
+.campo>span:last-child,.campo .par{display:flex;gap:5px;align-items:center;color:var(--texto);font-size:15px}
+.maisDados{display:none}
+.campo input#nome{width:170px;font:700 18px/1 var(--fc);text-transform:uppercase}
+.par b{min-width:34px;text-align:center;font:700 18px/1 var(--fc)}
+.par button{min-width:42px;padding:0 10px}
+.aviso{margin:0 14px 12px;padding:10px 13px;border-radius:10px;background:#2b2415;border:1px solid #5b4a21;color:var(--alerta);font-size:14px}
+.aviso.ok{background:#13251a;border-color:#23563a;color:#a7e9c1}
+.folha{margin:0 14px;background:var(--papel);color:var(--tinta);border-radius:6px;padding:16px 10px 12px;box-shadow:0 10px 34px rgba(0,0,0,.45)}
+.folha h1{margin:0 0 2px;text-align:center;font:700 25px/1.15 var(--fc);letter-spacing:.02em}
+.folha .sub{margin:0 0 10px;text-align:center;font-size:13px;color:#6a675e}
+.folha svg{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow:visible}
+.folha .mais{display:block;margin:8px auto 4px;min-height:40px;background:transparent;border:1px dashed #a49c8b;color:#4c4941}
+svg .nome{font:600 14px var(--fc);fill:var(--tinta);cursor:pointer}svg .nome.tap{fill:var(--tap)}svg .nome.mudo{fill:#a8a296}
+svg .selo{font:700 9px var(--f);fill:#fff}
+svg .pauta{stroke:#2a2c31;stroke-width:1}
+svg .barra{stroke:#2a2c31;stroke-width:1.1}svg .barraF{stroke:#2a2c31;stroke-width:3}
+svg .guia{stroke:var(--guia);stroke-width:1}svg .guiaT{stroke:var(--guia2);stroke-width:1;stroke-dasharray:2 3}
+svg .conta{font:600 13px var(--fc);fill:#6a675e;text-anchor:middle}svg .conta.um{fill:var(--marca);font-weight:700}
+svg .forca{font:500 10px var(--f);fill:#8b8576;text-anchor:middle}
+svg .q{font:italic 700 12px Georgia,"Times New Roman",serif;fill:var(--tinta);text-anchor:middle}
+svg .nota{fill:var(--tinta);stroke:none}svg .risco{stroke:var(--tinta);fill:none}
+svg .mudo .nota,svg .mudo .forca{opacity:.32}svg .mudo .risco{opacity:.32}
+svg .sel{fill:var(--marca);opacity:.2}svg .cursor{stroke:var(--marca);stroke-width:2}
+svg .toca{fill:transparent}
+.doca{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--painel);border-top:1px solid var(--linha);padding:9px max(12px,env(safe-area-inset-right,0px)) calc(9px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));display:grid;gap:8px}
+.doca .fila{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:nowrap}
+#tocar{min-width:104px;background:var(--marca);border-color:var(--marca);color:#fff;font-weight:700}
+#tocar[aria-pressed=true]{background:var(--texto);border-color:var(--texto);color:#111318}
+.bpm{display:flex;align-items:center;gap:3px;border:1px solid var(--linha);border-radius:10px;background:#0c0e12}
+.bpm button{border:0;background:transparent;min-width:36px;padding:0}.bpm input{flex:none;width:52px;min-height:40px;border:0;background:transparent;text-align:center;font:700 19px/1 var(--fc);padding:0;-moz-appearance:textfield}
+.bpm input::-webkit-inner-spin-button{display:none}
+.liga[aria-pressed=true]{background:#2c4a39;border-color:#3b7a57;color:#c9f5da}
+.forcas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;flex:1;max-width:560px}
+.forcas button{min-height:40px;padding:0;border-radius:8px;font:700 17px/1 var(--fc)}
+.forcas button[aria-checked=true]{background:var(--marca);border-color:var(--marca);color:#fff}
+.forcas .apaga{font-size:15px}
+dialog{border:1px solid var(--linha);border-radius:14px;background:var(--painel);color:var(--texto);padding:18px;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.62)}
+dialog h2:focus{outline:none}
+dialog h2{margin:0 0 10px;font:700 21px/1.2 var(--fc)}dialog h3{margin:18px 0 8px;font-size:14px}dialog p{margin:0 0 10px;color:var(--fraco);font-size:14px}
+dialog textarea{width:100%;min-height:150px;border-radius:10px;border:1px solid var(--linha);background:#0c0e12;padding:10px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
+dialog pre{margin:0 0 12px;max-height:46vh;overflow:auto;border-radius:10px;border:1px solid var(--linha);background:#0c0e12;padding:11px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.bts{display:flex;flex-wrap:wrap;gap:8px}.bts .cresce{flex:1 1 150px}
+.itens{display:grid;gap:6px}.itens button{width:100%;min-height:46px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}.itens small{color:var(--fraco);font-weight:500}
+.dlgPe{margin-top:16px;display:flex;justify-content:flex-end}
+.ajuda{margin:22px 14px 0;color:var(--fraco);font-size:14px;max-width:820px}.ajuda summary{cursor:pointer;color:var(--texto);font-weight:600}.ajuda li{margin:5px 0}
+.versao{margin:18px 14px 0;font-size:12px;color:#6d7683}
+@media(max-width:640px){.longo,.marca small{display:none}#btCodigo{text-transform:capitalize}.topo button{min-height:40px;padding:0 12px}.marca{flex-basis:110px;font-size:18px}.fichas{padding:9px 14px}.dados{gap:8px 10px;padding-bottom:10px}.maisDados{display:block;flex:1 1 100%;min-height:38px;font-size:14px;color:var(--fraco)}.maisDados::after{content:" ▾"}.maisDados[aria-expanded=true]::after{content:" ▴"}
+  .dados:not(.aberta) .extra{display:none}.campo input#nome{width:148px}.doca .fila{gap:5px}.doca button{padding:0 9px}#tocar{min-width:92px}.bpm button{min-width:32px;padding:0}.bpm input{width:44px;font-size:18px}.folha{margin:0 8px;padding:14px 8px 10px}svg .nome{font-size:14px}}
+@media(min-width:760px){.folha{padding:22px 22px 16px}.folha h1{font-size:31px}svg .nome{font-size:15.5px}}
+@media print{body{background:#fff;padding:0}.topo,.fichas,.dados,.aviso,.doca,.ajuda,.versao,.mais{display:none!important}.folha{margin:0;box-shadow:none;border-radius:0}svg .cursor,svg .sel{display:none}}
+@media(prefers-reduced-motion:no-preference){.folha svg{scroll-margin:90px 0 190px}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">StompBox Partitura<small>os ritmos do FR, nota por nota</small></div>
+  <button type="button" id="btAbrir">Abrir</button><button type="button" id="btNovo">Novo</button><button type="button" id="btCodigo" class="forte"><span class="longo">Levar pro </span>código</button>
+</header>
+<nav class="fichas" id="fichas" role="tablist" aria-label="Ritmos abertos"></nav>
+<section class="dados" id="dados" aria-label="O ritmo">
+  <label class="campo">Nome no FR<input type="text" id="nome" maxlength="10" autocomplete="off" spellcheck="false"></label>
+  <div class="campo">O 1 está<span class="par"><button type="button" id="umAntes" aria-label="O 1 é um passo antes">◀ antes</button><button type="button" id="umDepois" aria-label="O 1 é um passo depois">depois ▶</button></span></div>
+  <button type="button" class="maisDados" id="maisDados" aria-expanded="false" aria-controls="dados">Tempos, grade, swing</button>
+  <div class="campo extra">Tempos<span class="par"><button type="button" id="tMenos" aria-label="Tirar o último tempo">−</button><b id="tVal"></b><button type="button" id="tMais" aria-label="Pôr um tempo no fim">+</button><button type="button" id="tDobra">Dobrar</button></span></div>
+  <label class="campo extra">Cada tempo tem<span><select id="grade"><option value="1">1 passo (semínima)</option><option value="2">2 passos (colcheias)</option><option value="3">3 passos (tercinas)</option><option value="4">4 passos (semicolcheias)</option><option value="6">6 passos (sextinas)</option><option value="8">8 passos (fusas)</option><option value="12">12 passos</option><option value="16">16 passos</option></select></span></label>
+  <label class="campo extra">Compasso<span><select id="compasso"><option value="2">2 tempos</option><option value="3">3 tempos</option><option value="4">4 tempos</option></select></span></label>
+  <label class="campo extra">Swing (−50 a 50)<input type="number" id="swing" min="-50" max="50" step="1" inputmode="numeric" style="width:92px"></label>
+</section>
+<p class="aviso" id="aviso" role="status" hidden></p>
+<main class="folha"><h1 id="titulo"></h1><p class="sub" id="sub"></p><div id="pautas"></div><button type="button" class="mais" id="maisSom">+ instrumento</button></main>
+<details class="ajuda"><summary>Como usar</summary><ul>
+  <li><b>Pôr e tirar notas.</b> Toque num lugar vazio da linha: entra uma nota com a força escolhida embaixo. Toque numa nota pra escolher; com ela escolhida, toque num número pra mudar a força, ou toque nela de novo pra apagar.</li>
+  <li><b>A força</b> vai de 1 (fraquinho) a 9 (cheio): é o número embaixo de cada nota, e o que vai na tabela. Até 3, a nota sai entre parênteses.</li>
+  <li><b>O instrumento.</b> Toque no nome dele: trocar o timbre, marcar como a condução (o TAP com som), calar pra ouvir o resto, mudar de lugar, apagar.</li>
+  <li><b>O 1 fora do lugar?</b> Use as setas: o ritmo inteiro anda um passo.</li>
+  <li><b>No computador:</b> espaço toca e para; as setas andam; 1 a 9 põe a nota; Delete apaga; T marca a condução; Ctrl+Z desfaz.</li>
+  <li><b>O som daqui é de mentira</b>, feito pelo navegador, só pra conferir o ritmo. O de verdade é o do pedal.</li>
+  <li><b>Levar pro código:</b> copie a tabela e cole no ritmos_fr.h, na linha marcada, ou baixe o arquivo inteiro, com todos os ritmos abertos aqui, e ponha na pasta do .ino.</li>
+</ul></details>
+<p class="versao" id="versao"></p>
+<footer class="doca">
+  <div class="fila"><button type="button" id="tocar" aria-pressed="false">▶ Tocar</button><span class="bpm"><button type="button" id="bpmMenos" aria-label="Mais devagar">−</button><input type="number" id="bpm" min="30" max="300" value="100" inputmode="numeric" aria-label="BPM"><button type="button" id="bpmMais" aria-label="Mais rápido">+</button></span><button type="button" class="liga" id="click" aria-pressed="false">Click</button><button type="button" id="desfaz" aria-label="Desfazer">↶</button><button type="button" id="refaz" aria-label="Refazer">↷</button></div>
+  <div class="fila"><div class="forcas" id="forcas" role="radiogroup" aria-label="A força da nota"></div></div>
+</footer>
+<dialog id="dlgAbrir"><h2 tabindex="-1" autofocus>Abrir um ritmo</h2>
+  <p>Cole aqui o código da Remote, um ou mais ritmos do ritmos_fr.h, ou as linhas do RV? do registro.</p>
+  <textarea id="cola" spellcheck="false" aria-label="O código"></textarea>
+  <div class="bts" style="margin-top:9px"><button type="button" class="forte cresce" id="colaOk">Abrir o que colei</button><button type="button" class="cresce" id="arqBt">Abrir um arquivo (ritmos_fr.h)</button><input type="file" id="arq" accept=".h,.txt,text/*" hidden></div>
+  <div id="guardados"></div>
+  <h3>Prontos</h3><div class="itens" id="prontos"></div>
+  <div class="dlgPe"><button type="button" data-fecha>Fechar</button></div></dialog>
+<dialog id="dlgLinha"><h2 id="linhaTit" tabindex="-1" autofocus></h2>
+  <label class="campo">Timbre<span><select id="linhaSom" style="width:100%"></select></span></label>
+  <p id="linhaTapDiz" style="margin:14px 0 8px"></p>
+  <div class="bts"><button type="button" class="cresce" id="linhaTap"></button><button type="button" class="cresce liga" id="linhaMudo">Calar pra ouvir o resto</button></div>
+  <div class="bts" style="margin-top:8px"><button type="button" class="cresce" id="linhaSobe">Subir</button><button type="button" class="cresce" id="linhaDesce">Descer</button><button type="button" class="cresce" id="linhaLimpa">Limpar</button><button type="button" class="cresce" id="linhaApaga">Apagar</button></div>
+  <div class="dlgPe"><button type="button" data-fecha>Pronto</button></div></dialog>
+<dialog id="dlgCodigo"><h2 tabindex="-1" autofocus>Levar pro código</h2>
+  <p id="codDiz"></p><pre id="cod"></pre>
+  <div class="bts"><button type="button" class="forte cresce" id="codCopia">Copiar este ritmo</button><button type="button" class="cresce" id="codTodos">Copiar todos</button><button type="button" class="cresce" id="codBaixa">Baixar o ritmos_fr.h</button><button type="button" class="cresce" id="codGuarda">Guardar neste aparelho</button></div>
+  <p style="margin-top:12px">O arquivo baixado leva todos os ritmos abertos aqui, na ordem das fichas. É a ordem deles no FR, depois do MODA B. Guarde o ritmos_fr.h antigo antes de trocar.</p>
+  <div class="dlgPe"><button type="button" class="" id="fechaRitmo" style="margin-right:auto">Fechar este ritmo</button><button type="button" data-fecha>Pronto</button></div></dialog>
+<!-- o ritmos_fr.h vazio (o do firmware v68.0): o "Baixar" poe os ritmos entre as duas marcas -->
+<script type="text/plain" id="modeloH">
+// ============================================================
+// RITMOS_FR.H — OS SEUS RITMOS DO FR (firmware v68.0 em diante)
+// ============================================================
+// Fica na mesma pasta do .ino, ao lado do estados.h. É SEU: numa versão nova do
+// firmware, copie este arquivo pra pasta nova e os seus ritmos continuam.
+//
+// PRA PÔR UM RITMO: na StompBox Remote, em "Gravação de ritmos", peça o ritmo ao LOOPER,
+// marque o tempo 1, escolha os tempos e a condução, toque em COPIAR O CÓDIGO e cole aqui
+// embaixo, na linha marcada. Compile e grave: ele aparece no FR depois do MODA B.
+// PRA MEXER NOTA POR NOTA: abra este arquivo na StompBox Partitura (o partitura.html). Ela
+// mostra cada ritmo como partitura, toca, e baixa o ritmos_fr.h pronto.
+//
+// COMO LER (os seus ritmos entram na lista na ordem em que estão aqui):
+//
+//   { "MEU SAMBA", 4, 0, {                    o nome (até 10 letras, sem acento), os tempos, o swing
+//     //               1...2...3...4...
+//     { IDX_BB24,     "9..7..8...9....." },        um som por linha, um caractere por passo:
+//     { IDX_CHIMBAL,  "7.5.7.5.7.5.7.5.", TAP },   . = silêncio; de 1 (fraco) a 9 (forte)
+//     { IDX_ARO_CX,   "....9.......9..." },
+//   } },
+//
+//   - TODAS as linhas de um ritmo têm o mesmo número de passos, e ele tem de dar certinho
+//     nos tempos (16 passos em 4 tempos = 4 por tempo; 12 em 4 = tercinas).
+//   - Cabem 50 ritmos; em cada um, até 12 sons, 64 tempos e 255 passos.
+//   - TAP marca o som do TAP com som: é a linha que o seu pé toca, uma pisada por nota. Os
+//     sons que caem no mesmo passo saem junto. Uma linha por ritmo, só uma.
+//   - O SWING vai de -50 a 50 (% de um passo): atrasa o "e" e o "a". 0 = reto. O controle de
+//     swing da página, quando não está em 0, vale por cima.
+//   - Os nomes dos timbres (IDX_...) são os do firmware; o código copiado já vem com eles.
+//   - Errou alguma coisa? A compilação para e diz o que é. O número que ela mostra em
+//     "reduces to (N == 0)" é o do ritmo com o erro, contando de cima.
+//   - Tire um ritmo apagando o bloco dele. Os que vêm depois andam uma posição: se um deles
+//     estiver na cena gravada no pedal, escolha de novo e grave a cena.
+//
+constexpr RitmoGravado RITMOS_GRAVADOS[] = {
+
+  // ----- COLE OS SEUS RITMOS AQUI EMBAIXO -----
+
+
+  // ----- COLE OS SEUS RITMOS AQUI EM CIMA -----
+  {}   // o fim da tabela: não apague esta linha
+};
+</script>
+<!-- os ritmos prontos, os mesmos do ritmos_fr.h da v68.0 -->
+<script type="text/plain" id="ritmosProntos">
+  // ROCK: dois compassos de 4 por 4: chimbal em colcheias, prato na cabeça, virada no fim. De 90 a 140 BPM.
+  { "ROCK", 8, 0, {
+    //                 1...2...3...4...5...6...7...8...
+    { IDX_BB24,       "9.......9.9.....9.....9.9.9....." },
+    { IDX_CAIXA_ZEZE, "....9.......9.......9.......9.67" },
+    { IDX_CHIMBAL,    "9.6.8.6.9.6.8.6.9.6.8.6.9.6.8.6.", TAP },
+    { IDX_CRASH16,    "9..............................." },
+    { IDX_PANDEIROLA, "....6.......6.......6.......6..." },
+    { IDX_SURDO,      "...............................8" },
+  } },
+
+  // ROCK LATIN: o rock com as congas por cima; o cowbell bate os tempos. De 100 a 130 BPM.
+  { "ROCK LATIN", 8, 0, {
+    //                   1...2...3...4...5...6...7...8...
+    { IDX_BB22,         "9.....9.9.....7.9.....9.9.....7." },
+    { IDX_CAIXA_REVERB, "....9.......9.......9.......9..." },
+    { IDX_COWBELL,      "9...7...9...7...9...7...9...7.7.", TAP },
+    { IDX_CONGA_HM,     "3.2...2...2.....3.2.......2....." },
+    { IDX_CONGA_SLAP,   "....8...............8..........." },
+    { IDX_CONGA_H,      "............9.8.............9.8." },
+    { IDX_CONGA_L,      "......................8.9......." },
+    { IDX_MARACA,       "6.4.6.4.6.4.6.4.6.4.6.4.6.4.6.4." },
+    { IDX_CRASH18,      "7..............................." },
+  } },
+
+  // TUMBAO: a marcha das congas, com a clave no bloco agudo e a maraca em colcheias. De 90 a 180 BPM.
+  { "TUMBAO", 8, 0, {
+    //                 1...2...3...4...5...6...7...8...
+    { IDX_CONGA_HM,   "4.2.......2.....4.2...2.4.2....." },
+    { IDX_CONGA_SLAP, "....9...............9..........." },
+    { IDX_CONGA_H,    "............9.9.............9.9." },
+    { IDX_CONGA_L,    "......9.9......................." },
+    { IDX_BLOCO_H,    "8.....8.....8.......8...8......." },
+    { IDX_COWBELL,    "7...5.5.7...5.5.7...5.5.7...5.5." },
+    { IDX_MARACA,     "7.4.6.4.7.4.6.4.7.4.6.4.7.4.6.4.", TAP },
+  } },
+
+  // BAIAO: a zabumba, o bacalhau no aro, o triângulo abrindo no contratempo. De 80 a 120 BPM.
+  { "BAIAO", 4, 0, {
+    //                        1...2...3...4...
+    { IDX_B_FSA,             "9..9....9..9..7." },
+    { IDX_ARO_CX,            "..7...8...7...8." },
+    { IDX_AFOXE,             "8.5.7.5.8.5.7.5.", TAP },
+    { IDX_TRIANGULO_ABAFADO, "76.676.676.676.6" },
+    { IDX_TRIANGULO_ABERTO,  "..9...9...9...9." },
+    { IDX_COWBELL,           "6.....6...6.6..." },
+  } },
+
+  // SAMBA REG: os surdos no 1 e no 2, a clave no aro, a caixa em semicolcheias baixinha, as congas respondendo. De 80 a 105 BPM.
+  { "SAMBA REG", 4, 0, {
+    //                 1...2...3...4...
+    { IDX_SURDO,      "....9.......9..." },
+    { IDX_BB20,       "8.......8.....77" },
+    { IDX_ARO_CX,     "9..9..9...9.9..." },
+    { IDX_CAIXA_ZEZE, "4224224222424222" },
+    { IDX_COWBELL,    "8...7...8...7...", TAP },
+    { IDX_CONGA_H,    "......88......88" },
+    { IDX_CONGA_SLAP, "..7.......7....." },
+    { IDX_CONGA_L,    "............8..." },
+  } },
+
+</script>
+<script>
+/* ---------- O NÚCLEO DOS RITMOS (o mesmo na StompBox Remote e na StompBox Partitura) ----------
+   Um RITMO é a tabela do ritmos_fr.h: { nome, tempos, swing, linhas: [{ id, v, tap }] }. O v é a linha da grade, um caractere por passo
+   ('.' = silêncio; de 1 a 9 = a força), e o id é o timbre pela identidade (a ordem dos IDX_ do firmware).
+   A LEITURA é o que o pedal manda no "RV?": a volta e as camadas, cada uma na grade dela, com as notas em hexadecimal. */
+const RIT = { NOME_MAX: 10, PASSOS_MAX: 255, TEMPOS_MAX: 64, LINHAS_MAX: 12, RITMOS_MAX: 50, TIQUES: 48 };   // TIQUES: em quantas partes a página divide o passo da volta
+const RIT_IDX = ['CAJON_KICK', 'BB24', 'BB22', 'BB20', 'B808', 'CARRILHAO', 'PANDEIROLA', 'COWBELL', 'AFOXE', 'ARO_CX', 'CHIMBAL', 'BLOCO_L', 'BLOCO_H',
+  'TRIANGULO_ABERTO', 'TRIANGULO_ABAFADO', 'MARACA', 'SURDO', 'CRASH16', 'SPLASH', 'CRASH18', 'B_FSA', 'VIOLAO_B', 'VIOLAO_A', 'CAIXA_REVERB', 'CAIXA_ZEZE',
+  'CARRILHAO_2', 'LASER_GUN', 'GUN_RELOAD', 'CHICOTE', 'NEXTEL', 'MIX_CAJ_C16', 'MIX_CAJ_C18', 'MIX_CAJ_PAN', 'SMART_BLOCO', 'SMART_TRIANGULO',
+  'CONGA_L', 'CONGA_H', 'CONGA_HM', 'CONGA_SLAP', 'CONGA_U', 'TRI_D', 'MUFFLE'];
+const RIT_NAO_TOCA = [33, 34, 39, 40, 41];   // os smart, o CONGA U, o TRI D e o MUFFLE não tocam sozinhos: o firmware recusa na compilação
+const ritMdc = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b){ const r = a % b; a = b; b = r; } return a; };
+const ritMod = (a, n) => ((a % n) + n) % n;
+// "RV?": as linhas do pedal (as do registro, copiadas, também servem) -> a leitura; null = não veio inteira
+function ritLerRV(linhas){
+  let d = null, total = -1, lidas = 0;
+  for (const bruta of linhas){
+    const l = String(bruta).replace(/^[^A-Z]*/, '').trim(); let m;
+    if ((m = l.match(/^RV=(\d+) (\d+) (\d+) (\d+) (-?\d+)$/))){ d = { P: +m[1], slot: +m[2] / 100, um: +m[3], div: +m[4], swing: +m[5] === 99 ? null : +m[5], cam: [], ms: 0 }; total = -1; lidas = 0; continue; }
+    if (!d) continue;
+    if ((m = l.match(/^RVC(\d) (\d+) (\d+)$/))) d.cam[+m[1]] = { per: +m[2], div: +m[3], notas: [] };
+    else if ((m = l.match(/^RVN(\d)((?:[0-9A-F]{6}){1,3})$/)) && d.cam[+m[1]]){
+      for (let k = 0; k < m[2].length; k += 6){ const h = m[2].slice(k, k + 6); d.cam[+m[1]].notas.push({ p: parseInt(h.slice(0, 2), 16), id: parseInt(h.slice(2, 4), 16), f: parseInt(h[4], 16), s: parseInt(h[5], 16) }); lidas++; }
+    }
+    else if ((m = l.match(/^RV FIM (\d+) (\d+)$/))){ d.ms = +m[1]; total = +m[2]; }
+  }
+  return d && d.P > 0 && d.slot > 0 && total === lidas && d.cam.length && d.cam.filter(Boolean).length === d.cam.length ? d : null;
+}
+/* Junta as camadas numa grade só, em TIQUES (48 por passo da volta): o ritmo inteiro dura até todas se encontrarem de novo. `fora`: os timbres que
+   ele tirou (uma camada em que não sobrou nada não conta no tamanho). -> { total, notas: [{ t, id, f, s, c }] } */
+function ritUnir(d, fora){
+  const K = RIT.TIQUES, tira = fora || new Set(), cams = d.cam.map((c, i) => ({ i: i, tam: K * c.per / c.div, passo: K / c.div, notas: c.notas.filter(n => !tira.has(n.id)) })).filter(c => c.notas.length);
+  let total = cams.length ? 1 : K * d.P;
+  for (const c of cams) total = total / ritMdc(total, c.tam) * c.tam;
+  const notas = [];
+  if (total <= K * 4096) for (const c of cams) for (let v = 0; v * c.tam < total; v++) for (const n of c.notas) notas.push({ t: Math.round(n.p * c.passo + v * c.tam), id: n.id, f: n.f, s: n.s, c: c.i });
+  return { total: total, notas: notas.sort((a, b) => a.t - b.t || a.c - b.c || a.s - b.s) };
+}
+// em quantos passos cada tempo se divide, pra todas as notas caberem (4 = semicolcheias, 3 = tercinas...); 0 = não cabe em nenhuma grade
+function ritGrade(u, um, tempos){
+  const tt = u.total / tempos; if (!Number.isInteger(tt)) return 0;
+  const cabe = n => tt % n === 0 && u.notas.every(x => ritMod(x.t - um, tt / n) === 0);
+  for (const n of [4, 3, 6, 8, 12, 16, 24, 48]) if (cabe(n)) return n;
+  let g = tt; for (const x of u.notas) g = ritMdc(g, x.t - um);
+  return tt / g;
+}
+// os números de tempos que fazem sentido (o tempo começa num passo de semicolcheia dos pedais, ou na metade dele), com o andamento de cada um
+function ritTempos(d, u){
+  const r = [], meia = RIT.TIQUES * d.div / 2;
+  for (let n = 1; n <= RIT.TEMPOS_MAX; n++){ const tt = u.total / n; if (tt % meia !== 0) continue; const bpm = 60000 / (tt / RIT.TIQUES * d.slot); if (bpm >= 38 && bpm <= 320) r.push({ n: n, bpm: bpm, porTempo: tt / RIT.TIQUES / d.div }); }
+  return r;
+}
+// o palpite dos tempos: 4 semicolcheias por tempo, num andamento comum
+function ritTemposPalpite(d, u){
+  const nota = x => ({ 4: 0, 3: 1, 2: 2, 6: 3, 8: 3 }[x.porTempo] ?? 6) + (x.bpm < 60 ? (60 - x.bpm) / 6 : x.bpm > 190 ? (x.bpm - 190) / 10 : 0) + (x.porTempo === 3 && d.P / d.div % 4 === 0 ? 3 : 0);
+  return ritTempos(d, u).reduce((a, x) => !a || nota(x) < nota(a) ? x : a, null);
+}
+// a leitura + o que ele escolheu ({ um: em tiques, tempos, nome, tap: o timbre da condução, swing }) -> o ritmo
+function ritMontar(u, op){
+  const pt = ritGrade(u, op.um, op.tempos), passos = pt * op.tempos, r = { nome: op.nome || '', tempos: op.tempos, swing: op.swing || 0, linhas: [] };
+  if (!pt || passos > 4096) return null;
+  const st = u.total / passos, por = new Map();
+  for (const x of u.notas){
+    if (!por.has(x.id)) por.set(x.id, { c: x.c, s: x.s, v: new Array(passos).fill('.') });
+    const v = por.get(x.id).v, k = ritMod(x.t - op.um, u.total) / st;
+    if (v[k] === '.' || +v[k] < x.f) v[k] = String(x.f);
+  }
+  [...por.entries()].sort((a, b) => a[1].c - b[1].c || a[1].s - b[1].s || a[0] - b[0]).forEach(([id, x]) => r.linhas.push({ id: id, v: x.v.join(''), tap: id === op.tap }));
+  return r;
+}
+const ritPassos = r => r.linhas.length ? r.linhas[0].v.length : 0;
+const ritNotas = l => l.v.replace(/\./g, '').length;
+const ritNomeLimpo = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 +./#-]/g, '').replace(/ +/g, ' ').slice(0, RIT.NOME_MAX);
+// as mesmas regras que o firmware confere ao compilar: a lista do que falta ou está errado, em português
+function ritConferir(r){
+  const p = [], n = ritPassos(r), nomeId = i => (typeof ritNomeDoTimbre === 'function' ? ritNomeDoTimbre(i) : RIT_IDX[i]);
+  if (!r.nome || !/^[\x20-\x7e]+$/.test(r.nome) || r.nome.length > RIT.NOME_MAX || !r.nome.trim() || /["\\]/.test(r.nome)) p.push('dê um nome de até ' + RIT.NOME_MAX + ' letras');
+  if (!r.linhas.length) p.push('ponha pelo menos um som');
+  if (r.linhas.length > RIT.LINHAS_MAX) p.push('são ' + r.linhas.length + ' sons, e cabem ' + RIT.LINHAS_MAX + ': tire algum');
+  if (n > RIT.PASSOS_MAX) p.push('o ritmo inteiro tem ' + n + ' passos, e cabem ' + RIT.PASSOS_MAX);
+  if (!(r.tempos >= 1 && r.tempos <= RIT.TEMPOS_MAX) || (n && n % r.tempos)) p.push('o número de passos (' + n + ') não dá certo em ' + r.tempos + ' tempos');
+  if (!(r.swing >= -50 && r.swing <= 50)) p.push('o swing vai de -50 a 50');
+  if (r.linhas.some(l => l.v.length !== n || /[^.1-9]/.test(l.v))) p.push('há linhas de tamanhos diferentes ou com outros sinais');
+  r.linhas.filter(l => !RIT_IDX[l.id] || RIT_NAO_TOCA.includes(l.id)).forEach(l => p.push('o ' + nomeId(l.id) + ' não toca sozinho: troque o timbre'));
+  const taps = r.linhas.filter(l => l.tap);
+  if (r.linhas.length && taps.length !== 1) p.push('escolha a condução (o som do TAP com som)');
+  else if (taps.length && !ritNotas(taps[0])) p.push('a linha da condução está vazia');
+  return p;
+}
+// o ritmo -> o texto que vai no ritmos_fr.h
+function ritCodigo(r, comentario){
+  const n = ritPassos(r), pt = n / r.tempos, larg = Math.max(...r.linhas.map(l => ('IDX_' + RIT_IDX[l.id]).length), 0) + 1;
+  let regua = ''; for (let t = 1; t <= r.tempos; t++) regua += (pt >= String(t).length ? String(t) : String(t % 10)).padEnd(pt, '.');
+  return '  { "' + r.nome + '", ' + r.tempos + ', ' + r.swing + ', {\n    //' + ' '.repeat(larg + 2) + regua + '\n'
+    + r.linhas.map(l => '    { ' + ('IDX_' + RIT_IDX[l.id] + ',').padEnd(larg) + ' "' + l.v + '"' + (l.tap ? ', TAP' : '') + ' },\n').join('') + '  } },' + (comentario ? '   // ' + comentario : '') + '\n';
+}
+// o texto (um ritmo, vários, ou o ritmos_fr.h inteiro) -> { ritmos, erros }
+function ritLerCodigo(texto){
+  const limpo = String(texto).replace(/"(?:[^"\\\n]|\\.)*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, x => x[0] === '"' ? x : ' '), ritmos = [], erros = [];
+  const tk = limpo.match(/"[^"\n]*"|-?\d+|[A-Za-z_]\w*|[{},]/g) || [];
+  const texto1 = i => tk[i] && tk[i][0] === '"', num = i => /^-?\d+$/.test(tk[i] || '');
+  for (let i = 0; i < tk.length; i++){
+    if (!(tk[i] === '{' && texto1(i + 1) && tk[i + 2] === ',' && num(i + 3) && tk[i + 4] === ',' && num(i + 5) && tk[i + 6] === ',' && tk[i + 7] === '{')) continue;
+    const r = { nome: tk[i + 1].slice(1, -1), tempos: +tk[i + 3], swing: +tk[i + 5], linhas: [] }; let k = i + 8, ok = true;
+    while (tk[k] === '{'){
+      const id = num(k + 1) ? +tk[k + 1] : RIT_IDX.indexOf(String(tk[k + 1]).replace(/^IDX_/, ''));
+      if (tk[k + 2] !== ',' || !texto1(k + 3)){ erros.push('"' + r.nome + '": não entendi a linha ' + (r.linhas.length + 1)); ok = false; break; }
+      if (id < 0 || !RIT_IDX[id]){ erros.push('"' + r.nome + '": não conheço o timbre ' + tk[k + 1]); ok = false; break; }
+      const l = { id: id, v: tk[k + 3].slice(1, -1), tap: false }; k += 4;
+      if (tk[k] === ',' && tk[k + 1] !== '}'){ l.tap = tk[k + 1] === 'TAP' || +tk[k + 1] > 0; k += 2; } else if (tk[k] === ',') k++;
+      if (tk[k] !== '}'){ erros.push('"' + r.nome + '": falta um } na linha ' + (r.linhas.length + 1)); ok = false; break; }
+      r.linhas.push(l); k++; if (tk[k] === ',') k++;
+    }
+    if (ok) ritmos.push(r);
+    i = k;
+  }
+  return { ritmos: ritmos, erros: erros };
+}
+/* ---------- A PARTITURA ---------- */
+const VERSAO = 'v1.0', CHAVE_DOC = 'sb_partitura', CHAVE_RITMOS = 'sb_ritmos';   // a sb_ritmos é a lista de guardados da Remote (no mesmo endereço, é a mesma)
+const $ = s => document.querySelector(s), pad = (n, t) => String(n).padStart(t, '0');
+const NOMES = ['CAJON B', 'BUMBO 24', 'BUMBO 22', 'BUMBO 20', 'BUMBO 808', 'CARRILHAO', 'PANDEIROLA', 'COWBELL', 'AFOXE', 'ARO DE CAIXA', 'CHIMBAL', 'BLOCO L', 'BLOCO H', 'TRI ABERTO', 'TRI ABAFADO',
+  'MARACA', 'SURDO', 'CRASH 16', 'SPLASH 10', 'CRASH 18', 'BUMBO FSA', 'VIOLAO B', 'VIOLAO A', 'CAIXA REVERB', 'CAIXA ZEZE', 'CARRILHAO 2', 'LASER GUN', 'GUN RELOAD', 'CHICOTE', 'NEXTEL', 'CAJON+CR16', 'CAJON+CR18',
+  'CAJON+PAND', 'BLOCOS L/H', 'TRI SMART', 'CONGA L', 'CONGA H', 'CONGA H M', 'CONGA SLAP', 'CONGA U', 'TRI D', 'MUFFLE'];
+const CURTOS = ['CAJON B', 'BB 24', 'BB 22', 'BB 20', 'BE 808', 'CARRILL', 'PANDEIL', 'COWBELL', 'AFOXE', 'ARO CX', 'CHIMBAL', 'BLOCO L', 'BLOCO H', 'TRI ABE', 'TRI ABA', 'MARACA', 'SURDO', 'CRASH 16', 'SPLASH',
+  'CRASH 18', 'B FSA', 'VIOL B', 'VIOL A', 'CX REV', 'CX ZEZE', 'CARRIL 2', 'LASER', 'RELOAD', 'CHICOTE', 'NEXTEL', 'CAJ+C16', 'CAJ+C18', 'CAJ+PAN', 'BLOCOS', 'TRI S', 'CONGA L', 'CONGA H', 'CONGA HM', 'SLAP', 'CONGA U', 'TRI D', 'MUFFLE'];
+const ritNomeDoTimbre = i => NOMES[i] || 'timbre ' + (i + 1);
+// a cabeça da nota: x = pratos e chocalhos, t = triângulos, d = blocos e metais, o resto redonda
+const CABECA = i => [5, 6, 8, 10, 15, 17, 18, 19, 25, 27, 38].includes(i) ? 'x' : [13, 14].includes(i) ? 't' : [7, 9, 11, 12, 26, 28, 29].includes(i) ? 'd' : 'o';
+// a ordem da lista de timbres: por família (só os que tocam sozinhos)
+const FAMILIAS = [['Bumbos e surdo', [0, 1, 2, 3, 4, 20, 16]], ['Caixa e aro', [24, 23, 9]], ['Congas', [35, 36, 37, 38]], ['Pratos', [10, 17, 19, 18]], ['Triângulo, blocos e cowbell', [13, 14, 11, 12, 7]], ['Chocalhos e carrilhão', [15, 8, 6, 5, 25]], ['Violão', [21, 22]], ['Dois sons juntos', [30, 31, 32]], ['Efeitos', [28, 26, 27, 29]]];
+const PRONTOS = comNotas($('#ritmosProntos').textContent, ritLerCodigo($('#ritmosProntos').textContent).ritmos);
+const DE_FABRICA = ritLerCodigo(`{ "VANEIRA", 2, 0, { { IDX_CAJON_KICK, "8..89...", TAP }, } }, { "SAMBA", 2, 0, { { IDX_BB24, "8..89..8", TAP }, } },
+  { "FORRO", 2, 0, { { IDX_TRIANGULO_ABAFADO, "87.787.7", TAP }, { IDX_TRIANGULO_ABERTO, "..9...9." }, } }, { "FORRO 2", 2, 0, { { IDX_TRIANGULO_ABAFADO, "87.787.7", TAP }, { IDX_TRIANGULO_ABERTO, "..9...9." }, { IDX_BLOCO_H, "5......." }, { IDX_BLOCO_L, "....5..." }, } },
+  { "MODA B", 2, 0, { { IDX_BLOCO_H, "9..." }, { IDX_BLOCO_L, "..8." }, { IDX_CAJON_KICK, "9.8.", TAP }, } },`).ritmos;
+/* ----- o documento: os ritmos abertos. Cada mudança entra no desfazer e fica guardada neste aparelho */
+let doc = { ritmos: [], atual: 0 }, sel = null, forca = 9; const passado = [], futuro = [], mudos = new WeakMap();
+const R = () => doc.ritmos[doc.atual], porTempo = r => ritPassos(r) / r.tempos, copia = x => JSON.parse(JSON.stringify(x));
+const ehRitmo = r => r && typeof r.nome === 'string' && r.tempos >= 1 && Array.isArray(r.linhas) && r.linhas.every(l => l && typeof l.v === 'string' && l.v.length === r.linhas[0].v.length && l.v.length % r.tempos === 0 && RIT_IDX[l.id]) && r.linhas.length > 0;
+function guardaDoc(){ try { localStorage.setItem(CHAVE_DOC, JSON.stringify(doc)); } catch(e){} }
+function muda(fn){
+  const antes = JSON.stringify(doc); fn(R()); if (JSON.stringify(doc) === antes) return false;
+  passado.push(antes); if (passado.length > 200) passado.shift(); futuro.length = 0; guardaDoc(); desenha(); return true;
+}
+function volta(de, para){ if (!de.length) return; para.push(JSON.stringify(doc)); doc = JSON.parse(de.pop()); if (sel && !(R() && R().linhas[sel.l] && sel.k < ritPassos(R()))) sel = null; guardaDoc(); desenha(); }
+const compassoDe = r => r.compasso || (r.tempos % 3 === 0 && r.tempos % 2 ? 3 : r.tempos >= 8 ? 4 : 2);
+function abre(lista, aviso){   // põe ritmos na mesa; um igual a um que já está aberto só é escolhido
+  if (!lista.length) return;
+  const chave = r => JSON.stringify([r.nome, r.tempos, r.swing, r.linhas.map(l => [l.id, l.v, !!l.tap])]);
+  muda(() => { lista.forEach(r => { const k = doc.ritmos.findIndex(x => chave(x) === chave(r)); if (k >= 0) doc.atual = k; else { doc.ritmos.push(copia(r)); doc.atual = doc.ritmos.length - 1; } }); });
+  sel = null; para(); desenha(); if (R().bpm) $('#bpm').value = R().bpm; const p = ritConferir(R()); if (aviso) avisa(aviso + (p.length ? ' Pra ir pro código, falta: ' + p.join('; ') + '.' : ''), !p.length); window.scrollTo(0, 0);
+}
+let avisoTimer = null, avisoFixo = '';
+function avisa(t, ok){ clearTimeout(avisoTimer); const a = $('#aviso'); a.textContent = t; a.className = 'aviso' + (ok ? ' ok' : ''); a.hidden = !t; avisoTimer = setTimeout(mostraFaltas, 5000); }
+function mostraFaltas(){ const r = R(), p = r ? ritConferir(r) : [], a = $('#aviso'); avisoFixo = p.length ? 'Pra ir pro código, falta: ' + p.join('; ') + '.' : ''; a.textContent = avisoFixo; a.className = 'aviso'; a.hidden = !avisoFixo; }
+/* ----- as mudanças */
+const troca = (v, k, c) => v.slice(0, k) + c + v.slice(k + 1);
+function poeNota(l, k, f){ muda(r => { r.linhas[l].v = troca(r.linhas[l].v, k, f ? String(f) : '.'); }); if (f && !som.tocando) toca1(R().linhas[l].id, f); }
+function anda(n){ muda(r => { const t = ritPassos(r), a = ritMod(n, t); r.linhas.forEach(l => { l.v = l.v.slice(a) + l.v.slice(0, a); }); if (sel) sel.k = ritMod(sel.k - a, t); }); }
+function tempos(n){ const r = R(), pt = porTempo(r); if (n < 1 || n > RIT.TEMPOS_MAX || n * pt > RIT.PASSOS_MAX){ avisa('Assim passaria do que cabe: ' + RIT.TEMPOS_MAX + ' tempos e ' + RIT.PASSOS_MAX + ' passos.'); return; }
+  muda(r => { r.linhas.forEach(l => { l.v = l.v.slice(0, n * pt).padEnd(n * pt, '.'); }); r.tempos = n; }); if (sel && sel.k >= n * pt){ sel = null; desenha(); } }
+function dobra(){ const r = R(); if (r.tempos * 2 > RIT.TEMPOS_MAX || ritPassos(r) * 2 > RIT.PASSOS_MAX){ avisa('Dobrado, passaria do que cabe: ' + RIT.TEMPOS_MAX + ' tempos e ' + RIT.PASSOS_MAX + ' passos.'); return; }
+  muda(r => { r.linhas.forEach(l => { l.v += l.v; }); r.tempos *= 2; }); avisa('Dobrado: a segunda metade repete a primeira, pra você variar.', true); }
+function mudaGrade(b){
+  const r = R(), a = porTempo(r); if (a === b) return; if (b * r.tempos > RIT.PASSOS_MAX){ avisa('Com ' + b + ' passos por tempo, passaria dos ' + RIT.PASSOS_MAX + ' passos.'); desenha(); return; }
+  let andou = 0; muda(r => { const n = r.tempos * b; r.linhas.forEach(l => { const v = new Array(n).fill('.'); [...l.v].forEach((c, k) => { if (c === '.') return; const x = k / a * b, y = Math.round(x) % n; if (Math.abs(x - Math.round(x)) > 1e-6) andou++; if (v[y] === '.' || +v[y] < +c) v[y] = c; }); l.v = v.join(''); }); });
+  sel = null; desenha(); if (andou) avisa(andou + (andou === 1 ? ' nota não cabia nesta grade e foi' : ' notas não cabiam nesta grade e foram') + ' pro passo mais perto. O ↶ desfaz.');
+}
+/* ----- as figuras de um tempo: pos = os passos com nota; pt = passos do tempo. b = quantos colchetes (0 = semínima); q = o número da quiáltera */
+function figuras(pos, pt){
+  if (!pos.length) return { itens: [{ pausa: true, p: 0, b: 0, ponto: false }], q: 0 };
+  let g = pt; pos.forEach(p => { g = ritMdc(g, p); }); const n = pt / g, B = 2 ** Math.floor(Math.log2(n)), itens = [];
+  const pedacos = d => {   // a duração em figuras: a maior que cabe (pontuada, se couber), e o que sobrar
+    const r = []; if (d >= n) return [{ b: 0, ponto: false, d: d }];
+    while (d > 0){ let base = B, b = 0; while (base > d){ base /= 2; b++; } const ponto = base >= 2 && d >= base * 1.5; r.push({ b: b, ponto: ponto, d: ponto ? base * 1.5 : base }); d -= ponto ? base * 1.5 : base; }
+    return r;
+  };
+  const poe = (p, d, nota) => { let x = p; pedacos(d).forEach((f, i) => { itens.push({ pausa: !nota || i > 0, p: x * g, b: f.b, ponto: f.ponto }); x += f.d; }); };
+  const ps = pos.map(p => p / g); if (ps[0] > 0) poe(0, ps[0], false);
+  ps.forEach((p, i) => poe(p, (i + 1 < ps.length ? ps[i + 1] : n) - p, true));
+  return { itens: itens, q: n === B ? 0 : n };
+}
+/* ----- o desenho: um svg por linha da folha, uma pauta de uma linha por instrumento */
+const RH = 64, TOPO = 26; let vista = { L: 74, sw: 30, porLinha: 8, W: 0 };
+const PAUSAS = {
+  0: '<path class="nota" d="M-2.4-9.6 3.6-2.9C.8-.2 1 1.6 4.2 5.2.2 3.8-2.6 5.6.6 10-5.8 7.4-5 2.4.3 3.4L-3.8-1.4C-.8-3.8-.8-6.4-2.4-9.6Z"/>',
+  1: '<circle class="nota" cx="-2.4" cy="-3.4" r="2.1"/><path class="risco" stroke-width="1.5" d="M-2.6-1.7C.4-1 2.4-2.2 3.6-4.8L.2 7.6"/>',
+  2: '<circle class="nota" cx="-1.6" cy="-6.4" r="2"/><circle class="nota" cx="-3.4" cy="-.4" r="2"/><path class="risco" stroke-width="1.4" d="M-1.8-4.8C1-4 3-5.2 4.2-7.8L-.4 9M-3.6 1.2C-.8 2 1 .8 2.1-1.4"/>',
+  3: '<circle class="nota" cx="-.8" cy="-9" r="1.9"/><circle class="nota" cx="-2.6" cy="-3.4" r="1.9"/><circle class="nota" cx="-4.2" cy="2.2" r="1.9"/><path class="risco" stroke-width="1.3" d="M-1-7.4C1.6-6.6 3.4-7.8 4.6-10.2L-1 10.4M-2.8-1.8C-.2-1 1.6-2 2.9-4.4M-4.4 3.8C-1.8 4.6 0 3.4 1.2 1.2"/>' };
+function cabecaSvg(tipo, x, y){
+  if (tipo === 'x') return '<path class="risco" stroke-width="1.9" stroke-linecap="round" d="M' + (x - 4) + ' ' + (y - 3.8) + 'l8 7.6m0-7.6l-8 7.6"/>';
+  if (tipo === 't') return '<path class="risco" stroke-width="1.7" stroke-linejoin="round" fill="none" d="M' + x + ' ' + (y - 4.8) + 'l5 8.6h-10z"/>';
+  if (tipo === 'd') return '<path class="nota" d="M' + x + ' ' + (y - 4.9) + 'l5 4.9-5 4.9-5-4.9z"/>';
+  return '<ellipse class="nota" cx="' + x + '" cy="' + y + '" rx="5" ry="3.8" transform="rotate(-20 ' + x + ' ' + y + ')"/>';
+}
+function linhaSvg(r, l, y, a, b, X, sw, comp){   // as notas de um instrumento, do passo a ao b
+  const pt = porTempo(r), tipo = CABECA(l.id), top = y - 29, hx = tipo === 'o' ? 4.5 : tipo === 'x' ? 3.9 : 0; let s = '';
+  const xis = k => X + (k - a + 0.5) * sw, vazio = (i, n) => !/[1-9]/.test(l.v.slice(i, i + n));
+  for (let k = a; k < b; k += pt){
+    const cp = comp * pt;
+    if (k % cp === 0 && k + cp <= b && vazio(k, cp)){ const cx = X + (k - a + cp / 2) * sw; s += '<rect class="nota" x="' + (cx - 7) + '" y="' + y + '" width="14" height="5"/>'; k += cp - pt; continue; }   // o compasso inteiro em silêncio
+    const pos = []; for (let p = 0; p < pt; p++) if (l.v[k + p] !== '.') pos.push(p);
+    const f = figuras(pos, pt), notas = f.itens.filter(i => !i.pausa), lig = notas.filter(i => i.b > 0);
+    f.itens.filter(i => i.pausa).forEach(i => { const x = pos.length ? xis(k + i.p) : X + (k - a + pt / 2) * sw; s += '<g transform="translate(' + x.toFixed(1) + ' ' + y + ')">' + PAUSAS[Math.min(i.b, 3)] + (i.ponto ? '<circle class="nota" cx="7" cy="-1.5" r="1.5"/>' : '') + '</g>'; });
+    notas.forEach(i => {
+      const x = xis(k + i.p), sx = x + hx, v = +l.v[k + i.p]; s += cabecaSvg(tipo, x, y) + '<path class="risco" stroke-width="1.35" d="M' + sx + ' ' + (y - (tipo === 'o' ? 1.5 : tipo === 'x' ? 3.4 : 4.6)) + 'V' + top + '"/>';
+      if (i.ponto) s += '<circle class="nota" cx="' + (x + 9) + '" cy="' + (y - 2.6) + '" r="1.5"/>';
+      if (v <= 3) s += '<path class="risco" stroke-width="1.2" d="M' + (x - 7) + ' ' + (y - 5) + 'q-4 5 0 10M' + (x + 7) + ' ' + (y - 5) + 'q4 5 0 10"/>';
+      s += '<text class="forca" x="' + x + '" y="' + (y + 19) + '">' + v + '</text>';
+      if (i.b && lig.length === 1) for (let c = 0; c < i.b; c++) s += '<path class="nota" d="M' + sx + ' ' + (top + c * 6) + 'c.6 4.4 7.6 5.4 5.4 13 .2-4.4-2.6-6.4-5.4-7.4z"/>';
+    });
+    if (lig.length > 1) for (let n = 1; n <= Math.max(...lig.map(i => i.b)); n++){   // as barras de ligação: a primeira une todas; as outras, só as vizinhas que têm
+      const by = top + (n - 1) * 5.4, X1 = i => xis(k + lig[i].p) + hx, tem = i => lig[i] && lig[i].b >= n;
+      for (let i = 0; i < lig.length; i++) if (tem(i)){
+        if (tem(i + 1)) s += '<rect class="nota" x="' + (X1(i) - .6).toFixed(1) + '" y="' + by + '" width="' + (X1(i + 1) - X1(i) + 1.2).toFixed(1) + '" height="3.4"/>';
+        else if (!tem(i - 1)){ const w = Math.min(9, sw * .5), p = i ? -w : 0; s += '<rect class="nota" x="' + (X1(i) + p - .6).toFixed(1) + '" y="' + by + '" width="' + (w + 1.2).toFixed(1) + '" height="3.4"/>'; }
+      }
+    }
+    if (f.q) s += '<text class="q" x="' + (X + (k - a + pt / 2) * sw) + '" y="' + (top - 5) + '">' + f.q + '</text>';
+  }
+  return s;
+}
+function desenha(){
+  const r = R(); $('#desfaz').disabled = !passado.length; $('#refaz').disabled = !futuro.length;
+  $('#fichas').innerHTML = ''; doc.ritmos.forEach((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === doc.atual ? 'true' : 'false'); b.textContent = x.nome || '(sem nome)'; if (ritConferir(x).length) b.className = 'falta'; b.onclick = () => { if (i === doc.atual) return; doc.atual = i; sel = null; para(); guardaDoc(); if (R().bpm) $('#bpm').value = R().bpm; desenha(); }; $('#fichas').appendChild(b); });
+  if (!r) return;
+  const n = ritPassos(r), pt = porTempo(r), comp = compassoDe(r), W = Math.max(260, $('#pautas').clientWidth || 320), L = W < 560 ? 70 : 128, minimo = pt >= 12 ? 13 : pt >= 6 ? 19 : W < 560 ? 27 : 30;
+  let porLinha = 1; for (let k = 1; k <= r.tempos; k++) if ((k % comp === 0 || comp % k === 0 || k === r.tempos) && k * pt * minimo <= W - L - 12) porLinha = k;
+  const cols = porLinha * pt, sw = Math.min(54, (W - L - 12) / cols), Ht = TOPO + r.linhas.length * RH; vista = { L: L, sw: sw, porLinha: cols, W: W };
+  if (document.activeElement !== $('#nome')) $('#nome').value = r.nome; $('#tVal').textContent = r.tempos; $('#compasso').value = comp; if (document.activeElement !== $('#swing')) $('#swing').value = r.swing;
+  const g = $('#grade'); if (![...g.options].some(o => +o.value === pt)){ const o = document.createElement('option'); o.value = pt; o.textContent = pt + ' passos'; g.appendChild(o); } g.value = pt;
+  $('#titulo').textContent = r.nome || '(sem nome)'; const tap = r.linhas.find(l => l.tap);
+  $('#sub').textContent = r.tempos + (r.tempos === 1 ? ' tempo' : ' tempos') + ', ' + r.linhas.length + (r.linhas.length === 1 ? ' instrumento' : ' instrumentos') + (r.swing ? ', swing ' + (r.swing > 0 ? '+' : '−') + Math.abs(r.swing) + '%' : '') + (tap ? '. Condução (TAP com som): ' + ritNomeDoTimbre(tap.id) : '');
+  let html = '';
+  for (let a = 0; a < n; a += cols){
+    const b = Math.min(n, a + cols), larg = (b - a) * sw, y0 = TOPO + 34, y1 = TOPO + (r.linhas.length - 1) * RH + 34; let s = '';
+    for (let k = a; k <= b; k++){ const x = (L + (k - a) * sw).toFixed(1); if (k % pt === 0) s += '<path class="' + (k % (comp * pt) === 0 || k === b ? 'barra' : 'guiaT') + '" d="M' + x + ' ' + (y0 - 14) + 'V' + (y1 + 14) + '"/>'; else if (k > a) s += '<path class="guia" d="M' + x + ' ' + (y0 - 8) + 'V' + (y1 + 8) + '"/>'; }
+    if (a === 0) s += '<path class="barraF" d="M' + (L - 4) + ' ' + (y0 - 14) + 'V' + (y1 + 14) + '"/>';
+    if (b === n) s += '<path class="barraF" d="M' + (L + larg + 4).toFixed(1) + ' ' + (y0 - 14) + 'V' + (y1 + 14) + '"/>';
+    for (let k = a; k < b; k += pt) s += '<text class="conta' + (k === 0 ? ' um' : '') + '" x="' + (L + (k - a + .5) * sw).toFixed(1) + '" y="15">' + (k / pt + 1) + '</text>';
+    if (sel && sel.k >= a && sel.k < b) s += '<rect class="sel" x="' + (L + (sel.k - a) * sw + 1).toFixed(1) + '" y="' + (TOPO + sel.l * RH + 1) + '" width="' + (sw - 2).toFixed(1) + '" height="' + (RH - 5) + '" rx="6"/>';
+    r.linhas.forEach((l, i) => {
+      const y = TOPO + i * RH + 34; s += '<g' + (mudos.get(l) ? ' class="mudo"' : '') + '><path class="pauta" d="M' + L + ' ' + y + 'H' + (L + larg).toFixed(1) + '"/>';
+      s += '<text class="nome' + (l.tap ? ' tap' : '') + (mudos.get(l) ? ' mudo' : '') + '" x="0" y="' + (y + 4.5) + '">' + (L > 100 ? NOMES : CURTOS)[l.id].replace('&', '&amp;') + '</text>';
+      if (l.tap) s += '<rect x="0" y="' + (y + 9) + '" width="27" height="13" rx="3" fill="#15803d"/><text class="selo" x="4.5" y="' + (y + 19) + '">TAP</text>';
+      s += linhaSvg(r, l, y, a, b, L, sw, comp) + '</g>';
+    });
+    html += '<svg viewBox="0 0 ' + W + ' ' + Ht + '" data-a="' + a + '" data-b="' + b + '" role="img" aria-label="Do tempo ' + (a / pt + 1) + ' ao ' + b / pt + '">' + s + '<path class="cursor" d="M0 18V' + (y1 + 16) + '" visibility="hidden"/></svg>';
+  }
+  $('#pautas').innerHTML = html;
+  document.querySelectorAll('#forcas button').forEach(b => b.setAttribute('aria-checked', +b.dataset.f === (sel && R().linhas[sel.l] && R().linhas[sel.l].v[sel.k] !== '.' ? +R().linhas[sel.l].v[sel.k] : forca) ? 'true' : 'false'));
+  if (!$('#aviso').classList.contains('ok') || $('#aviso').hidden) mostraFaltas();
+}
+/* ----- o toque na folha */
+$('#pautas').addEventListener('click', e => {
+  const svg = e.target.closest('svg'); if (!svg) return;
+  const q = svg.getBoundingClientRect(), z = vista.W / q.width, x = (e.clientX - q.left) * z, y = (e.clientY - q.top) * z, r = R(), l = Math.floor((y - TOPO) / RH);
+  if (l < 0 || l >= r.linhas.length) return;
+  if (x < vista.L - 3){ abreLinha(l); return; }
+  const k = +svg.dataset.a + Math.floor((x - vista.L) / vista.sw); if (k < 0 || k >= +svg.dataset.b) return;
+  const c = r.linhas[l].v[k], era = sel && sel.l === l && sel.k === k; sel = { l: l, k: k };
+  if (c === '.') poeNota(l, k, forca); else if (era){ sel = null; poeNota(l, k, 0); } else { toca1(r.linhas[l].id, +c); desenha(); }
+});
+{ const f = $('#forcas'); for (let i = 1; i <= 9; i++){ const b = document.createElement('button'); b.type = 'button'; b.dataset.f = i; b.setAttribute('role', 'radio'); b.textContent = i; b.setAttribute('aria-label', 'Força ' + i); b.onclick = () => escolheForca(i); f.appendChild(b); }
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'apaga'; x.textContent = '✕'; x.setAttribute('aria-label', 'Apagar a nota escolhida'); x.onclick = () => { if (sel) poeNota(sel.l, sel.k, 0); }; f.appendChild(x); }
+function escolheForca(i){ forca = i; if (sel && R().linhas[sel.l].v[sel.k] !== '.') poeNota(sel.l, sel.k, i); desenha(); }
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,select,textarea,dialog') || !R()) return; const r = R(), n = ritPassos(r);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); if (e.shiftKey) volta(futuro, passado); else volta(passado, futuro); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); volta(futuro, passado); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); liga(); return; }
+  const setas = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+  if (setas){ e.preventDefault(); sel = sel ? { l: ritMod(sel.l + setas[0], r.linhas.length), k: ritMod(sel.k + setas[1], n) } : { l: 0, k: 0 }; desenha(); return; }
+  if (!sel) return;
+  if (/^[1-9]$/.test(e.key)){ forca = +e.key; poeNota(sel.l, sel.k, forca); desenha(); }
+  else if (['Delete', 'Backspace', '0', '.'].includes(e.key)){ e.preventDefault(); poeNota(sel.l, sel.k, 0); }
+  else if (e.key.toLowerCase() === 't') viraTap(sel.l);
+});
+/* ----- os campos do ritmo */
+$('#maisDados').onclick = e => { const on = $('#dados').classList.toggle('aberta'); e.currentTarget.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+$('#nome').addEventListener('input', e => { const t = ritNomeLimpo(e.target.value); if (t !== e.target.value) e.target.value = t; muda(r => { r.nome = t; }); });
+$('#tMenos').onclick = () => tempos(R().tempos - 1); $('#tMais').onclick = () => tempos(R().tempos + 1); $('#tDobra').onclick = dobra;
+$('#grade').onchange = e => mudaGrade(+e.target.value); $('#umAntes').onclick = () => anda(-1); $('#umDepois').onclick = () => anda(1);
+$('#compasso').onchange = e => muda(r => { r.compasso = +e.target.value; });
+$('#swing').onchange = e => { const v = Math.max(-50, Math.min(50, Math.round(+e.target.value || 0))); e.target.value = v; muda(r => { r.swing = v; }); if (v && ![2, 4].includes(porTempo(R()))) avisa('O swing só vale com 2 ou 4 passos por tempo: neste ritmo o pedal não usa.'); };
+$('#desfaz').onclick = () => volta(passado, futuro); $('#refaz').onclick = () => volta(futuro, passado);
+/* ----- o instrumento */
+let linhaAberta = 0;
+{ const s = $('#linhaSom'); FAMILIAS.forEach(([n, l]) => { const g = document.createElement('optgroup'); g.label = n; l.forEach(i => { const o = document.createElement('option'); o.value = i; o.textContent = NOMES[i]; g.appendChild(o); }); s.appendChild(g); }); }
+function pintaLinha(){
+  const r = R(), l = r.linhas[linhaAberta]; if (!l) return $('#dlgLinha').close(); $('#linhaTit').textContent = NOMES[l.id];
+  const s = $('#linhaSom'); let extra = s.querySelector('option[data-x]'); if (extra) extra.remove(); if (![...s.options].some(o => +o.value === l.id)){ extra = document.createElement('option'); extra.dataset.x = 1; extra.value = l.id; extra.textContent = NOMES[l.id] + ' (não toca sozinho)'; s.prepend(extra); } s.value = l.id;
+  $('#linhaTapDiz').textContent = l.tap ? 'É a condução: no TAP com som, o seu pé toca as ' + ritNotas(l) + ' notas desta linha.' : 'A condução é o som que o seu pé toca no TAP com som, uma pisada por nota.';
+  $('#linhaTap').textContent = l.tap ? '✓ É a condução' : 'Usar como a condução'; $('#linhaTap').disabled = !!l.tap; $('#linhaMudo').setAttribute('aria-pressed', mudos.get(l) ? 'true' : 'false');
+  $('#linhaSobe').disabled = !linhaAberta; $('#linhaDesce').disabled = linhaAberta === r.linhas.length - 1; $('#linhaApaga').disabled = r.linhas.length === 1;
+}
+function abreLinha(l){ linhaAberta = l; pintaLinha(); $('#dlgLinha').showModal(); }
+function viraTap(l){ muda(r => { r.linhas.forEach((x, i) => { x.tap = i === l; }); }); }
+$('#linhaSom').onchange = e => { const id = +e.target.value, r = R(), j = r.linhas.findIndex((x, i) => i !== linhaAberta && x.id === id);
+  if (j >= 0){ avisa('O ' + NOMES[id] + ' já tem uma linha neste ritmo.'); pintaLinha(); return; } muda(r => { r.linhas[linhaAberta].id = id; }); toca1(id, 9); pintaLinha(); };
+$('#linhaTap').onclick = () => { viraTap(linhaAberta); pintaLinha(); };
+$('#linhaMudo').onclick = () => { const l = R().linhas[linhaAberta]; mudos.set(l, !mudos.get(l)); desenha(); pintaLinha(); };
+const moveLinha = d => { muda(r => { const [x] = r.linhas.splice(linhaAberta, 1); r.linhas.splice(linhaAberta + d, 0, x); }); linhaAberta += d; sel = null; desenha(); pintaLinha(); };
+$('#linhaSobe').onclick = () => moveLinha(-1); $('#linhaDesce').onclick = () => moveLinha(1);
+$('#linhaLimpa').onclick = () => { muda(r => { const l = r.linhas[linhaAberta]; l.v = '.'.repeat(l.v.length); }); pintaLinha(); };
+$('#linhaApaga').onclick = () => { sel = null; muda(r => { r.linhas.splice(linhaAberta, 1); }); $('#dlgLinha').close(); };
+$('#maisSom').onclick = () => {
+  const r = R(); if (r.linhas.length >= RIT.LINHAS_MAX){ avisa('Cabem ' + RIT.LINHAS_MAX + ' instrumentos num ritmo.'); return; }
+  const usados = r.linhas.map(l => l.id), id = [10, 1, 24, 16, 15, 7, 35, 36, 6, 9].concat(FAMILIAS.flatMap(f => f[1])).find(i => !usados.includes(i));
+  muda(r => { r.linhas.push({ id: id, v: '.'.repeat(ritPassos(r)), tap: false }); }); abreLinha(R().linhas.length - 1);
+};
+/* ----- o som de mentira, pra conferir o ritmo (o de verdade é o do pedal) */
+const som = { ctx: null, tocando: false, prox: 0, k: 0, timer: null, fila: [], saida: null, ruido: null, tri: null };
+function ligaSom(){
+  if (!som.ctx){
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; const c = som.ctx = new C(), k = c.createDynamicsCompressor(), g = c.createGain(); g.gain.value = .62; g.connect(k); k.connect(c.destination); som.saida = g;
+    const b = som.ruido = c.createBuffer(1, c.sampleRate * 1.6, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (som.ctx.state === 'suspended') som.ctx.resume(); return som.ctx;
+}
+const envelope = (t, v, atk, dur) => { const g = som.ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + atk + dur); g.connect(som.saida); return g; };
+function pele(t, v, f0, f1, dur){ const o = som.ctx.createOscillator(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .55); o.connect(envelope(t, v, .002, dur)); o.start(t); o.stop(t + dur + .05); }
+function chiado(t, v, tipo, f, q, dur, atk){ const s = som.ctx.createBufferSource(), b = som.ctx.createBiquadFilter(); s.buffer = som.ruido; b.type = tipo; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(envelope(t, v, atk || .001, dur)); s.start(t, Math.random() * .15); s.stop(t + dur + (atk || 0) + .05); }
+function sino(t, v, fs, dur, tipo){ const g = envelope(t, v / fs.length, .001, dur); fs.forEach(f => { const o = som.ctx.createOscillator(); o.type = tipo || 'sine'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + dur + .05); }); return g; }
+function triangulo(t, v, dur){ if (som.tri) try { som.tri.gain.cancelScheduledValues(t); som.tri.gain.setTargetAtTime(.0001, t, .004); } catch(e){} som.tri = sino(t, v * .8, [4120, 5480, 8240], dur); }   // uma voz só: o abafado corta o aberto
+const SONS = { 0: (t, v) => { pele(t, v, 112, 56, .2); chiado(t, v * .25, 'lowpass', 1100, .7, .05); }, 1: (t, v) => pele(t, v * 1.1, 98, 42, .36), 2: (t, v) => pele(t, v * 1.05, 108, 46, .32), 3: (t, v) => pele(t, v, 124, 54, .28), 4: (t, v) => pele(t, v * 1.1, 92, 36, .75),
+  5: (t, v) => { for (let i = 0; i < 12; i++) sino(t + i * .045, v * .3, [2400 + i * 310], .5); }, 6: (t, v) => { chiado(t, v * .5, 'highpass', 7200, .7, .11); sino(t, v * .2, [6100, 7300], .1); }, 7: (t, v) => sino(t, v * .55, [562, 845], .17, 'square'),
+  8: (t, v) => chiado(t, v * .6, 'bandpass', 5200, 1, .07, .012), 9: (t, v) => { sino(t, v * .8, [820, 1720], .035, 'triangle'); chiado(t, v * .5, 'bandpass', 2600, 1.2, .025); }, 10: (t, v) => chiado(t, v * .55, 'highpass', 8200, .7, .045), 11: (t, v) => sino(t, v, [780], .07, 'triangle'), 12: (t, v) => sino(t, v, [1180], .06, 'triangle'),
+  13: (t, v) => triangulo(t, v, .85), 14: (t, v) => triangulo(t, v, .05), 15: (t, v) => chiado(t, v * .5, 'highpass', 6400, .8, .045, .006), 16: (t, v) => pele(t, v * 1.1, 88, 60, .5), 17: (t, v) => chiado(t, v * .5, 'highpass', 4600, .5, 1.1), 18: (t, v) => chiado(t, v * .5, 'highpass', 6200, .5, .38), 19: (t, v) => chiado(t, v * .52, 'highpass', 3700, .5, 1.4),
+  20: (t, v) => { pele(t, v, 134, 62, .19); chiado(t, v * .2, 'lowpass', 1500, .7, .03); }, 21: (t, v) => { pele(t, v, 142, 96, .15); chiado(t, v * .3, 'lowpass', 1300, .7, .04); }, 22: (t, v) => { pele(t, v * .8, 320, 215, .09); chiado(t, v * .35, 'bandpass', 1900, .8, .04); }, 23: (t, v) => { pele(t, v * .6, 212, 172, .1); chiado(t, v * .6, 'bandpass', 2500, .5, .42); },
+  24: (t, v) => { pele(t, v * .6, 205, 165, .09); chiado(t, v * .7, 'bandpass', 3100, .5, .16); }, 25: (t, v) => { for (let i = 0; i < 12; i++) sino(t + i * .045, v * .3, [5900 - i * 310], .5); }, 26: (t, v) => { const o = som.ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(120, t + .24); o.connect(envelope(t, v * .35, .002, .24)); o.start(t); o.stop(t + .3); },
+  27: (t, v) => { chiado(t, v * .6, 'bandpass', 2100, 3, .04); chiado(t + .12, v * .7, 'bandpass', 1500, 3, .05); }, 28: (t, v) => { chiado(t, v * .3, 'highpass', 2600, .7, .05, .04); chiado(t + .05, v, 'highpass', 1800, .7, .05); }, 29: (t, v) => { sino(t, v * .5, [1800], .05, 'square'); sino(t + .09, v * .5, [1800], .05, 'square'); },
+  35: (t, v) => pele(t, v, 172, 156, .32), 36: (t, v) => pele(t, v, 244, 224, .25), 37: (t, v) => pele(t, v * .9, 236, 214, .07), 38: (t, v) => { chiado(t, v * .75, 'bandpass', 2300, .9, .05); pele(t, v * .5, 340, 300, .05); } };
+const JUNTOS = { 30: [0, 17], 31: [0, 19], 32: [0, 6], 33: [11], 34: [13], 39: [35], 40: [13] };
+function soa(id, f, t){ const v = f / 9; (JUNTOS[id] || [id]).forEach(i => { if (SONS[i]) SONS[i](t, v * .9); }); }
+function toca1(id, f){ if (ligaSom()) soa(id, f, som.ctx.currentTime + .01); }
+function agenda(){
+  const r = R(); if (!r) return; const n = ritPassos(r), pt = porTempo(r), dur = 60 / bpm() / pt;
+  if (som.k >= n) som.k = 0;
+  while (som.prox < som.ctx.currentTime + .14){
+    const k = som.k, t = som.prox + (k % 2 && (pt === 2 || pt === 4) ? dur * r.swing / 100 : 0);
+    r.linhas.forEach(l => { if (l.v[k] !== '.' && !mudos.get(l)) soa(l.id, +l.v[k], Math.max(t, som.ctx.currentTime)); });
+    if ($('#click').getAttribute('aria-pressed') === 'true' && k % pt === 0) sino(t, .5, [k ? 1000 : 1600], .03, 'square');
+    som.fila.push({ t: t, k: k }); som.prox += dur; som.k = (k + 1) % n;
+  }
+}
+function cursor(){
+  if (!som.tocando) return; const t = som.ctx.currentTime; let k = -1; while (som.fila.length && som.fila[0].t <= t) k = som.fila.shift().k;
+  if (k >= 0) document.querySelectorAll('#pautas svg').forEach(s => { const c = s.lastElementChild, a = +s.dataset.a, dentro = k >= a && k < +s.dataset.b; c.setAttribute('visibility', dentro ? 'visible' : 'hidden');
+    if (dentro){ c.setAttribute('transform', 'translate(' + (vista.L + (k - a + .5) * vista.sw).toFixed(1) + ' 0)'); if (k === a || som.perdido){ som.perdido = false; const q = s.getBoundingClientRect(), pe = $('.doca').getBoundingClientRect().top; if (q.top < 0 || (q.bottom > pe && q.top > 40)) s.scrollIntoView({ block: q.height > pe - 40 ? 'start' : 'center', behavior: 'smooth' }); } } });
+  requestAnimationFrame(cursor);
+}
+function liga(){ if (som.tocando){ para(); return; } if (!R() || !ligaSom()){ avisa('Este navegador não toca som.'); return; } som.tocando = true; som.k = sel ? Math.floor(sel.k / porTempo(R()) / compassoDe(R())) * compassoDe(R()) * porTempo(R()) : 0; som.prox = som.ctx.currentTime + .06; som.fila = []; $('#tocar').textContent = '■ Parar'; $('#tocar').setAttribute('aria-pressed', 'true'); agenda(); som.timer = setInterval(agenda, 35); requestAnimationFrame(cursor); }
+function para(){ if (!som.tocando) return; som.tocando = false; clearInterval(som.timer); som.fila = []; $('#tocar').textContent = '▶ Tocar'; $('#tocar').setAttribute('aria-pressed', 'false'); document.querySelectorAll('#pautas .cursor').forEach(c => c.setAttribute('visibility', 'hidden')); }
+const bpm = () => Math.max(30, Math.min(300, +$('#bpm').value || 100)), poeBpm = v => { $('#bpm').value = Math.max(30, Math.min(300, Math.round(v))); if (R()){ R().bpm = bpm(); guardaDoc(); } };
+$('#tocar').onclick = liga; $('#bpmMenos').onclick = () => poeBpm(bpm() - 2); $('#bpmMais').onclick = () => poeBpm(bpm() + 2); $('#bpm').onchange = () => poeBpm(bpm());
+$('#click').onclick = e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) para(); });
+/* ----- abrir: colar, arquivo, guardados, prontos */
+// os comentários de cada ritmo (as linhas logo acima dele e o do fim) ficam com ele e voltam pro arquivo; se dizem o andamento, ele vira o BPM daqui
+function comNotas(texto, ritmos){
+  let de = 0;
+  ritmos.forEach(r => {
+    const m = new RegExp('((?:^[ \\t]*//[^\\n]*\\n)*)[ \\t]*\\{\\s*"' + r.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"', 'm').exec(texto.slice(de)); if (!m) return;
+    const n = m[1].split('\n').map(x => x.trim().replace(/^\/\/ ?/, '')).filter(x => x && !/^-{3,}/.test(x)); de += m.index + m[0].length;
+    const f = /^\s*\}\s*\},[ \t]*(?:\/\/[ \t]*([^\n]*))?/m.exec(texto.slice(de)), outro = texto.slice(de).search(/\{\s*"/); if (f && f[1] && f[1].trim() && (outro < 0 || f.index < outro)) n.push(f[1].trim());
+    if (n.length) r.obs = n.join('\n'); const b = (r.obs || '').match(/(\d{2,3})(?: a (\d{2,3}))? BPM/); if (b) r.bpm = Math.max(30, Math.min(300, b[2] ? Math.round((+b[1] + +b[2]) / 2) : +b[1]));
+  });
+  return ritmos;
+}
+function leTexto(t){
+  t = String(t).replace(/\r/g, ''); if (/RV=\d/.test(t)){ const d = ritLerRV(t.split('\n')); if (d){ const u = ritUnir(d), p = ritTemposPalpite(d, u), r = ritMontar(u, { um: d.um * RIT.TIQUES, tempos: p ? p.n : 1, nome: 'DO LOOPER' }); if (r && ritPassos(r) <= 1024){ if (p) r.bpm = Math.round(p.bpm); return { ritmos: [r], erros: [] }; } } return { ritmos: [], erros: ['a leitura do LOOPER não está inteira: copie do RV= ao RV FIM'] }; }
+  const x = ritLerCodigo(t); x.ritmos = comNotas(t, x.ritmos.filter(r => { const bom = ehRitmo(r); if (!bom) x.erros.push('"' + r.nome + '": as linhas têm tamanhos diferentes, ou os passos não dão certo nos tempos'); return bom; })); return x;
+}
+function abreTexto(t){ const x = leTexto(t); if (!x.ritmos.length){ avisa(x.erros.length ? 'Não abri: ' + x.erros.join('; ') + '.' : 'Não achei nenhum ritmo no texto.'); return false; } abre(x.ritmos, (x.ritmos.length === 1 ? 'Aberto: ' : 'Abertos: ') + x.ritmos.map(r => r.nome).join(', ') + (x.erros.length ? '. Não abri: ' + x.erros.join('; ') : '') + '.'); return true; }
+function listaItens(cx, l, diz){ l.forEach(r => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span><small></small>'; b.firstChild.textContent = r.nome; b.lastChild.textContent = diz(r); b.onclick = () => { $('#dlgAbrir').close(); abre([r.r || r]); }; cx.appendChild(b); }); }
+$('#btAbrir').onclick = () => {
+  let g = []; try { g = JSON.parse(localStorage.getItem(CHAVE_RITMOS) || '[]'); } catch(e){} g = (Array.isArray(g) ? g : []).filter(x => x && ehRitmo(x.r));
+  const c = $('#guardados'); c.innerHTML = g.length ? '<h3>Guardados neste aparelho</h3><div class="itens"></div>' : ''; if (g.length) listaItens(c.lastChild, g.map(x => ({ nome: x.r.nome, r: Object.assign({}, x.r, x.bpm ? { bpm: x.bpm } : {}), q: new Date(x.q) })), x => x.r.linhas.length + ' sons · ' + (isNaN(x.q) ? '' : pad(x.q.getDate(), 2) + '/' + pad(x.q.getMonth() + 1, 2) + ' ' + pad(x.q.getHours(), 2) + ':' + pad(x.q.getMinutes(), 2)));
+  $('#dlgAbrir').showModal();
+};
+listaItens($('#prontos'), PRONTOS, r => r.linhas.length + ' instrumentos, ' + r.tempos + ' tempos'); listaItens($('#prontos'), DE_FABRICA, () => 'de fábrica, pra partir dele');
+$('#colaOk').onclick = () => { if (abreTexto($('#cola').value)){ $('#cola').value = ''; $('#dlgAbrir').close(); } else $('#dlgAbrir').close(); };
+$('#arqBt').onclick = () => $('#arq').click(); $('#arq').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('#dlgAbrir').close(); abreTexto(await f.text()); };
+document.addEventListener('dragover', e => e.preventDefault()); document.addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) abreTexto(await f.text()); });
+$('#btNovo').onclick = () => { abre([{ nome: 'NOVO', tempos: 4, swing: 0, linhas: [{ id: 1, v: '9.......9.......', tap: false }, { id: 24, v: '....9.......9...', tap: false }, { id: 10, v: '9.7.9.7.9.7.9.7.', tap: true }] }]); $('#nome').focus(); $('#nome').select(); };
+/* ----- levar pro código */
+const linhaObs = r => r.obs ? r.obs.split('\n').map(x => '  // ' + x + '\n').join('') : '', codigoDe = r => linhaObs(r) + ritCodigo(r);
+function pintaCodigo(){
+  const r = R(), p = ritConferir(r), bons = doc.ritmos.filter(x => !ritConferir(x).length); $('#cod').textContent = p.length ? 'Falta: ' + p.join('; ') + '.' : codigoDe(r); $('#codCopia').disabled = !!p.length; $('#codTodos').disabled = $('#codBaixa').disabled = !bons.length;
+  $('#codDiz').textContent = bons.length === doc.ritmos.length ? 'Cole no ritmos_fr.h, na linha marcada, ou baixe o arquivo inteiro.' : (doc.ritmos.length - bons.length) + ' dos ' + doc.ritmos.length + ' ritmos abertos ainda não estão prontos (os do ponto laranja): eles ficam de fora do "todos" e do arquivo.'; $('#codTodos').textContent = 'Copiar todos (' + bons.length + ')';
+}
+$('#btCodigo').onclick = () => { if (!R()) return; para(); pintaCodigo(); $('#dlgCodigo').showModal(); };
+async function copiar(txt, b){ let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch(e){ const a = document.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; b.parentNode.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch(e2){} a.remove(); }
+  const antes = b.dataset.r || (b.dataset.r = b.textContent); b.textContent = ok ? 'Copiado ✓' : 'Não deu: copie do quadro'; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = antes; delete b.dataset.r; }, 1700); }
+const todosOsBons = () => doc.ritmos.filter(x => !ritConferir(x).length).map(codigoDe).join('\n');
+$('#codCopia').onclick = e => copiar(codigoDe(R()), e.currentTarget); $('#codTodos').onclick = e => copiar(todosOsBons(), e.currentTarget);
+function arquivoH(){ const m = $('#modeloH').textContent.replace(/^\n/, ''), marca = /(\/\/ -{3,} COLE OS SEUS RITMOS AQUI EMBAIXO -{3,}\n)\s*?\n([ \t]*\/\/ -{3,} COLE)/; return m.replace(marca, (_, a, b) => a + '\n' + todosOsBons() + '\n' + b); }
+$('#codBaixa').onclick = () => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([arquivoH()], { type: 'text/plain;charset=utf-8' })); a.href = u; a.download = 'ritmos_fr.h'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+$('#codGuarda').onclick = e => { const b = e.currentTarget; let g = []; try { g = JSON.parse(localStorage.getItem(CHAVE_RITMOS) || '[]'); } catch(_){} if (!Array.isArray(g)) g = []; const { compasso, bpm: bp, obs, ...r } = R(), t = JSON.stringify(r), tem = g.some(x => x && JSON.stringify(x.r) === t);
+  if (!tem) g.unshift({ q: new Date().toISOString(), bpm: bp || bpm(), r: r }); let ok = true; try { localStorage.setItem(CHAVE_RITMOS, JSON.stringify(g)); } catch(_){ ok = false; } b.textContent = !ok ? 'Não deu pra guardar' : tem ? 'Já estava guardado' : 'Guardado ✓'; setTimeout(() => { b.textContent = 'Guardar neste aparelho'; }, 1700); };
+$('#fechaRitmo').onclick = () => { $('#dlgCodigo').close(); sel = null; const n = R().nome; muda(() => { doc.ritmos.splice(doc.atual, 1); if (!doc.ritmos.length) doc.ritmos.push(copia(PRONTOS[0])); doc.atual = Math.min(doc.atual, doc.ritmos.length - 1); }); avisa('Fechei o ' + (n || 'ritmo') + '. O ↶ traz de volta.', true); };
+document.querySelectorAll('[data-fecha]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+/* ----- a abertura: o que estava na mesa (na primeira vez, os prontos) e, se veio um ritmo no endereço (da Remote), ele */
+function doEndereco(){ const m = location.hash.match(/^#ritmo=(.+)$/); if (!m) return; let t = ''; try { t = decodeURIComponent(m[1]); } catch(e){} history.replaceState(null, '', location.pathname + location.search); if (t) abreTexto(t); }
+{ let d = null; try { d = JSON.parse(localStorage.getItem(CHAVE_DOC) || 'null'); } catch(e){} if (d && Array.isArray(d.ritmos)) d.ritmos = d.ritmos.filter(ehRitmo);
+  doc = d && d.ritmos && d.ritmos.length ? { ritmos: d.ritmos, atual: Math.min(Math.max(0, d.atual | 0), d.ritmos.length - 1) } : { ritmos: copia(PRONTOS), atual: 0 }; }
+$('#versao').textContent = 'StompBox Partitura ' + VERSAO + ' · casada com o firmware v68.0 e a Remote v35.0 · nada sai deste aparelho: o que você faz aqui fica guardado nele';
+desenha(); doEndereco(); if (R().bpm) $('#bpm').value = R().bpm; window.addEventListener('hashchange', doEndereco);
+{ let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w){ w = innerWidth; desenha(); } }); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(desenha);
+</script>
+</body>
+</html>
