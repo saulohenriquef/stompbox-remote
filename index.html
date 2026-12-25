@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v37.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v38.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v37.1_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v38.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -1465,6 +1465,24 @@ section.consoleCx .body{padding:11px}
 .rgCab .c::after{content:"";position:absolute;left:50%;top:1px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:transparent}
 .rgCab .c.agora::after{background:var(--amber)}
 .rgFila i.c.agora{outline:1.5px solid var(--amber);outline-offset:-1px}
+/* v38.0 — AS NOTAS MUDAM NA GRADE, como na partitura: a nota escolhida, e a barra que fica à mão enquanto a grade está na tela */
+.rgGrade{touch-action:manipulation}
+.rgFila i.c[role]{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.rgFila i.c.sel{outline:2.5px solid var(--ink);outline-offset:0;z-index:1}
+.rgMexe{position:sticky;bottom:calc(var(--menuAlt) + env(safe-area-inset-bottom,0px) + 6px);z-index:3;display:grid;gap:7px;margin:8px -6px 10px;padding:8px;border-radius:14px;background:var(--panel3);border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.5)}
+.rgMexe[hidden]{display:none}
+.rgMexe .rgRecado{margin:0 2px}
+.rgMexe .rgBts button{min-height:40px;padding:0 3px;letter-spacing:-.02em}
+.rgMeio{display:flex;align-items:center;gap:6px}
+.rgMeio button,.rgForcas button{border-radius:9px;border:1px solid var(--line);background:var(--ctrlFundo);color:var(--ink);font-weight:700}
+.rgMeio button{flex:none;min-width:42px;min-height:38px;padding:0 10px;font-size:17px;line-height:1}
+.rgMeio button:disabled{opacity:.35}
+.rgMeio #rgPronto{font-size:14px}
+.rgMeio span{flex:1;min-width:0;text-align:center;font-size:13px;line-height:1.25;color:var(--ink)}
+.rgForcas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.rgForcas button{min-height:44px;padding:0;font-size:17px;line-height:1}
+.rgForcas button[aria-checked="true"]{background:var(--green);border-color:var(--green);color:#0c1116}
+@media(max-width:340px){.rgForcas{gap:2px}}
 .rgEtapa{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .rgEtapa.primeira{border-top:0;margin-top:8px}
 .rgTit{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-size:14px;font-weight:700;color:var(--ink)}
@@ -2473,6 +2491,12 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
       <div class="rgBts"><button type="button" class="forte cheio" id="rgBater">BATER NO 1</button><button type="button" id="rgUmAntes" aria-label="O 1 um passo antes">◀</button><button type="button" id="rgUmDepois" aria-label="O 1 um passo depois">▶</button><button type="button" id="rgUmOk">É esse</button></div>
     </div>
     <div class="rgGrade" id="rgGrade"></div>
+    <div class="rgMexe" id="rgMexe" hidden>   <!-- v38.0 — as notas, direto na grade, como na partitura -->
+      <div class="rgRecado" data-tambem="topo" hidden></div>
+      <div class="rgBts"><button type="button" class="cheio" id="rgMexeFR" data-rp="F">TOCAR NO FR</button><button type="button" class="cheio" id="rgMexeLP" data-rp="L">MANDAR PRO LOOPER</button></div>
+      <div class="rgMeio"><button type="button" id="rgDesfaz" aria-label="Desfazer">↶</button><button type="button" id="rgRefaz" aria-label="Refazer">↷</button><span id="rgMexeDiz" role="status"></span><button type="button" id="rgPronto">Pronto</button></div>
+      <div class="rgForcas" id="rgForcas" role="radiogroup" aria-label="A força da nota"></div>
+    </div>
     <p class="rgDica" id="rgSobre"></p>
     <div class="rgEtapa" id="rgEtTempos">
       <p class="rgTit">Quantos tempos tem o ritmo inteiro?</p>
@@ -2504,9 +2528,10 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <div id="rgLista"></div>
   <div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>
     <p class="note" style="margin-top:8px">Precisa do firmware v68.0. Toque a levada no LOOPER (ou no AT): a volta, as camadas e o Sampler vão todos. Com ela tocando, <b>PEDIR O RITMO</b>: o pedal manda as notas e a página monta a grade, uma linha por som e um número por nota (a força, de 1 a 9). O que estiver calado não vem.</p>
+    <p class="note" style="margin-top:6px"><b>Mudar as notas</b>, como na partitura: toque numa nota e aparece a barra. Com a nota marcada, toque num número pra mudar a força, ou toque nela de novo pra apagar. Com a barra aberta, um toque num lugar vazio põe uma nota, com a força acesa na barra. O ↶ desfaz. Pra ouvir no pedal, TOCAR NO FR ou MANDAR PRO LOOPER, ali mesmo. O <b>Pronto</b> fecha a barra.</p>   <!-- v38.0 -->
     <p class="note" style="margin-top:6px"><b>O 1.</b> O pedal não sabe onde é o 1: ele só sabe onde você começou a frase, e a grade abre por aí. Escute e toque em <b>BATER NO 1</b> na hora dele, ou toque no número da coluna; as setas acertam um passo. Depois disso o click do pedal, no canal L, bate nos tempos, com o agudo no 1: se estiver fora, você ouve.</p>
     <p class="note" style="margin-top:6px"><b>Os tempos</b> dizem a que velocidade o seu pé bate no FR. <b>A condução</b> é você quem escolhe: costuma ser o som que toca em todas as divisões, como o chimbal. Pra tirar um som do ritmo, toque no nome dele na grade.</p>
-    <p class="note" style="margin-top:6px"><b>O código</b> vai no arquivo <b>ritmos_fr.h</b>, que fica ao lado do .ino, na linha marcada. Compile, grave, e o ritmo aparece no FR depois do MODA B. Pra mexer nota por nota, abra na partitura (o <b>partitura.html</b>, na mesma pasta desta página e com esse nome, ou o arquivo aberto no computador: cole o código lá). Aberta daqui, ela também manda pro pedal, e o que você mudar volta pra cá quando fechar.</p>
+    <p class="note" style="margin-top:6px"><b>O código</b> vai no arquivo <b>ritmos_fr.h</b>, que fica ao lado do .ino, na linha marcada. Compile, grave, e o ritmo aparece no FR depois do MODA B. Pra pôr outro instrumento, mudar a divisão do tempo ou ver a partitura, use <b>Abrir na partitura</b> (o <b>partitura.html</b>, na mesma pasta desta página e com esse nome, ou o arquivo aberto no computador: cole o código lá). Aberta daqui, ela também manda pro pedal, e o que você mudar volta pra cá quando fechar.</p>
     <!-- v36.1 — o LOOPER na frente, e o FR só com a v69.0 (ATÉ A v36.0: "Do celular pro pedal (firmware v69.0). TOCAR NO FR põe o pedal no FR...", e depois "MANDAR PRO LOOPER põe o ritmo tocando...") -->
     <p class="note" style="margin-top:6px"><b>Do celular pro pedal</b> (firmware v69 em diante). <b>MANDAR PRO LOOPER</b> põe o ritmo tocando, do 1, como o Sampler, com os 4 slots livres: grave por cima e peça o ritmo de novo pra trazer tudo pra cá. Cada camada guarda 32 notas, então ele ocupa de 1 a 5. Enquanto não há nada gravado por cima, o pé não para a volta: use o ■. No LOOPER ele toca reto (o swing é do FR).</p>
     <p class="note" style="margin-top:6px"><b>TOCAR NO FR</b> aparece com o firmware <b>v69.0</b> e da <b>v70.0</b> em diante: só a v69.1 não tem essa parte. Ele põe o pedal no FR e o ritmo no fim da lista, no Ritmo 1, com os timbres de verdade: comece com o pé, como todo ritmo do FR, use o TAP com som ou o TAP POLI, mude o andamento. Mexeu numa nota? Mande de novo: ele troca na batida seguinte, sem parar. Não vai pra memória do pedal: some ao desligar, e quando você volta pro LOOPER ou pro AT. Gostou, copie o código.</p>
@@ -2755,7 +2780,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v37.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v38.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -6085,7 +6110,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v37.1';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v38.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -8907,7 +8932,7 @@ function ritTemposPalpite(d, u){
 }
 // a leitura + o que ele escolheu ({ um: em tiques, tempos, nome, tap: o timbre da condução, swing }) -> o ritmo
 function ritMontar(u, op){
-  const pt = ritGrade(u, op.um, op.tempos), passos = pt * op.tempos, r = { nome: op.nome || '', tempos: op.tempos, swing: op.swing || 0, linhas: [] };
+  const pt = op.pt || ritGrade(u, op.um, op.tempos), passos = pt * op.tempos, r = { nome: op.nome || '', tempos: op.tempos, swing: op.swing || 0, linhas: [] };
   if (!pt || passos > 4096) return null;
   const st = u.total / passos, por = new Map();
   for (const x of u.notas){
@@ -8981,8 +9006,99 @@ Object.assign(rg, { mandado: null, mexeu: false, daqui: false, swVeio: 0, ordem:
 // o exemplo do botão: uma levada de samba com três camadas, como o pedal mandaria
 const RG_EXEMPLO = ['RV=16 15625 4 1 9', 'RVC0 16 1', 'RVN0000191030181040181', 'RVN00701910801910B0181', 'RVN00C01810F0191', 'RVC1 16 1', 'RVN1000A72020A52040A72', 'RVN1060A52080A720A0A52', 'RVN10C0A720E0A52', 'RVC2 16 1', 'RVN2000964020964040964', 'RVN2060964080964090964', 'RVN20B09640D09640F0964', 'RVC3 32 1', 'RVN3001096041166081096', 'RVN3101096181096', 'RV FIM 0 30'];
 const ritNomeDoTimbre = i => nomeDoNumero(i + 1);
-const rgU = () => ritUnir(rg.d, rg.fora);
-const rgOp = () => ({ um: rg.um, tempos: rg.tempos, nome: rg.nome, tap: rg.tap, swing: rg.swing });
+/* v38.0 — AS NOTAS MUDAM NA GRADE. Saulo: "Não tem como fazer uma forma de poder alterar direto sem a partitura?", "Quero parecido com como fazer na partitura."
+   A leitura do pedal (rg.d) fica como veio: ela é que acerta a bolinha e o 1. O som em que ele mexe sai dela e vira uma LINHA daqui (rg.minhas), com a grade dela:
+   { id, um: onde ela começa, em tiques; st: o passo, em tiques; v: as forças; tam: de quanto em quanto tempo o som se repetia, em tiques; s: o slot, c: a camada (a cor e a ordem) }.
+   As linhas nunca mudam: cada toque troca uma por outra, e o ↶ é só a lista de antes. */
+Object.assign(rg, { minhas: [], passado: [], futuro: [], sel: null, mexe: false, forca: 9, tela: null });
+const ritMmc = (a, b) => a / ritMdc(a, b) * b;
+const rgLinhaTam = l => { const n = l.v.length, q = l.tam / l.st; return Number.isInteger(q) && q > 0 && n % q === 0 && l.v === l.v.slice(0, q).repeat(n / q) ? l.tam : n * l.st; };   // continua se repetindo como antes? Então não cresce
+const rgVivas = () => rg.minhas.filter(l => !rg.fora.has(l.id));
+function rgU(){   // (ATÉ A v37.1) const rgU = () => ritUnir(rg.d, rg.fora);
+  const minhas = rgVivas(); if (!minhas.length) return ritUnir(rg.d, rg.fora);
+  const resto = ritUnir(rg.d, new Set([...rg.fora, ...minhas.map(l => l.id)])), partes = resto.notas.length ? [{ tam: resto.total, notas: resto.notas }] : [];
+  minhas.forEach(l => { const tam = rgLinhaTam(l), q = tam / l.st; partes.push({ tam: tam, notas: [...l.v.slice(0, q)].map((f, k) => ({ t: ritMod(l.um + k * l.st, tam), id: l.id, f: +f || 0, s: l.s, c: l.c })).filter(x => x.f) }); });
+  const total = partes.reduce((a, p) => ritMmc(a, p.tam), 1), notas = [];
+  if (total <= RIT.TIQUES * 4096) for (const p of partes) for (let v = 0; v < total; v += p.tam) for (const x of p.notas) notas.push(v ? Object.assign({}, x, { t: x.t + v }) : x);
+  return { total: total, notas: notas.sort((a, b) => a.t - b.t || a.c - b.c || a.s - b.s) };
+}
+function rgPt(u){   // a grade não muda de tamanho enquanto ele mexe: 0 = a de sempre, a menor em que as notas cabem
+  const l = rgVivas(); if (!l.length) return 0;
+  const st = Math.min(...l.map(x => x.st)), tt = u.total / rg.tempos; return Number.isInteger(tt) && tt % st === 0 && u.notas.every(x => ritMod(x.t - rg.um, st) === 0) ? tt / st : 0;
+}
+const rgOp = u => ({ um: rg.um, tempos: rg.tempos, nome: rg.nome, tap: rg.tap, swing: rg.swing, pt: rgPt(u) });   // v38.0: + pt
+function rgLinhasDaTela(r, n){   // as do ritmo, e as que ele esvaziou: continuam ali, pra poder pôr outra nota
+  const vazias = rgVivas().filter(l => !r.linhas.some(x => x.id === l.id)).map(l => ({ id: l.id, v: '.'.repeat(n), tap: l.id === rg.tap })); return vazias.length ? rgNaOrdem({ linhas: r.linhas.concat(vazias) }).linhas : r.linhas;
+}
+const rgTamDoSom = id => rg.d.cam.filter(c => c.notas.some(x => x.id === id)).reduce((a, c) => ritMmc(a, RIT.TIQUES * c.per / c.div), 1);
+function rgEsquece(){ rg.minhas = []; rg.passado = []; rg.futuro = []; rg.sel = null; rg.mexe = false; }
+function rgCadaLista(fn){ rg.minhas = fn(rg.minhas); rg.passado = rg.passado.map(fn); rg.futuro = rg.futuro.map(fn); }
+function rgTrocaLinhas(l){   // a lista nova na tela; se o ritmo ficou mais curto ou mais comprido, o tempo continua do mesmo tamanho
+  const tt = rg.total / rg.tempos; rg.minhas = l; if (rgU().total !== rg.total) rgAjustaTempos(tt); else { rgRender(); rgAnda(); }
+}
+function rgPoe(id, k, f){   // f = 0 apaga
+  const q = rg.tela, l = q && q.linhas.find(x => x.id === id); if (!l) return;
+  const c = f ? String(f) : '.'; if (l.v[k] === c){ rgBarra(); return; }
+  const velha = rg.minhas.find(x => x.id === id), nota = velha || ritUnir(rg.d).notas.find(x => x.id === id);
+  if (!rg.ordem) rg.ordem = q.linhas.map(x => x.id);
+  rg.passado.push(rg.minhas); if (rg.passado.length > 200) rg.passado.shift(); rg.futuro = [];
+  rgTrocaLinhas(rg.minhas.filter(x => x.id !== id).concat({ id: id, um: rg.um, st: q.st, v: l.v.slice(0, k) + c + l.v.slice(k + 1), tam: velha ? velha.tam : rgTamDoSom(id), s: nota.s, c: nota.c }));
+}
+function rgVoltaUm(de, para){ if (!de.length) return; para.push(rg.minhas); rgTrocaLinhas(de.pop()); }
+const rgSelK = () => { const q = rg.tela, s = rg.sel; if (!q || !s || !q.linhas.some(l => l.id === s.id)) return -1; const k = ritMod(s.t - rg.um, rg.total) / q.st; return Number.isInteger(k) ? k : -1; };   // a coluna da nota escolhida
+function rgEscolhe(id, k){ rg.sel = { id: id, t: ritMod(rg.um + k * rg.tela.st, rg.total) }; }
+function rgToque(id, k){   // os gestos da partitura; com a barra fechada, só uma nota abre: um vazio não põe nada sem querer
+  const l = rg.tela.linhas.find(x => x.id === id), c = l.v[k], s = rg.sel, era = s && s.id === id && rgSelK() === k;
+  if (!rg.mexe){ if (c === '.') return; rg.mexe = true; }
+  if (c === '.'){ rgEscolhe(id, k); rgPoe(id, k, rg.forca); } else if (era){ rg.sel = null; rgPoe(id, k, 0); } else { rgEscolhe(id, k); rgBarra(); }
+  rgVejaSel();
+}
+function rgForca(f){   // o número da barra: muda a nota escolhida, e fica pras próximas
+  const k = rgSelK(); if (f) rg.forca = f;
+  if (k >= 0 && (rg.tela.linhas.find(l => l.id === rg.sel.id).v[k] !== '.' || (f && rg.teclado))) rgPoe(rg.sel.id, k, f); else rgBarra();
+}
+function rgBarra(){   // o que está escolhido, na grade e na barra
+  const q = rg.tela, on = rg.mexe && !!q, k = on ? rgSelK() : -1, l = k >= 0 ? q.linhas.find(x => x.id === rg.sel.id) : null, v = l ? l.v[k] : '.';
+  document.querySelectorAll('#rgGrade i.sel').forEach(e => { e.classList.remove('sel'); e.setAttribute('aria-pressed', 'false'); });
+  if (l){ const e = $('#rgGrade i.c[data-id="' + l.id + '"][data-k="' + k + '"]'); if (e){ e.classList.add('sel'); e.setAttribute('aria-pressed', 'true'); } }
+  $('#rgMexe').hidden = !on; $('#rgGrade').classList.toggle('mexe', on); if (!on) return;
+  $('#rgMexeDiz').textContent = l && v !== '.' ? ritNomeDoTimbre(l.id) + ', força ' + v : 'Toque numa nota, ou num vazio pra pôr uma';
+  document.querySelectorAll('#rgForcas button').forEach(b => { const f = +b.dataset.f; if (f) b.setAttribute('aria-checked', f === (v !== '.' ? +v : rg.forca) ? 'true' : 'false'); else b.disabled = v === '.'; });
+  $('#rgDesfaz').disabled = !rg.passado.length; $('#rgRefaz').disabled = !rg.futuro.length;
+}
+function rgVejaSel(){   // a nota escolhida não fica embaixo da barra, nem do topo da página
+  const e = $('#rgGrade i.sel'), b = $('#rgMexe'); if (!e || b.hidden) return;
+  const r = e.getBoundingClientRect(), baixo = b.getBoundingClientRect().top - 8, topo = $('.topStack').getBoundingClientRect().bottom + 8;
+  if (r.bottom > baixo) window.scrollBy(0, r.bottom - baixo); else if (r.top < topo && r.bottom < baixo) window.scrollBy(0, r.top - topo);
+}
+/* a volta foi lida de novo (o PEDIR O RITMO, com ela tocando): o que ele mudou continua. Onde o pedal mudou aquele som desde a leitura de antes, vale o do pedal.
+   d0: a leitura de antes; andou: quantos tiques a conta do pedal andou desde ela */
+function rgRelida(d0, d, andou){
+  const A = ritUnir(d0), B = ritUnir(d), casas = (u, id, anda) => new Map(u.notas.filter(x => x.id === id).map(x => [ritMod(x.t - anda, u.total), x.f]));
+  rgCadaLista(ls => ls.map(l0 => {
+    const l = Object.assign({}, l0, { um: ritMod(l0.um - andou, l0.v.length * l0.st) }), a = casas(A, l.id, andou), b = casas(B, l.id, 0), T = ritMmc(ritMmc(A.total, B.total), l.v.length * l.st);
+    if (T > RIT.TIQUES * 4096) return l;
+    const ts = new Set(), junta = (m, total) => { for (const t of m.keys()) for (let v = t; v < T; v += total) ts.add(v); }; junta(a, A.total); junta(b, B.total);
+    if (![...ts].some(t => (a.get(t % A.total) || 0) !== (b.get(t % B.total) || 0))) return l;   // o pedal não mexeu neste som
+    if (!b.size) return null;   // ele saiu do pedal
+    [...l.v].forEach((c, k) => { if (c !== '.') for (let v = ritMod(l.um + k * l.st, l.v.length * l.st); v < T; v += l.v.length * l.st) ts.add(v); });
+    let st = ritMdc(T, l.st); for (const t of ts) st = ritMdc(st, t - l.um); const v = new Array(T / st).fill('.'), meu = t => { const k = ritMod(t - l.um, l.v.length * l.st) / l.st; return Number.isInteger(k) && +l.v[k] || 0; };
+    for (const t of ts){ const x = a.get(t % A.total) || 0, y = b.get(t % B.total) || 0, f = x === y ? meu(t) : y; if (f) v[ritMod(t - l.um, T) / st] = String(f); }
+    return Object.assign(l, { st: st, v: v.join(''), tam: d.cam.filter(c => c.notas.some(x => x.id === l.id)).reduce((m, c) => ritMmc(m, RIT.TIQUES * c.per / c.div), 1) });
+  }).filter(Boolean));
+}
+/* o que está na grade foi pro LOOPER, e a leitura nova já é ela, noutra conta: o ↶ e a barra continuam valendo. q: o que foi mandado (o ritmo, e o 1 e o tamanho dele aqui) */
+function rgMostraMandado(q, msg, d){
+  if (!q.daqui){ rgMostra(q.r, q.bpm, msg, d, q.umOk); return; }
+  const ids = new Set([rg.minhas, ...rg.passado, ...rg.futuro].flat().map(l => l.id)), cru = ritUnir(rg.d), antes = { l: rg.minhas, p: rg.passado, f: rg.futuro, sel: rg.sel, mexe: rg.mexe, fora: rg.fora };
+  const inteiras = ls => [...ids].filter(id => !antes.fora.has(id)).map(id => { const l = ls.find(x => x.id === id); if (l) return l;   // o som que nessa hora ainda era o da leitura vira linha também
+    const ns = cru.notas.filter(x => x.id === id); if (!ns.length) return null; const tam = rgTamDoSom(id); let st = tam; for (const x of ns) st = ritMdc(st, x.t - q.um); const v = new Array(tam / st).fill('.'); ns.forEach(x => { const k = ritMod(x.t - q.um, tam) / st; if (v[k] === '.' || +v[k] < x.f) v[k] = String(x.f); });
+    return { id: id, um: q.um, st: st, v: v.join(''), tam: tam, s: ns[0].s, c: ns[0].c }; }).filter(Boolean);
+  const listas = [antes.l, ...antes.p, ...antes.f].map(inteiras); rgMostra(q.r, q.bpm, msg, d, q.umOk);
+  const x = rg.total / q.total, passa = l => Object.assign({}, l, { um: rg.um + (l.um - q.um) * x, st: l.st * x, tam: l.tam * x }), novas = listas.map(ls => ls.map(passa));
+  if (!novas.flat().every(l => Number.isInteger(l.um) && Number.isInteger(l.st) && Number.isInteger(l.tam))){ rg.mexe = antes.mexe; rgBarra(); return; }
+  rg.passado = novas.slice(1, 1 + antes.p.length); rg.futuro = novas.slice(1 + antes.p.length); rg.mexe = antes.mexe; if (antes.sel) rg.sel = { id: antes.sel.id, t: ritMod(rg.um + (antes.sel.t - q.um) * x, rg.total) }; rgTrocaLinhas(novas[0]);
+}
 function rgMsg(t, c){ const e = $('#rgMsg'); e.textContent = t; e.className = 'rgMsg' + (c ? ' ' + c : ''); }
 function rgPedir(){
   if (rg.lendo && rg.quieto){ rg.quieto = false; $('#rgPedir').disabled = true; rgMsg('Lendo o ritmo…'); return; }   // v35.1 — já estava lendo em silêncio (T+/T−): vira o seu pedido (ATÉ A v35.0 o toque se perdia)
@@ -8998,7 +9114,7 @@ function rgManda(){
   clearTimeout(rg.timer); rg.timer = setTimeout(rgFalhou, RG_ESPERA_MS); send('RV?');
 }
 function rgAcabou(t, c){
-  if (rg.mandado && t){ const q = rg.mandado; rg.mandado = null; rg.lendo = rg.quieto = false; clearTimeout(rg.timer); $('#rgPedir').disabled = false; rgMostra(q.r, q.bpm, loopTocando() ? 'O ritmo está no LOOPER, mas a página não leu o relógio dele. Pra bolinha andar, peça o ritmo.' : 'A volta parou. O ritmo continua aqui.', null, q.umOk); return; }   // v36.0 — foi, mas a leitura não veio
+  if (rg.mandado && t){ const q = rg.mandado; rg.mandado = null; rg.lendo = rg.quieto = false; clearTimeout(rg.timer); $('#rgPedir').disabled = false; rgMostraMandado(q, loopTocando() ? 'O ritmo está no LOOPER, mas a página não leu o relógio dele. Pra bolinha andar, peça o ritmo.' : 'A volta parou. O ritmo continua aqui.', null); return; }   // v36.0 — foi, mas a leitura não veio
   rg.lendo = false; clearTimeout(rg.timer); rg.timer = null; $('#rgPedir').disabled = false; if (t && !rg.quieto) rgMsg(t, c); if (t && rg.quieto){ rg.vivo = false; rgAnda(); } rg.quieto = false; }   // v35.1: + quieto = false
 function rgFalhou(){   // parou de chegar, ou faltou uma linha: mais duas tentativas
   if (rx && rg.linhas.length && rg.vezes++ < 2) rgManda();
@@ -9022,7 +9138,7 @@ function rgLinha(line){
   const d = ritLerRV(rg.linhas);
   if (!d) rgFalhou();
   // (ATÉ A v35.0) else if (rg.quieto){ rgAcabou(); rg.d.slot = d.slot; rg.d.ms = d.ms; rg.t0 = performance.now(); rg.quieto = false; rgRender(); }   // só o relógio
-  else if (rg.mandado){ const q = rg.mandado; rg.mandado = null; rgAcabou(); rgMostra(q.r, q.bpm, 'É o que está tocando no LOOPER. Gravou por cima? Peça o ritmo, e a camada nova entra aqui, com o 1 no lugar.', d, q.umOk); }   // v36.0
+  else if (rg.mandado){ const q = rg.mandado; rg.mandado = null; rgAcabou(); rgMostraMandado(q, 'É o que está tocando no LOOPER. Gravou por cima? Peça o ritmo, e a camada nova entra aqui, com o 1 no lugar.', d); }   // v36.0
   else if (rg.quieto){ rgAcabou(); rgNovaConta(d); }   // as notas são as que ele está vendo
   else { rgAcabou(); rgAbrir(d, performance.now(), false); }
   return true;
@@ -9056,6 +9172,7 @@ function rgNovaConta(d){   // a releitura depois do T+/T−: o que está na tela
   if (d.P !== rg.d.P){ rgVoltaParou('A volta mudou: peça o ritmo de novo.'); return; }
   const n = rgVoltasAndadas(d) * d.P;
   rg.d.cam.forEach(c => c.notas.forEach(x => { x.p = ritMod(x.p - n * c.div, c.per); }));
+  rgCadaLista(ls => ls.map(l => Object.assign({}, l, { um: ritMod(l.um - n * RIT.TIQUES, l.v.length * l.st) }))); if (rg.sel) rg.sel.t = ritMod(rg.sel.t - n * RIT.TIQUES, rg.total);   // v38.0 — as linhas daqui andam junto
   rg.um = ritMod(rg.um - n * RIT.TIQUES, rg.total); rg.d.slot = d.slot; rg.d.ms = d.ms; rg.t0 = performance.now(); rg.conta = false; rgRender();
   if (rg.marcar){ if (rg.marcar === 'de novo') rg.aviso = $('#rgMsg').textContent; rg.marcar = false; rgMandaMarca(); }   // 'de novo': só por garantia, sem mudar o recado
 }
@@ -9076,6 +9193,7 @@ function rgAbrir(d, t0, exemplo){
   const mesma = rg.d && rg.vivo && !rg.exemplo && !exemplo && rg.d.P === d.P, tempo = mesma ? rgU().total / rg.tempos : 0;
   const n0 = mesma ? rgVoltasAndadas(d) * d.P : 0;   // v35.1 — quanto a conta do pedal andou desde a leitura de antes
   if (!mesma) rgProtege();   // v36.0 — o que estava na grade e ainda não foi guardado, guarda (ATÉ A v35.1 sumia)
+  if (!mesma) rgEsquece(); else { rgRelida(rg.d, d, n0 * RIT.TIQUES); rg.sel = null; }   // v38.0 — o que ele mudou na grade continua
   if (!mesma){ rg.fora = new Set(); rg.umOk = false; rg.tap = null; rg.swing = rg.swVeio = 0; rg.nome = ''; rg.ordem = null; }
   rg.mexeu = rg.daqui = false;   // v36.0
   rg.d = d; rg.t0 = t0; rg.vivo = true; rg.exemplo = !!exemplo;
@@ -9136,13 +9254,14 @@ function rgRadios(cx, itens, escolhido, escolhe){
     if (x.s){ const s = document.createElement('small'); s.textContent = x.s; b.appendChild(s); } b.onclick = () => escolhe(x.v); cx.appendChild(b); });
 }
 function rgRender(){
-  const u = rgU(), g = $('#rgGrade'), r = rgNaOrdem(ritMontar(u, rgOp()));   // v36.0: + rgNaOrdem
+  const u = rgU(), g = $('#rgGrade'), op = rgOp(u), r = rgNaOrdem(ritMontar(u, op));   // v36.0: + rgNaOrdem
   $('#rgTudo').hidden = false; rg.total = u.total; rg.cels = []; rg.k = -1; g.innerHTML = '';
-  const n = r ? ritPassos(r) : 0, pt = n / rg.tempos;
+  const n = r ? ritPassos(r) || op.pt * rg.tempos : 0, pt = n / rg.tempos;   // v38.0: ele pode ter apagado todas as notas
+  rg.tela = r && n && n <= 1024 ? { linhas: rgLinhasDaTela(r, n), n: n, st: u.total / n } : null;   // v38.0
   if (r && n && n <= 1024){
     // quantos tempos por linha da tela: um divisor dos tempos do ritmo, com casas de pelo menos uns 24 px
     const larg = Math.max(200, g.clientWidth || 320) - 76, cabe = [...Array(rg.tempos).keys()].map(i => i + 1).filter(k => rg.tempos % k === 0 && (k === 1 || larg / (k * pt) >= 24)), porLinha = Math.max(...cabe) * pt;
-    const cor = {}; u.notas.forEach(x => { if (!cor[x.id]) cor[x.id] = RG_COR(x.s); });
+    const cor = {}; u.notas.forEach(x => { if (!cor[x.id]) cor[x.id] = RG_COR(x.s); }); const fila = [...Array(n).keys()].map(k => 'tempo ' + (Math.floor(k / pt) + 1) + (k % pt ? ', passo ' + (k % pt + 1) : ''));
     for (let a = 0; a < n; a += porLinha){
       const bl = document.createElement('div'); bl.className = 'rgBloco'; bl.style.setProperty('--n', porLinha);
       const cab = document.createElement('div'); cab.className = 'rgFila rgCab'; cab.appendChild(document.createElement('span'));
@@ -9151,7 +9270,7 @@ function rgRender(){
         b.setAttribute('aria-label', 'O 1 é aqui: passo ' + (k + 1)); b.onclick = () => rgMarca(rg.um + k * u.total / n); cab.appendChild(b); rg.cels[k] = [b];
       }
       bl.appendChild(cab);
-      r.linhas.forEach(l => {
+      rg.tela.linhas.forEach(l => {   // (ATÉ A v37.1) r.linhas.forEach
         const f = document.createElement('div'); f.className = 'rgFila';
         const nm = document.createElement('button'); nm.type = 'button'; nm.className = 'nome' + (l.tap ? ' tap' : ''); nm.textContent = OLED_CURTOS[l.id] || RIT_IDX[l.id]; nm.title = 'Tirar o ' + ritNomeDoTimbre(l.id) + ' do ritmo';
         nm.onclick = () => { rg.fora.add(l.id); if (rg.tap === l.id) rg.tap = null; rgAjustaTempos(u.total / rg.tempos); };
@@ -9159,6 +9278,7 @@ function rgRender(){
         for (let k = a; k < a + porLinha; k++){
           const c = document.createElement('i'), v = l.v[k]; c.className = 'c' + (k % pt === 0 ? ' t' : '');
           if (v !== '.'){ c.innerHTML = '<b></b><span></span>'; c.style.setProperty('--c', cor[l.id]); c.style.setProperty('--f', (0.3 + 0.7 * v / 9).toFixed(2)); c.lastChild.textContent = v; }
+          c.dataset.id = l.id; c.dataset.k = k; c.setAttribute('role', 'button'); c.setAttribute('aria-pressed', 'false'); c.setAttribute('aria-label', ritNomeDoTimbre(l.id) + ', ' + fila[k] + (v === '.' ? ', vazio' : ', força ' + v));   // v38.0
           f.appendChild(c); rg.cels[k].push(c);
         }
         bl.appendChild(f);
@@ -9167,7 +9287,7 @@ function rgRender(){
     }
   }
   const ts = ritTempos(rg.d, u), t = ts.find(x => x.n === rg.tempos), marca = (id, ok) => $(id).classList.toggle('feita', !!ok);
-  $('#rgSobre').textContent = r ? r.linhas.length + (r.linhas.length === 1 ? ' som, ' : ' sons, ') + n + ' passos em ' + rg.tempos + (rg.tempos === 1 ? ' tempo' : ' tempos') + ' (' + pt + ' por tempo). As cores são as dos slots; o número é a força.' : 'As camadas não fecham numa grade só com estes tempos: escolha outros, ou tire um som.';
+  $('#rgSobre').textContent = r ? r.linhas.length + (r.linhas.length === 1 ? ' som, ' : ' sons, ') + n + ' passos em ' + rg.tempos + (rg.tempos === 1 ? ' tempo' : ' tempos') + ' (' + pt + ' por tempo). As cores são as dos slots; o número é a força. Toque numa nota pra mudar.' : 'As camadas não fecham numa grade só com estes tempos: escolha outros, ou tire um som.';
   $('#rgDicaUm').textContent = rg.umOk ? 'Marcado: a grade começa no 1. Pra mudar, bata de novo, toque noutro número ou use as setas.' : 'A grade está começando no seu primeiro toque da frase, que é só um palpite. Bata na hora do 1, ou toque no número da coluna dele.';
   $('#rgBater').disabled = !rg.vivo; $('#rgUmOk').hidden = rg.umOk; marca('#rgEtUm', rg.umOk);
   rgRadios($('#rgTempos'), ts.map(x => ({ v: x.n, t: String(x.n), s: Math.round(x.bpm) + ' BPM' })), rg.tempos, v => { rg.tempos = v; rgRender(); rgAnda(); rgMandaMarca(); }); marca('#rgEtTempos', !!t);
@@ -9179,11 +9299,12 @@ function rgRender(){
   if (pt === 2 || pt === 4){ if (sw != null && Math.abs(sw) >= 3) sws.push({ v: sw, t: textoSwingAssinado(sw), s: 'como você tocou' }); if (rg.swVeio && rg.swVeio !== sw) sws.push({ v: rg.swVeio, t: textoSwingAssinado(rg.swVeio), s: 'o que ele já tinha' }); }
   const temSw = sws.length > 1; $('#rgEtSwing').hidden = !temSw; if (!sws.some(x => x.v === rg.swing)) rg.swing = temSw ? sws[1].v : 0;
   if (temSw) rgRadios($('#rgSwing'), sws, rg.swing, v => { rg.swing = v; rgRender(); rgAnda(); }); marca('#rgEtSwing', true);
+  if (rg.sel && rgSelK() < 0) rg.sel = null; rgBarra();   // v38.0
   rgPronto(r); rgAnda();
 }
 // tirou ou devolveu um som: o ritmo pode ter ficado mais curto ou mais comprido; o tempo continua do mesmo tamanho
-function rgAjustaTempos(tt){ const u = rgU(), n = u.total / tt, pal = ritTemposPalpite(rg.d, u); rg.tempos = Number.isInteger(n) && n > 0 && n <= RIT.TEMPOS_MAX ? n : pal ? pal.n : 1; rg.um = ritMod(rg.um, u.total); rgRender(); rgMandaMarca(); }
-function rgRitmo(){ return rgNaOrdem(ritMontar(rgU(), rgOp())); }   // v36.0: + rgNaOrdem
+function rgAjustaTempos(tt){ const u = rgU(), n = u.total / tt, pal = ritTemposPalpite(rg.d, u); rg.tempos = Number.isInteger(n) && n > 0 && n <= RIT.TEMPOS_MAX ? n : pal ? pal.n : 1; rgRender(); rgMandaMarca(); }   // v38.0: sem o "rg.um = ritMod(rg.um, u.total)": com um som comprido fora, o 1 perdia a conta, e ele voltava noutro compasso
+function rgRitmo(){ const u = rgU(); return rgNaOrdem(ritMontar(u, rgOp(u))); }   // v36.0: + rgNaOrdem; v38.0: rgOp(u)
 function rgFaltas(r){ const p = r ? ritConferir(r) : ['escolha outro número de tempos']; if (!rg.umOk) p.unshift('diga onde é o 1'); return p; }
 const rgBpm = () => Math.round(60000 / (rg.total / rg.tempos / RIT.TIQUES * rg.d.slot));
 function rgComentario(){ const d = new Date(); return pad(d.getDate(), 2) + '/' + pad(d.getMonth() + 1, 2) + '/' + d.getFullYear() + ' ' + pad(d.getHours(), 2) + ':' + pad(d.getMinutes(), 2) + ', a ' + rgBpm() + (rg.daqui ? ' BPM' : ' BPM no LOOPER') + (rg.d.swing != null && Math.abs(rg.d.swing) >= 3 ? ', swing tocado ' + (rg.d.swing > 0 ? '+' : '') + rg.d.swing + '%' : ''); }
@@ -9313,6 +9434,7 @@ function rpPorque(res, d){
 async function rpMandar(onde, r0, destino, bpm, umOk){
   const FR = destino === 'F', diz = (t, c, x) => rpDiz(Object.assign({ onde: onde, texto: t, classe: c || '', destino: destino }, x || {})), nega = t => { diz(t, 'err'); return false; };
   if (rp.ocupado) return false;
+  const aqui = onde === 'topo' && rg.d ? { um: rg.um, total: rg.total } : null;   // v38.0 — o 1 e o tamanho do que está indo: ele pode mexer enquanto o pedal recebe
   if (!rx) return nega('Sem conexão: conecte a StompBox e mande de novo.');
   if (versaoPedal > 0 && !pedalV69()) return nega('Precisa do firmware v69 no pedal (ele está com o v' + versaoPedalTxt + ').');   // v36.1: v69 (a v69.0 ou a v69.1)
   if (FR && !rpTemFR()) return nega('Tocar no FR é só com o firmware v69.0, ou da v70.0 em diante, no pedal' + (versaoPedalTxt ? ' (ele está com o v' + versaoPedalTxt + ')' : '') + '. Aqui, mande pro LOOPER.');   // v36.1 — quem pede é a partitura v2.0, que mostra os dois
@@ -9342,7 +9464,7 @@ async function rpMandar(onde, r0, destino, bpm, umOk){
     diz('', 'ok', { n: n, bpm: andamento, nome: r.nome, lado: lado || 1, troca: !!lado });   // o texto acompanha o FR (rpTexto)
   } else {
     rp.naVolta = { chave: ritChave(r), exemplo: onde === 'topo' && rg.exemplo };
-    const cam = Math.ceil(n / 32); rg.mandado = { r: Object.assign({}, r, { nome: nome }), bpm: bpm, umOk: umOk };   // antes do recado: o "LOOP=TOCA" pode chegar depois do "RP=OK"
+    const cam = Math.ceil(n / 32); rg.mandado = { r: Object.assign({}, r, { nome: nome }), bpm: bpm, umOk: umOk, daqui: onde === 'topo' && !!aqui, um: aqui && aqui.um, total: aqui && aqui.total };   // antes do recado: o "LOOP=TOCA" pode chegar depois do "RP=OK"
     diz('Tocando no LOOPER, do 1, a ' + andamento + ' BPM: ' + n + (n === 1 ? ' nota, ' : ' notas, ') + cam + (cam === 1 ? ' camada' : ' camadas') + ' das ' + lpMaxCamadas() + '. É o Sampler: os 4 slots estão livres pra gravar por cima.', 'ok', { cam: cam, curto: 'No LOOPER: ' + n + (n === 1 ? ' nota, ' : ' notas, ') + cam + ' das ' + lpMaxCamadas() + ' camadas. Os 4 slots estão livres.' });
     rg.vezes = 0; rg.quieto = true; setTimeout(() => { if (!rg.mandado || rg.lendo) return; if (loopTocando()) rgManda(); else rgAcabou('A volta parou.'); }, 150);
   }
@@ -9369,7 +9491,7 @@ function rpPinta(){
   const r = rp.recado; if (r && r.classe === 'ok' && (r.destino === 'L' ? modoPedal && !loopTocando() && !rg.mandado : modoPedal === '10')) rp.recado = null;   // já não vale: a volta parou, ou o LOOPER pegou a memória de volta
   const a = rpAcao(), q = rp.recado, txt = q ? rpTexto(q) : '';
   document.querySelectorAll('.rgRecado').forEach(cx => {
-    const meu = !!q && cx.dataset.onde === q.onde; cx.hidden = !meu; cx.className = 'rgRecado' + (meu && q.classe ? ' ' + q.classe : '');
+    const barra = cx.dataset.tambem, meu = !!q && (barra || cx.dataset.onde) === q.onde, txt = q ? rpTexto(q, !!barra) : ''; cx.hidden = !meu; cx.className = 'rgRecado' + (meu && q.classe ? ' ' + q.classe : '');
     let t = cx.firstChild; if (!t){ t = document.createElement('span'); cx.appendChild(t); } if (t.textContent !== (meu ? txt : '')) t.textContent = meu ? txt : '';
     let b = cx.querySelector('button'); if (!meu || !a){ if (b) b.remove(); return; } if (!b){ b = document.createElement('button'); b.type = 'button'; cx.appendChild(b); } b.textContent = a.t; b.onclick = a.f;
   });
@@ -9386,6 +9508,7 @@ function rgMostra(r, bpm, msg, d, umOk){
   if (!d){ clearTimeout(rg.releitura); if (rg.lendo) rgAcabou(); }
   rg.fora = new Set(); rg.d = d || rgDeRitmo(r, bpm); rg.t0 = performance.now(); rg.vivo = !!d; rg.daqui = !d; rg.exemplo = rg.mexeu = rg.conta = rg.marcar = false; rg.aviso = '';
   rg.um = rg.d.um * RIT.TIQUES; rg.umOk = umOk !== false; rg.tempos = r.tempos; rg.tap = ritTap(r); rg.nome = r.nome || ''; rg.swing = rg.swVeio = r.swing || 0; rg.ordem = r.linhas.map(l => l.id);
+  rgEsquece();   // v38.0
   $('#rgNome').value = rg.nome; rgRender(); rgMsg(msg, 'ok'); rpPinta();
 }
 // a ordem dos sons é a que ele tinha antes de ir pro LOOPER; o que entrou depois vai pro fim
@@ -9433,6 +9556,21 @@ $('#rgNome').addEventListener('input', e => { const i = e.target, p = i.selectio
 $('#rgCopiar').onclick = async () => { const r = rgRitmo(); if (rgFaltas(r).length) return; const ok = await copiarTexto(ritCodigo(r, rgComentario()), $('#rgCopiar')); rgGuarda(r); if (ok) avisoStatus('Copiado: cole no ritmos_fr.h, na linha marcada', 'on', 5000); };
 $('#rgPartitura').onclick = () => { const r = rgRitmo(); if (!r) return; if (!rgFaltas(r).length) rgGuarda(r); else rgProtege(); if (!r.nome.trim()) r.nome = 'RITMO'; rgAbrePartitura(r, rgComentario()); };   // v36.0: + rgProtege, e leva o andamento (ATÉ A v35.1: if (!r.nome.trim()) r.nome = 'RITMO'; if (!rgFaltas(r).length) rgGuarda(r); rgAbrePartitura(r);)
 $('#rgTocarFR').onclick = () => rgMandarDaGrade('F'); $('#rgMandarLP').onclick = () => rgMandarDaGrade('L');   // v36.0
+/* v38.0 — os toques na grade e na barra */
+$('#rgMexeFR').onclick = () => rgMandarDaGrade('F'); $('#rgMexeLP').onclick = () => rgMandarDaGrade('L');
+$('#rgGrade').addEventListener('click', e => { const c = e.target.closest('i.c[data-k]'); if (c && rg.tela) rgToque(+c.dataset.id, +c.dataset.k); });
+$('#rgDesfaz').onclick = () => rgVoltaUm(rg.passado, rg.futuro); $('#rgRefaz').onclick = () => rgVoltaUm(rg.futuro, rg.passado);
+$('#rgPronto').onclick = () => { rg.mexe = false; rg.sel = null; rgBarra(); };
+for (let i = 1; i <= 10; i++){ const b = document.createElement('button'); b.type = 'button'; if (i < 10){ b.dataset.f = i; b.textContent = i; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', 'Força ' + i); b.onclick = () => rgForca(i); } else { b.id = 'rgApaga'; b.textContent = '✕'; b.setAttribute('aria-label', 'Apagar a nota escolhida'); b.onclick = () => rgForca(0); } $('#rgForcas').appendChild(b); }
+document.addEventListener('keydown', e => {   // no computador, as teclas da partitura
+  if (!rg.mexe || !rg.tela || e.defaultPrevented || part.quadro || !$('#rgGrade').offsetParent || e.target.closest('input,select,textarea,dialog,#abas')) return;
+  const q = rg.tela, z = (e.ctrlKey || e.metaKey) && e.key.toLowerCase(), k = rgSelK(), setas = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+  if (z === 'z' || z === 'y'){ e.preventDefault(); if (z === 'y' || e.shiftKey) rgVoltaUm(rg.futuro, rg.passado); else rgVoltaUm(rg.passado, rg.futuro); return; }
+  if (z || e.altKey) return;
+  if (setas){ e.preventDefault(); const l = k < 0 ? 0 : ritMod(q.linhas.findIndex(x => x.id === rg.sel.id) + setas[0], q.linhas.length); rgEscolhe(q.linhas[l].id, k < 0 ? 0 : ritMod(k + setas[1], q.n)); rgBarra(); rgVejaSel(); }
+  else if (/^[1-9]$/.test(e.key)){ rg.teclado = true; rgForca(+e.key); rg.teclado = false; }
+  else if (['Delete', 'Backspace', '0', '.'].includes(e.key) && k >= 0){ e.preventDefault(); rgForca(0); }
+});
 $('#rgEnviar').onclick = () => { const r = rgRitmo(); if (rgFaltas(r).length) return; rgGuarda(r); navigator.share({ title: r.nome, text: ritCodigo(r, rgComentario()) }).catch(() => {}); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) rgAnda(); });
 window.addEventListener('storage', e => { if (e.key === CHAVE_RITMOS) rgRenderLista(); });   // a partitura, aberta noutra aba, guardou
