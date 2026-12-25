@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v35.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v36.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -67,6 +67,13 @@
  6 algarismos cada (o passo, 2; o timbre pela identidade, 2; a força de 1 a 9; o slot, 6 = o Sampler) e "RV FIM ms notas" (há quanto
  tempo foi o passo 0). "RV MUDOU": pedir de novo (na v68.1, também se um T+/T− veio no meio); "ERR RV?": não há volta. "RVM=a b c": o 1 cai em a, um tempo tem b (em 1/48 de
  passo) e o ritmo tem c tempos: o click da volta bate neles, com o agudo no 1 ("RVM=OK").
+ Na v69.0 a página também MANDA um ritmo, pro FR ou pro LOOPER: "RP=F 16 4 4 0 2" (os passos; quantos sons; os tempos; o swing; qual dos sons é
+ a condução, contando de 0) ou "RP=L 16 4 4 117188" (os passos; os sons; os tempos; quanto dura um passo, em milésimos de ms); "RPT00090F0C" (os
+ timbres, em hexadecimal, 2 algarismos cada, pela identidade); "RPN NOME" (só no FR); "RPG000" + até 24 forças (a grade a partir da casa 000, em
+ hexadecimal: passo por passo, a força de cada som, 0 = silêncio) e "RP FIM". A resposta é uma só, no fim: "RP=OK 7" (no FR, o número dele no
+ "RF1="; no LOOPER, quantas notas), "ERR RP FALTA" (perdeu alguma linha: a página manda tudo de novo), "ERR RP MODO", "ERR RP CHEIO" (mais de 160
+ notas) ou "ERR RP DADOS". O do FR entra no fim da lista do "RL?" e não vai pra flash: some ao desligar, ou quando o AT ou o LOOPER entram (o pedal
+ manda a lista de novo). O do LOOPER entra como o Sampler. E o "RV FIM" pode trazer o tempo negativo: o passo 0 ainda está por vir.
  Firmware anterior à
  v34 ignora o M0 e o Vnn; o "s00", nele, ainda é o antigo "volta um timbre" — a página mostra o
  que o pedal responder.
@@ -76,7 +83,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v35.1_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v36.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -1465,11 +1472,37 @@ section.consoleCx .body{padding:11px}
 #rgNome{width:100%;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--campoBorda);background:var(--campoFundo);color:var(--ink);font-size:17px;font-weight:700;text-transform:uppercase}
 .rgCod{margin:12px 0 9px;padding:10px 11px;border-radius:10px;background:var(--logFundo);border:1px solid var(--logBorda);color:var(--logEnvio);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
 .rgFalta{margin:12px 0 9px;font-size:13px;line-height:1.4;color:var(--amber)}
-.rgGuardado{display:flex;align-items:center;gap:7px;padding:9px 0;border-top:1px solid var(--line)}
-.rgGuardado div{flex:1;min-width:0}
+/* v36.0 — em duas linhas: o ritmo, e o que dá pra fazer com ele (ATÉ A v35.1: .rgGuardado{display:flex;align-items:center;gap:7px;...} e .rgGuardado div{flex:1;min-width:0}) */
+.rgGuardado{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 7px;padding:9px 0 11px;border-top:1px solid var(--line)}
+.rgGuardado .rgAcoes{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.24fr) minmax(0,.96fr) minmax(0,1.12fr);gap:6px}
+.rgGuardado .rgRecado{grid-column:1/-1;margin:1px 0 0}
+.rgGuardado .rgAcoes button{padding:0 2px;white-space:nowrap;letter-spacing:-.01em}
+@media(max-width:374px){.rgGuardado .rgAcoes{gap:4px}.rgGuardado .rgAcoes button{font-size:12px;letter-spacing:-.02em}}
+.rgBox .rgBts button[data-rp],.rgBox .rgAcoes button[data-rp]{border-color:var(--green)}
+#rgEtMandar .rgBts button{padding:0 3px;letter-spacing:-.02em}
+.rgBox button[data-rp]:disabled{opacity:.42}
+.rgTit.livre::before{display:none}
+.rgRecado{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0 0;font-size:13px;line-height:1.42;color:var(--dim)}
+.rgRecado[hidden]{display:none}
+.rgRecado.err{color:var(--amber)}.rgRecado.ok{color:var(--ink)}
+.rgRecado span{flex:1 1 210px;min-width:0}
+.rgBox .rgRecado button,.rgGuardado .rgRecado button:not(.abre){flex:none;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--green);background:var(--green);color:#0c1116;font-size:14px;font-weight:700}
+/* v36.0 — a partitura por cima da página: o Bluetooth continua ligado aqui embaixo */
+.partTela{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:#101216;color:#eef0f3}
+.partTela[hidden]{display:none}
+.partBarra{flex:none;display:flex;align-items:center;gap:10px;padding:5px max(12px,env(safe-area-inset-right,0px)) 5px max(8px,env(safe-area-inset-left,0px));background:#191c22;border-bottom:1px solid #333944}
+.partBarra[hidden]{display:none}   /* a v2.0 da partitura tem o Voltar dela: uma barra só */
+.partBarra button{min-height:40px;padding:0 14px 0 10px;border-radius:10px;border:1px solid #333944;background:#22262e;color:#eef0f3;font-size:14px;font-weight:600}
+.partBarra b{flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.partNota{flex:none;margin:0;padding:9px 14px;font-size:13px;line-height:1.4;background:#2b2415;color:#ffb84d}
+.partNota[hidden]{display:none}
+.partQuadro{flex:1;min-height:0;position:relative}
+.partQuadro iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#101216}
+html.comPart,html.comPart body{overflow:hidden}
+.rgGuardado .abre{min-width:0;padding:2px 0;border:0;background:transparent;text-align:left}   /* v36.0 */
 .rgGuardado b{display:block;font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rgGuardado small{display:block;font-size:12px;color:var(--dim)}
-.rgGuardado button{flex:none;min-height:40px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--ctrlFundo);color:var(--ink);font-size:13px;font-weight:600}
+.rgGuardado button:not(.abre){flex:none;min-height:40px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--ctrlFundo);color:var(--ink);font-size:13px;font-weight:600}
 .rgGuardado button.x{min-width:40px;color:var(--dim)}
 .rgGuardado button.x.certeza{background:var(--red);border-color:var(--red);color:#0c1116}
 
@@ -2408,7 +2441,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <p class="note" style="margin-top:6px">AT E LOOPER (firmware v46; MUTE como tempo + hold na v49): a posição AT tem dois loopers — o AT, de uma camada, e o LOOPER, com camadas; o SHIFT troca entre os dois e o pedal guarda a escolha. Nos dois você toca a levada no pedal; quando o LED verde acender, segure o último toque e a máquina assume a volta. Com o firmware v50, se a levada tocada no AT ou no LOOPER for um dos ritmos do FR (<b>Vaneira</b> e <b>Samba</b> num timbre de bumbo — CAJON B, BUMBO 24, 22, 20, 808 ou FSA; até o firmware v51.2, em qualquer timbre —, <b>Forró</b> só no triângulo, <b>Moda</b> com os blocos e <b>Moda B</b> com os blocos e um bumbo nos dois tempos), o pedal reconhece sozinho e aplica os <b>acentos e o Swing</b>; desde a v51.2, por cima da força que você tocou (o volume do smart e a dinâmica do pad ficam), e dá pra desligar no Andamento, em <b>Ritmo no AT/LOOPER</b>. E desde a v49, um pedal em <b>00 MUTE</b> conta tempo em silêncio (vira um Tap Tempo ao vivo na tela sem mudar de modo) e serve de pedal de <b>hold</b> pra quem está tocando o PAD (tanto pra largar uma frase tocada só no PAD quanto pra lançar uma grade silenciosa e gravar camadas de PAD por cima). Com a volta tocando, o slot que está nela PARA tudo (aqui o ▶ dele vira ■) e os outros tocam por cima, como o pad. No LOOPER, o que você toca por cima vira uma CAMADA: quando o verde acender de novo, segure o último toque (ou um pedal MUTE livre), ou o shift por meio segundo, ou toque em GRAVAR CAMADA — até 4 camadas por cima da volta, 5 no total (até o firmware v67.1, 3 por cima, 4 no total). O T+ e o T− mudam o andamento de tudo junto; o "Tnnn" não vale no looper. CALAR UM SLOT (firmware v63): com a volta tocando, no LOOPER e no AT, o botão de troca de timbre de um slot que está na volta (no pedal) e o + e o − dele (aqui) calam aquele slot — as notas dele somem da volta e das camadas e o resto segue — e outro toque traz de volta, no tempo. No OLED a bolinha do REC fica vazada; aqui, o cartão diz CALADO. Desde o firmware v63.2 a pisada no slot calado não para mais a volta: no LOOPER, o que você tocar nele vira uma camada nova, que troca o que estava calado; no AT, ele toca ao vivo. A pisada num slot que está tocando na volta para tudo, e parar descala. Com o ONE ligado, os botões do pedal escolhem o slot do pedal 1: aí o calar fica por aqui.</p>
   <p class="note" style="margin-top:6px">O SAMPLER NA VOLTA (firmware v67): na tela do Sampler, no AT e no LP, a chave <b>GRAVA NA VOLTA</b> faz o que você toca ali contar pra volta, como um sexto slot. Na primeira volta, toque junto com os pedais: eles mandam no tempo, e o Sampler se encaixa na batida mais próxima (o toque do celular chega um pouco atrasado). Com o verde aceso, segure o último toque, no pedal ou no próprio timbre. No LP, com a volta tocando, repita igual até ficar verde e segure o timbre ou toque em GRAVAR CAMADA; vale até com os 4 slots na volta. <b>CALAR</b> deixa mudos todos os sons do Sampler; tocar de novo calado, até ficar verde, troca o que estava gravado. O ■ embaixo do Sampler para tudo. Com a chave ligada, segurar um timbre é o hold da volta; desligada, abre o volume dele e o toque é só um efeito solto.</p>
   <p class="note" style="margin-top:6px">O VERDE-LIMÃO E O LED: quando o pedal entende a levada, os disparos de quem está nela ficam em verde-limão (firmware v67): segure um deles, na última nota. No desenho da StompBox, o LED fica verde quando ela entendeu, vermelho enquanto a volta ou o ritmo toca, e pisca azul nos seus toques; juntas, as cores se misturam, como no pedal.</p>
-  <p class="note" style="margin-top:6px">FR (firmware v59): o ritmo de cada pedal é escolhido, como num teclado arranjador. Os cartões são os botões do pedal: Ritmo 1 e Ritmo 2 (a grade vira a lista dos ritmos: RETO, VANEIRA, SAMBA, FORRO, FORRO 2, MODA e MODA B; no firmware v68.0, depois deles, os seus, do ritmos_fr.h) e Timbre 1 e Timbre 2. O timbre vem com o ritmo (VANEIRA = CAJON B, SAMBA = BUMBO 24, FORRO = TRI ABERTO, FORRO 2 = TRI ABAFADO, MODA = BLOCO L, MODA B = BLOCO H, RETO = COWBELL); só no RETO dá pra escolher outro, que toca reto. No pedal: botão 1 e 2 = o ritmo (o SHIFT volta), segurar o 1 por 1 s = TAP SOM / TAP MUDO, botão 3 e 4 = o timbre. Ao ligar sem cena: VANEIRA no pedal 1 e FORRO no pedal 2. A cena guarda os ritmos.</p>
+  <p class="note" style="margin-top:6px">FR (firmware v59): o ritmo de cada pedal é escolhido, como num teclado arranjador. Os cartões são os botões do pedal: Ritmo 1 e Ritmo 2 (a grade vira a lista dos ritmos: RETO, VANEIRA, SAMBA, FORRO, FORRO 2, MODA e MODA B; no firmware v68.0, depois deles, os seus, do ritmos_fr.h; no v69.0, por último, o que você mandar da Gravação de ritmos) e Timbre 1 e Timbre 2. O timbre vem com o ritmo (VANEIRA = CAJON B, SAMBA = BUMBO 24, FORRO = TRI ABERTO, FORRO 2 = TRI ABAFADO, MODA = BLOCO L, MODA B = BLOCO H, RETO = COWBELL); só no RETO dá pra escolher outro, que toca reto. No pedal: botão 1 e 2 = o ritmo (o SHIFT volta), segurar o 1 por 1 s = TAP SOM / TAP MUDO, botão 3 e 4 = o timbre. Ao ligar sem cena: VANEIRA no pedal 1 e FORRO no pedal 2. A cena guarda os ritmos.</p>
 </details></div>
 </section>
 
@@ -2440,6 +2473,11 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
       <p class="rgTit">Swing do ritmo</p>
       <div class="rgBts" id="rgSwing" role="radiogroup" aria-label="Swing do ritmo"></div>
     </div>
+    <div class="rgEtapa" id="rgEtMandar">   <!-- v36.0 — a via de volta (firmware v69.0) -->
+      <p class="rgTit livre">Ouvir no pedal, sem pôr no código</p>
+      <div class="rgBts"><button type="button" class="cheio" id="rgTocarFR" data-rp="F">TOCAR NO FR</button><button type="button" class="cheio" id="rgMandarLP" data-rp="L">MANDAR PRO LOOPER</button></div>
+      <div class="rgRecado" data-onde="topo" role="status" hidden></div>
+    </div>
     <div class="rgEtapa" id="rgEtNome">
       <p class="rgTit"><label for="rgNome">Nome no FR</label></p>
       <input type="text" id="rgNome" maxlength="10" placeholder="ex.: SAMBA 2" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -2453,8 +2491,10 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <p class="note" style="margin-top:8px">Precisa do firmware v68.0. Toque a levada no LOOPER (ou no AT): a volta, as camadas e o Sampler vão todos. Com ela tocando, <b>PEDIR O RITMO</b>: o pedal manda as notas e a página monta a grade, uma linha por som e um número por nota (a força, de 1 a 9). O que estiver calado não vem.</p>
     <p class="note" style="margin-top:6px"><b>O 1.</b> O pedal não sabe onde é o 1: ele só sabe onde você começou a frase, e a grade abre por aí. Escute e toque em <b>BATER NO 1</b> na hora dele, ou toque no número da coluna; as setas acertam um passo. Depois disso o click do pedal, no canal L, bate nos tempos, com o agudo no 1: se estiver fora, você ouve.</p>
     <p class="note" style="margin-top:6px"><b>Os tempos</b> dizem a que velocidade o seu pé bate no FR. <b>A condução</b> é você quem escolhe: costuma ser o som que toca em todas as divisões, como o chimbal. Pra tirar um som do ritmo, toque no nome dele na grade.</p>
-    <p class="note" style="margin-top:6px"><b>O código</b> vai no arquivo <b>ritmos_fr.h</b>, que fica ao lado do .ino, na linha marcada. Compile, grave, e o ritmo aparece no FR depois do MODA B. Pra mexer nota por nota, abra na partitura (o <b>partitura.html</b>, na mesma pasta desta página e com esse nome, ou o arquivo aberto no computador: cole o código lá).</p>
-    <p class="note" style="margin-top:6px">O que você copia ou abre na partitura fica guardado neste celular, com a data; nada é trocado por cima. Vai no arquivo de backup.</p>
+    <p class="note" style="margin-top:6px"><b>O código</b> vai no arquivo <b>ritmos_fr.h</b>, que fica ao lado do .ino, na linha marcada. Compile, grave, e o ritmo aparece no FR depois do MODA B. Pra mexer nota por nota, abra na partitura (o <b>partitura.html</b>, na mesma pasta desta página e com esse nome, ou o arquivo aberto no computador: cole o código lá). Aberta daqui, ela tem os mesmos dois botões, e o que você mudar volta pra cá quando fechar.</p>
+    <p class="note" style="margin-top:6px"><b>Do celular pro pedal</b> (firmware v69.0). <b>TOCAR NO FR</b> põe o pedal no FR e o ritmo no fim da lista, no Ritmo 1, com os timbres de verdade: comece com o pé, como todo ritmo do FR, use o TAP com som, mude o andamento. Mexeu numa nota? Mande de novo: ele troca na batida seguinte, sem parar. Não vai pra memória do pedal: some ao desligar, e quando você volta pro LOOPER ou pro AT. Gostou, copie o código.</p>
+    <p class="note" style="margin-top:6px"><b>MANDAR PRO LOOPER</b> põe o ritmo tocando, do 1, como o Sampler, com os 4 slots livres: grave por cima e peça o ritmo de novo pra trazer tudo pra cá. Cada camada guarda 32 notas, então ele ocupa de 1 a 5. Enquanto não há nada gravado por cima, o pé não para a volta: use o ■. No LOOPER ele toca reto (o swing é do FR).</p>
+    <p class="note" style="margin-top:6px">O que você manda, copia ou abre na partitura fica guardado neste celular, com a data; nada é trocado por cima. Toque no nome de um guardado pra trazer ele pra grade. Vai no arquivo de backup.</p>   <!-- v36.0 (ATÉ A v35.1: "O que você copia ou abre na partitura fica guardado...") -->
   </details></div>
 </section>
 
@@ -2506,7 +2546,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   </div>
 </section>
 
-<!-- v32.3 — O MAPA DE PINOS: a placa vista de cima, ou a lista por função. Os dados estão no JavaScript (PINOS), conferidos com os #define do firmware v68.1 -->
+<!-- v32.3 — O MAPA DE PINOS: a placa vista de cima, ou a lista por função. Os dados estão no JavaScript (PINOS), conferidos com os #define do firmware v69.0 -->
 <h2 data-rec="pinos">Mapa de pinos</h2>
 <section class="box pinosBox" id="pinosBox">
   <div class="pnTopo"><span class="pnVista" id="pnVista" role="radiogroup" aria-label="Como mostrar os pinos"><button type="button" role="radio" data-vista="placa" aria-checked="true">Na placa</button><button type="button" role="radio" data-vista="lista" aria-checked="false">Por função</button></span></div>
@@ -2517,7 +2557,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   </div>
   <div class="pnLista" id="pnLista" hidden></div>
   <div class="pnDet vazio" id="pnDet" aria-live="polite"></div>
-  <p class="note">Placa vista de cima, com a antena pra cima e as USB embaixo. A posição é a da DevKitC-1 de 44 pinos: numa placa de outra marca, siga o número escrito nela. Ponto laranja: pino em uso com um cuidado. Conferido com o firmware v68.1.</p>
+  <p class="note">Placa vista de cima, com a antena pra cima e as USB embaixo. A posição é a da DevKitC-1 de 44 pinos: numa placa de outra marca, siga o número escrito nela. Ponto laranja: pino em uso com um cuidado. Conferido com o firmware v69.0.</p>
 </section>
 
 <h2 data-rec="cena">Cena</h2>
@@ -2699,7 +2739,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v35.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1)</p>
+    <p class="note versaoNota">StompBox Remote v36.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69)</p>
   </div>
 </section>
 
@@ -2884,6 +2924,12 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   </div>
 </div>
 
+<!-- v36.0 — a partitura por cima da página (partAbrir): o Bluetooth é desta página, então ela não pode sair da frente -->
+<div class="partTela" id="partTela" role="dialog" aria-label="Partitura" hidden>
+  <div class="partBarra" id="partBarra"><button type="button" id="partFecha">◀ Voltar</button><b>Partitura</b></div>
+  <p class="partNota" id="partNota" role="status" hidden></p>
+  <div class="partQuadro" id="partQuadro"></div>
+</div>
 <div class="simDoca" id="simDoca" hidden></div>
 <!-- v32.0 — AS ABAS: as mesmas seções de sempre, repartidas em cinco (o JavaScript diz quais em cada uma: ABAS) -->
 <nav class="abas" id="abas" role="tablist" aria-label="Partes da página">
@@ -3703,6 +3749,7 @@ function onDrop(){
   zerarSwingConexao();   // v14.0
   zerarLooperConexao();  // v10.0
   rgVoltaParou('Sem conexão. O ritmo que você pediu continua aqui.');   // v35.0
+  rpCaiu();   // v36.0
   agendarVisor();   // v5.0 — sem o "BT" na barra
   $('#btnConn').textContent = 'Conectar';
   limparPendentes();   // v3.14 — sem conexão, nenhum pedido vai ser confirmado
@@ -3745,6 +3792,7 @@ function disconnect(){
   zerarSwingConexao();   // v14.0
   zerarLooperConexao();  // v10.0
   rgVoltaParou('Sem conexão. O ritmo que você pediu continua aqui.');   // v35.0
+  rpCaiu();   // v36.0
   limparPendentes();   // v3.14
   encerrarEsperas();   // v31.1
   $('#btnConn').textContent = 'Conectar';
@@ -3843,6 +3891,7 @@ function handleLine(line){
   if (linhaDosPresets(line)) return;
   if (linhaDaCalib(line)) return;
   if (rgLinha(line)) return;                 // v35.0 — a gravação de ritmos (RV, RVM e RL)
+  if (rpLinha(line)) return;                 // v36.0 — a resposta do ritmo que a página mandou (RP)
   if ((m = line.match(/^BPM=(\d+)/))) rgAndamento(+m[1]);   // v35.0; v35.1: com o número
   // v9.0 (firmware v42) — o preset é recusado com o automático (AT) tocando
   if ((m = line.match(/^ERR\s+P(\d+)\s+AT/i))){
@@ -3987,7 +4036,8 @@ function handleLine(line){
     return;
   }
   if ((m = line.match(/^LUZ=([01])([01])$/))){
-    luzPedal.verde = m[1] === '1'; luzPedal.toca = m[2] === '1';
+    if (luzPedal.toca && m[2] === '0') rp.comecou = 0;   // v36.0 — parou: o próximo começo pode ser do pé
+    luzPedal.verde = m[1] === '1'; luzPedal.toca = m[2] === '1'; rpPinta();
     if (modoPedal === '01' || modoPedal === '11'){   // o visor acompanha também o que o pé fez: largou, parou (o andamento zera)
       visor.rodando = luzPedal.toca;
       if (!luzPedal.toca && !luzPedal.verde) visorZerarBpm();
@@ -4006,16 +4056,19 @@ function handleLine(line){
   // v11.0 — "LOOP=..." (firmware v46): a volta e as camadas (na entrada do modo, no E? e a cada mudança)
   if ((m = line.match(/^LOOP=(OUVE|TOCA) C(\d) S([01]{4}) V([01])$/))){
     const ritmoAnt = loop ? loop.ritmo : null;
-    const tocavaAntes = !!(loop && loop.toca), camadasAntes = loop ? loop.camadas : 0;   // v34.0
+    const tocavaAntes = !!(loop && loop.toca), camadasAntes = loop ? loop.camadas : 0, verdeAntes = !!(loop && loop.verde);   // v34.0; v36.0: + verdeAntes
     loop = { toca: m[1] === 'TOCA', camadas: +m[2], slots: m[3].split('').map(x => x === '1'), verde: m[4] === '1', ritmo: (m[1] === 'TOCA' || m[4] === '1') ? ritmoAnt : null };
     // v11.2 — parado e sem o verde: o visor perde o BPM, como no pedal. Com o verde aceso (V1) ele fica: o
     // firmware v46.2 mostra o BPM que entendeu, e manda a linha "BPM=" logo antes desta.
     if (!loop.toca) loopCalados = [false, false, false, false];   // v30.0 — parou: ninguém calado
     if (!loop.toca) loopSampler = { volta: false, calado: false };   // v34.0 — nem o sampler (a "LPA=" vem logo depois, se ele estiver)
     if (!loop.verde) loopEntendeu = loopEntendeu.map(() => false);   // v34.0 — sem o verde, ninguém (a "LPE=" vem logo depois)
+    if (loop.toca && tocavaAntes && (loop.camadas !== camadasAntes || (verdeAntes && !loop.verde))){ rg.mexeu = true; rp.naVolta = null; }   // v36.0 — pode ter camada nova que a página não leu
+    if (!loop.toca) rp.naVolta = null;   // v36.0
     if (!loop.toca) rgVoltaParou('A volta parou. O ritmo que você pediu continua aqui.');   // v35.0
     else if (loop.camadas !== camadasAntes && tocavaAntes && rg.vivo && !rg.exemplo && !rg.lendo) rgMsg('A volta ganhou uma camada: peça de novo pra ela entrar no ritmo. O que você já marcou continua.');
     if (loop.toca !== tocavaAntes || loop.camadas !== camadasAntes) samplerSoltar();   // v34.0 — o hold já fez o que tinha de fazer
+    rpPinta();   // v36.0
     if (!loop.toca && !loop.verde) visorZerarBpm();
     if (visor.bpmOuvindo && !loop.toca && loop.verde) visor.bpmAoVivo = true;   // o BPM ouvindo era o do verde: é a v46.2
     visor.bpmOuvindo = false;
@@ -4043,7 +4096,7 @@ function handleLine(line){
     modoExtra = line.replace(/^C[01][01]\s*/, '').replace(/^[A-Z]{2}\s*/, '').trim();
     modoPedido = null; clearTimeout(modoTimer); modoTimer = null;
     clearTimeout(submodoTimer); submodoTimer = null;   // v4.6 — o "S+"/"S-" foi respondido
-    renderModo(); renderBarraStatus();
+    renderModo(); renderBarraStatus(); rpPinta();   // v36.0: + rpPinta
     renderSlots(); renderGrid();   // v4.6 — cada modo com os slots que o pedal usa (chama o renderMaisMenos)
     recolherNoMN();                // v4.7 — no MN, os balões de timbre se recolhem
     return;
@@ -4103,7 +4156,7 @@ function handleLine(line){
     ritmoFR[lado] = (r >= 0 && r < RITMOS_FR.length) ? r : null;
     const pr = pendRitmo[lado];
     if (pr && (pr.r == null || pr.r === r)) resolverPendRitmo(lado);
-    renderSlots(); renderGrid(); renderFire();
+    renderSlots(); renderGrid(); renderFire(); rpPinta();   // v36.0: + rpPinta
     return;
   }
   // T3=12 BLOCO L
@@ -6013,7 +6066,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v35.1';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v36.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -6362,7 +6415,10 @@ function traduzirResposta(l){
     if ((m = l.match(/^RV=(\d+) (\d+) (\d+) (\d+) (-?\d+)$/))) return R('A volta tem ' + plural(m[1], 'passo', 'passos') + ' de ' + String((+m[2] / 100).toFixed(1)).replace('.', ',') + ' ms. A frase começou no passo ' + (+m[3] + 1) + (+m[4] > 1 ? '; a semicolcheia dos pedais tem ' + m[4] + ' passos' : '') + '. Swing tocado: ' + (+m[5] === 99 ? 'sem medida' : m[5] + '%') + '.');
     if ((m = l.match(/^RVC(\d) (\d+) (\d+)$/))) return R((m[1] === '0' ? 'A primeira volta' : 'A camada ' + (+m[1] + 1)) + ': ' + plural(m[2], 'passo', 'passos') + (+m[3] > 1 ? ', cada um ' + ({ 2: 'metade', 3: 'um terço', 4: 'um quarto' }[m[3]] || '1/' + m[3]) + ' do passo da volta' : '') + '.');
     if ((m = l.match(/^RVN(\d)((?:[0-9A-F]{6}){1,3})$/))) return R(m[2].match(/.{6}/g).map(h => 'passo ' + (parseInt(h.slice(0, 2), 16) + 1) + ', ' + (OLED_NOMES[parseInt(h.slice(2, 4), 16)] || '?') + ', força ' + parseInt(h[4], 16) + (h[5] === '6' ? ', no Sampler' : ', no slot ' + h[5])).join('; ') + '.');
-    if ((m = l.match(/^RV FIM (\d+) (\d+)$/))) return R('Fim: ' + plural(m[2], 'nota', 'notas') + '. A volta começou há ' + (+m[1] / 1000).toFixed(1).replace('.', ',') + ' s.', 'ok');
+    if ((m = l.match(/^RV FIM (-?\d+) (\d+)$/))) return R('Fim: ' + plural(m[2], 'nota', 'notas') + '. A volta ' + (+m[1] < 0 ? 'começa daqui a ' : 'começou há ') + (Math.abs(+m[1]) / 1000).toFixed(1).replace('.', ',') + ' s.', 'ok');   // v36.0: + negativo
+    // v36.0 (firmware v69.0) — a página mandando um ritmo
+    if ((m = l.match(/^RP=OK (\d+)$/))) return R(modoPedal === '10' ? 'O LOOPER recebeu o ritmo: ' + plural(m[1], 'nota', 'notas') + ', e já está tocando.' : 'O FR recebeu o ritmo: ele é o número ' + m[1] + ' da lista.', 'ok');
+    if ((m = l.match(/^ERR RP (FALTA|MODO|CHEIO|DADOS)$/))) return R({ FALTA: 'O ritmo não chegou inteiro.', MODO: 'O ritmo não entrou: o pedal está em outro modo.', CHEIO: 'O ritmo não coube: passa de 160 notas.', DADOS: 'O pedal não aceitou os números do ritmo.' }[m[1]], 'atencao');
     if (l === 'RV MUDOU') return R('A volta mudou enquanto o pedal mandava: peça de novo.', 'atencao');
     if (l === 'ERR RV?') return R('Não há volta tocando no LOOPER nem no AT.', 'atencao');
     if ((m = l.match(/^LPE=([01]{7})$/))){
@@ -7895,8 +7951,11 @@ const offLinhaT = (s, i) => 'T' + s + '=' + pad(offNumero(i), 2) + ' ' + offNome
 const offVolGeral = p => p.nivel === 0 ? 'VOL GERAL 0/16 MUTE' : 'VOL GERAL ' + p.nivel + '/16 ' + (p.nivel - 16) + 'dB';
 const offVolTimbre = (i, v) => 'VOL ' + pad(i + 1, 2) + ' ' + offNome(i) + '=' + v;
 // v23.0 — como o firmware v59.0: "RF1=1 VANEIRA", e escolher o ritmo traz o timbre dele
-const offLinhaRF = (p, lado) => 'RF' + lado + '=' + p.ritmoFR[lado - 1] + ' ' + RITMOS_FR[p.ritmoFR[lado - 1]];
-function offAplicarRitmo(p, lado, r){ p.ritmoFR[lado - 1] = r; p[lado === 2 ? 'metro2' : 'metro'] = RITMO_FR_TIMBRE_ID[r]; }
+const offLinhaRF = (p, lado) => 'RF' + lado + '=' + p.ritmoFR[lado - 1] + ' ' + (p.ritmoFR[lado - 1] === OFF_RITMO_DA_PAGINA ? p.pagina.nome : RITMOS_FR[p.ritmoFR[lado - 1]]);   // v36.0: + o que a página mandou
+function offAplicarRitmo(p, lado, r){
+  if (r === OFF_RITMO_DA_PAGINA && p.ritmoFR[lado - 1] !== r) (p.ritmoAntes = p.ritmoAntes || [0, 0])[lado - 1] = p.ritmoFR[lado - 1];   // v36.0 — o da página é passageiro
+  p.ritmoFR[lado - 1] = r; p[lado === 2 ? 'metro2' : 'metro'] = r === OFF_RITMO_DA_PAGINA ? p.pagina.timbre : RITMO_FR_TIMBRE_ID[r];   // v36.0: + o da página
+}
 function offLinhaModo(p){
   const extra = p.modo === '01' ? OFF_ROTA[p.rota] : (p.modo === '11' ? (p.tapSom ? 'TAP SOM' : 'TAP MUDO') : '');
   return 'C' + p.modo + ' ' + (p.modo === '10' && p.looper ? 'LP' : OFF_SIGLA[p.modo]) + (extra ? ' ' + extra : '');   // v10.0 — "C10 LP"
@@ -7966,7 +8025,54 @@ let offAtTimer = null;   // v31.1 — o pedal grava a escolha depois de 2 s de s
 function offAtNaCena(p){ clearTimeout(offAtTimer); offAtTimer = setTimeout(() => { if (offline.pedal === p) offEntregar(offCenaAcompanhar(p, ['AT'])); }, 2000); }
 // v11.0 — como o firmware v46: na posição AT (o AT e o LOOPER) a linha da volta. A mentira não toca a volta
 // (o hold não existe pela página), então é sempre a de quem está ouvindo, sem o verde.
-const offLinhasLoop = () => ['LOOP=OUVE C0 S0000 V0', 'LPR=-'];
+// const offLinhasLoop = () => ['LOOP=OUVE C0 S0000 V0', 'LPR=-'];   // (ATÉ A v35.1)
+// v36.0 (firmware v69.0) — a volta que a página mandou ("RP=L"), ela toca (sem som, como tudo aqui): é o Sampler, sem nada nos 4 slots
+const offLinhasLoop = p => p.volta ? ['LOOP=TOCA C' + Math.ceil(p.volta.notas.length / 32) + ' S0000 V0', 'LPR=-', 'LPA=1 ' + (p.volta.calado ? 1 : 0)] : ['LOOP=OUVE C0 S0000 V0', 'LPR=-'];
+/* v36.0 — O RITMO QUE A PÁGINA MANDA, como o receberRitmoDaPagina() do firmware v69.0: "RP=" começa, "RPT", "RPN" e "RPG" enchem, "RP FIM" responde e põe pra valer */
+function offRitmoQueChega(p, c){
+  let q = p.rp; if (q && Date.now() - q.ms > 3000) q = p.rp = null;
+  if (c[2] === '='){
+    const v = [0, 0, 0, 0, 0]; let t = c.slice(4); for (let i = 0; i < 5; i++){ const m = t.match(/^\s*([+-]?\d+)/); if (!m) break; v[i] = +m[1]; t = t.slice(m[0].length); }
+    q = p.rp = { d: c[3] || '', P: v[0], S: v[1], T: v[2], sw: v[3], tap: v[4], us: v[3], timbres: [], g: '', nome: 'DA PAGINA', erro: 'DADOS', ms: Date.now() }; const L = q.d === 'L';
+    if ((!L && q.d !== 'F') || q.P < 1 || q.P > 255 || q.S < 1 || q.S > 12 || q.T < 1 || q.T > 64 || q.P % q.T) return [];
+    const b = 60e6 * q.T / (q.P * q.us); if (L ? (q.us < 1 || b < 29.99 || b > 300.01) : (Math.abs(q.sw) > 50 || q.tap < 0 || q.tap >= q.S)) return [];
+    q.erro = (L ? !(p.modo === '10' && p.looper) : p.modo === '10') ? 'MODO' : ''; q.bpm = b;
+    if (q.erro || !L || !p.volta) return [];
+    p.volta = null; p.bpm = 0; return offLinhasLoop(p).concat('LPA=0 0');
+  }
+  if (c === 'RP FIM'){
+    p.rp = null; let e = !q ? 'FALTA' : q.erro; if (!e && (q.timbres.length !== q.S || q.g.length !== q.P * q.S)) e = 'FALTA';
+    if (!e && ![...q.g].some((x, k) => x !== '0' && (q.d === 'L' || k % q.S === q.tap))) e = 'DADOS'; if (e) return ['ERR RP ' + e];
+    if (q.d === 'L'){
+      const notas = [...q.g].map((x, k) => ({ p: Math.floor(k / q.S), id: q.timbres[k % q.S], f: +x })).filter(x => x.f), pt = q.P / q.T;
+      p.volta = { P: q.P, us: q.us, div: pt > 4 && pt % 4 === 0 ? pt / 4 : pt > 3 && pt % 3 === 0 ? pt / 3 : 1, notas: notas, calado: false, t0: Date.now() + 20 }; p.bpm = q.bpm;
+      return ['RP=OK ' + notas.length, 'BPM=' + Math.round(q.bpm)].concat(offLinhasLoop(p));
+    }
+    p.pagina = { nome: q.nome, timbre: q.timbres[q.tap] }; const l = [];
+    [1, 2].forEach(lado => { if (p.ritmoFR[lado - 1] === OFF_RITMO_DA_PAGINA){ offAplicarRitmo(p, lado, OFF_RITMO_DA_PAGINA); l.push(offLinhaT(lado === 2 ? 6 : 5, lado === 2 ? p.metro2 : p.metro)); } }); [1, 2].forEach(lado => { if (p.ritmoFR[lado - 1] === OFF_RITMO_DA_PAGINA) l.push(offLinhaRF(p, lado)); });
+    return ['RP=OK ' + OFF_RITMO_DA_PAGINA].concat(l);
+  }
+  if (!q || q.erro) return [];
+  q.ms = Date.now();
+  if (c[2] === 'N'){ if (q.d === 'F' && c[3] === ' ' && c[4]) q.nome = c.slice(4, 14); return []; }
+  if (c[2] === 'T'){ for (const h of c.slice(3).match(/../g) || []){ if (q.timbres.length >= q.S) break; const t = parseInt(h, 16); if (!(t >= 0 && t < OFF_NUM) || RIT_NAO_TOCA.includes(t)){ q.erro = 'DADOS'; return []; } q.timbres.push(t); } return []; }
+  if (c.length < 7 || parseInt(c.slice(3, 6), 16) !== q.g.length || q.timbres.length !== q.S){ q.erro = 'FALTA'; return []; }
+  for (const x of c.slice(6)){ if (!/\d/.test(x) || q.g.length >= q.P * q.S){ q.erro = 'DADOS'; return []; } q.g += x; if (q.d === 'L' && q.g.replace(/0/g, '').length > 160){ q.erro = 'CHEIO'; return []; } }
+  return [];
+}
+const OFF_RITMO_DA_PAGINA = RITMO_FR_TIMBRE_ID.length;   // o número dele no "RF1=": o seguinte ao último (a simulada tem o ritmos_fr.h vazio)
+const offQuantosRitmos = p => RITMO_FR_TIMBRE_ID.length + (p.pagina ? 1 : 0);
+// o AT ou o LOOPER entrou: a memória é dele, e o ritmo da página some
+function offRitmoSome(p){
+  if (!p.pagina) return []; const l = ['RL=0'], t = [], f = [];
+  [1, 2].forEach(lado => { if (p.ritmoFR[lado - 1] !== OFF_RITMO_DA_PAGINA) return; offAplicarRitmo(p, lado, (p.ritmoAntes || [0, 0])[lado - 1]); t.push(offLinhaT(lado === 2 ? 6 : 5, lado === 2 ? p.metro2 : p.metro)); f.push(offLinhaRF(p, lado)); });
+  p.pagina = null; return l.concat(t, f);
+}
+function offVolta(p){   // "RV?": a volta que a página mandou, de volta
+  const v = p.volta, h = n => n.toString(16).toUpperCase().padStart(2, '0'), l = ['RV=' + v.P + ' ' + Math.round(v.us / 10) + ' 0 ' + v.div + ' 99'];
+  for (let c = 0; c * 32 < v.notas.length; c++){ l.push('RVC' + c + ' ' + v.P + ' 1'); const ns = v.calado ? [] : v.notas.slice(c * 32, c * 32 + 32); for (let k = 0; k < ns.length; k += 3) l.push('RVN' + c + ns.slice(k, k + 3).map(x => h(x.p) + h(x.id) + x.f + '6').join('')); }
+  return l.concat('RV FIM ' + (Date.now() - v.t0) + ' ' + (v.calado ? 0 : v.notas.length));
+}
 // v17.0 — a StompBox simulada imita o firmware v52.0: conversa pelo número do VISOR (a posição) e por dentro
 // pensa pela identidade, como o firmware. A conversão fica aqui, na borda, como na página.
 function pedalFalsoResponde(p, bruto){
@@ -7997,7 +8103,8 @@ function offComandoValido(p, c){
   if (c === 'AUDX' || c === 'LS?') return true;   // v19.0 (firmware v54.0)
   if (/^RF(\?|[12][+-])$/.test(c)) return true;   // v23.0 (firmware v59.0): o ritmo do FR
   if (/^RVM=/.test(c)) return true;               // v35.0 (firmware v68.0): quem confere os números é a resposta
-  { const rf = c.match(/^RF[12]=(\d{1,2})$/); if (rf) return +rf[1] < RITMOS_FR.length; }   // v35.0: até dois dígitos (ATÉ A v34.7: 0 a 6)
+  if (/^RP([=TGN].|\sFIM$)/.test(c)) return true;   // v36.0 (firmware v69.0): idem
+  { const rf = c.match(/^RF[12]=(\d{1,2})$/); if (rf) return +rf[1] < offQuantosRitmos(p || {}); }   // v36.0: + o que a página mandou (ATÉ A v35.1: RITMOS_FR.length) · v35.0: até dois dígitos (ATÉ A v34.7: 0 a 6)
   { const ls = c.match(/^LS=(\d{1,2})$/); if (ls) return +ls[1] >= 8 && +ls[1] <= 11; }
   const n = c.length, dig = s => /^\d+$/.test(s), num = s => Math.min(+s, 99999);
   const qtdPresets = (p && p.presets) ? p.presets.length : 10;
@@ -8061,15 +8168,17 @@ function pedalFalsoRespondeId(p, bruto){
                           offLinhaT(4, p.slots[4]), offLinhaT(5, p.metro), offLinhaT(6, p.metro2), offLinhaRF(p, 1), offLinhaRF(p, 2),   // v23.0: + RF1 e RF2 (v59)
                           'ONE=' + p.one, 'ATSALVO=' + p.atSalvo,
                           'ZPAD=' + ((p.calibModo || p.pad) ? 1 : 0), offLinhaSwing(), offLinhaRitmo()]
-                          .concat(p.modo === '10' ? offLinhasLoop() : ((p.modo === '01' || p.modo === '11') && p.bpm > 0 ? ['BPM=' + Math.round(p.bpm)] : []))
+                          .concat(p.modo === '10' ? (p.volta ? ['BPM=' + Math.round(p.bpm)] : []).concat(offLinhasLoop(p)) : ((p.modo === '01' || p.modo === '11') && p.bpm > 0 ? ['BPM=' + Math.round(p.bpm)] : []))
                           .concat(['BOOT=POWERON']);   // v14.0: ZPAD= e SWING= no E? (v49)
-  if (c === 'RL?') return ['RL=0'];                     // v35.0 (firmware v68.0) — a simulada tem o ritmos_fr.h vazio e nunca tem volta tocando
-  if (c === 'RV?') return ['ERR RV?'];
-  if (/^RVM=/.test(c)) return ['ERR RVM'];
+  // (ATÉ A v35.1) if (c === 'RL?') return ['RL=0'];  if (c === 'RV?') return ['ERR RV?'];  if (/^RVM=/.test(c)) return ['ERR RVM'];   — v35.0: o ritmos_fr.h da simulada é vazio, e ela nunca tinha volta tocando
+  if (c === 'RL?') return p.pagina ? ['RL=1', 'RL' + OFF_RITMO_DA_PAGINA + ' ' + p.pagina.nome] : ['RL=0'];   // v36.0: + o que a página mandou
+  if (c === 'RV?') return p.volta ? offVolta(p) : ['ERR RV?'];
+  if (/^RVM=/.test(c)){ const v = (c.slice(4).match(/^(\d+) (\d+) (\d+)$/) || []).slice(1).map(Number); return p.volta && v.length === 3 && v[1] >= 48 && v[2] >= 1 && v[2] <= 255 ? ['RVM=OK'] : ['ERR RVM']; }
+  if (c0 === 'R' && c1 === 'P') return offRitmoQueChega(p, c);
   if (c0 === 'R' && c1 === 'F'){                        // v23.0 — o ritmo do FR (firmware v59.0): RF?, RF1=n, RF2+...
     if (c === 'RF?') return [offLinhaRF(p, 1), offLinhaRF(p, 2)];
-    if (!(m = c.match(/^RF([12])([+-]|=(\d{1,2}))$/)) || (m[3] && +m[3] >= RITMO_FR_TIMBRE_ID.length)) return [];   // v35.0: dois dígitos
-    const lado = +m[1], N = RITMO_FR_TIMBRE_ID.length, r0 = p.ritmoFR[lado - 1];
+    if (!(m = c.match(/^RF([12])([+-]|=(\d{1,2}))$/)) || (m[3] && +m[3] >= offQuantosRitmos(p))) return [];   // v35.0: dois dígitos; v36.0: offQuantosRitmos
+    const lado = +m[1], N = offQuantosRitmos(p), r0 = p.ritmoFR[lado - 1];
     offAplicarRitmo(p, lado, m[2] === '+' ? (r0 + 1) % N : m[2] === '-' ? (r0 + N - 1) % N : +m[3]);
     return [offLinhaRF(p, lado), offLinhaT(lado === 2 ? 6 : 5, lado === 2 ? p.metro2 : p.metro)];
   }
@@ -8162,6 +8271,7 @@ function pedalFalsoRespondeId(p, bruto){
     return ['ONE=' + p.one];
   }
   if (c0 === 'A'){                                      // sampler
+    if ((c === 'AC0' || c === 'AC1') && p.volta){ p.volta.calado = c === 'AC1'; return offLinhasLoop(p); }   // v36.0 — a volta que a página mandou é do sampler
     if (c === 'AC0' || c === 'AC1') return ['ERR ' + c];   // v34.0 — a mentira não toca a volta: o sampler nunca está nela
     if (!(m = c.match(/^A(\d{1,2})P?$/)) || +m[1] < 1 || +m[1] > OFF_NUM || +m[1] === N_MUFFLE) return [];   // v33.0: nem o MUFFLE; v34.0: só Ann e AnnP (o AnnH não responde)
     // (ATÉ A v27.1: o conjunto não tocava. v28.0: toca a CONGA L e responde "A40 CONGA U".)
@@ -8182,17 +8292,19 @@ function pedalFalsoRespondeId(p, bruto){
     }
     if (c1 === '?') return [offLinhaModo(p)];
     if (p.calibModo && (c1 === 'L' || /^C[01][01]/.test(c))) return [offLinhaModo(p)];   // v10.0 — na calibração o modo não troca: responde o de agora
+    if (c === 'CP' && p.volta){ p.volta = null; p.bpm = 0; return offLinhasLoop(p).concat('LPA=0 0'); }   // v36.0
     if (c === 'CP') return ['ERR CP'];                  // v34.0 — nem o que parar
     if (c1 === 'G') return ['ERR CG'];                  // v11.0 — "CG": a mentira não toca a volta, então não há camada
-    if (c1 === 'L'){ const r = offAtSalvo(p, 'LP'), entra = !(p.modo === '10' && p.looper); p.modo = '10'; p.looper = true; p.bpm = 0; p.frDono = 0;
-                     return r.concat([offLinhaModo(p)]).concat(entra ? offLinhasLoop() : []); }   // v10.0 — "CL": o AT com o looper (v10.2: e guarda; v11.0: a volta)
+    if (c1 === 'L'){ const r = offAtSalvo(p, 'LP'), entra = !(p.modo === '10' && p.looper); p.modo = '10'; p.looper = true; if (entra){ p.bpm = 0; p.volta = null; } p.frDono = 0;   // v36.0: só na entrada (a volta da página continua)
+                     return r.concat([offLinhaModo(p)]).concat(entra ? offLinhasLoop(p).concat(offRitmoSome(p)) : []); }   // v10.0 — "CL": o AT com o looper (v10.2: e guarda; v11.0: a volta)
     if (!/^C[01][01]/.test(c)) return [];
     const novo = c.slice(1, 3), eMetro = b => b === '01' || b === '11';
     if ((novo !== p.modo || p.looper) && !(eMetro(novo) && eMetro(p.modo))){ p.bpm = 0; p.frDono = 0; }   // só entre MN e FR o andamento atravessa
     const r = novo === '10' ? offAtSalvo(p, 'AT') : [];   // v10.2 — "C10" guarda o AT comum
     const entra = novo === '10' && (p.modo !== '10' || p.looper);   // v11.0 — entrou no AT (o looper de uma camada): a volta
+    const tocava = !!p.volta; if (novo !== p.modo || p.looper) p.volta = null;   // v36.0 — trocou de modo: a volta para
     p.modo = novo; p.looper = false;
-    return r.concat([offLinhaModo(p)]).concat(entra ? offLinhasLoop() : []);
+    return r.concat([offLinhaModo(p)]).concat(entra ? offLinhasLoop(p).concat(tocava ? ['LPA=0 0'] : [], offRitmoSome(p)) : []);
   }
   if (c0 === 'V'){                                      // volumes dos timbres
     if (c1 === 'S'){                                    // gravar: conta o que mudou desde a última gravação
@@ -8293,7 +8405,7 @@ function offEntregar(linhas){
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v68.1';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
+const OFF_FIRMWARE = 'v69.0';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
@@ -8470,7 +8582,7 @@ function ligarOffline(){
                        masterDb: state.masterDb, boot: state.boot, modoPedal, modoExtra, ultimoNivelGeral,
                        presetsLista: JSON.parse(JSON.stringify(presetsLista)),
                        one: { conhecido: one.conhecido, ativo: one.ativo, slot: one.slot } };   // v8.0 / v16.0
-  if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v68.1 (42 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
+  if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v69.0 (42 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
   offline.pedal = pedalFalsoNovo();
   offline.ativo = true; offline.fase = 'splash'; offline.t0 = performance.now();
   ordemAoVivo = null; if (recalcularOrdem()) renderDaOrdem();   // v17.0 — a ordem da simulada (v52.0)
@@ -8738,7 +8850,7 @@ function ritLerRV(linhas){
     else if ((m = l.match(/^RVN(\d)((?:[0-9A-F]{6}){1,3})$/)) && d.cam[+m[1]]){
       for (let k = 0; k < m[2].length; k += 6){ const h = m[2].slice(k, k + 6); d.cam[+m[1]].notas.push({ p: parseInt(h.slice(0, 2), 16), id: parseInt(h.slice(2, 4), 16), f: parseInt(h[4], 16), s: parseInt(h[5], 16) }); lidas++; }
     }
-    else if ((m = l.match(/^RV FIM (\d+) (\d+)$/))){ d.ms = +m[1]; total = +m[2]; }
+    else if ((m = l.match(/^RV FIM (-?\d+) (\d+)$/))){ d.ms = +m[1]; total = +m[2]; }   // v69.0: pode ser negativo
   }
   return d && d.P > 0 && d.slot > 0 && total === lidas && d.cam.length && d.cam.filter(Boolean).length === d.cam.length ? d : null;
 }
@@ -8843,6 +8955,7 @@ function ritLerCodigo(texto){
 const CHAVE_RITMOS = 'sb_ritmos', RG_ESPERA_MS = 1800;
 const rg = { lendo: false, linhas: [], timer: null, vezes: 0, d: null, fora: new Set(), um: 0, umOk: false, tempos: 1, tap: null, swing: 0, nome: '', vivo: false, exemplo: false, t0: 0, k: -1, cels: [], relogio: null, quieto: false, releitura: null, total: 0,
   conta: false, marcar: false, sujo: false, aviso: '', tMarca: -1e9 };   // v35.1 — o pedal mudou a conta (T+/T−); há um 1 esperando a conta nova; mudou no meio da leitura; o recado do próximo RVM=OK; quando foi o último RVM=
+Object.assign(rg, { mandado: null, mexeu: false, daqui: false, swVeio: 0, ordem: null });   // v36.0 — o que acabou de ir pro LOOPER, esperando a leitura; a volta mudou depois da leitura; o ritmo veio dos guardados ou da partitura; o swing que ele já tinha; a ordem dos sons
 // o exemplo do botão: uma levada de samba com três camadas, como o pedal mandaria
 const RG_EXEMPLO = ['RV=16 15625 4 1 9', 'RVC0 16 1', 'RVN0000191030181040181', 'RVN00701910801910B0181', 'RVN00C01810F0191', 'RVC1 16 1', 'RVN1000A72020A52040A72', 'RVN1060A52080A720A0A52', 'RVN10C0A720E0A52', 'RVC2 16 1', 'RVN2000964020964040964', 'RVN2060964080964090964', 'RVN20B09640D09640F0964', 'RVC3 32 1', 'RVN3001096041166081096', 'RVN3101096181096', 'RV FIM 0 30'];
 const ritNomeDoTimbre = i => nomeDoNumero(i + 1);
@@ -8853,7 +8966,7 @@ function rgPedir(){
   if (rg.lendo && rg.quieto){ rg.quieto = false; $('#rgPedir').disabled = true; rgMsg('Lendo o ritmo…'); return; }   // v35.1 — já estava lendo em silêncio (T+/T−): vira o seu pedido (ATÉ A v35.0 o toque se perdia)
   if (rg.lendo) return;
   if (!rx){ rgMsg('Sem conexão: conecte a StompBox e peça de novo.', 'err'); return; }
-  if (offline.ativo){ rgMsg('A StompBox simulada não toca a volta. Veja um exemplo aqui embaixo.', 'err'); return; }
+  if (offline.ativo && !loopTocando()){ rgMsg('A StompBox simulada não grava a levada. Mande um ritmo pro LOOPER, ou veja um exemplo aqui embaixo.', 'err'); return; }   // v36.0: a volta que a página mandou, ela toca
   if (versaoPedal > 0 && !pedalV68()){ rgMsg('Precisa do firmware v68.0 no pedal (ele está com o v' + versaoPedalTxt + ').', 'err'); return; }
   rg.vezes = 0; rg.quieto = false; rgManda();
 }
@@ -8862,7 +8975,9 @@ function rgManda(){
   rg.lendo = true; rg.linhas = []; if (!rg.quieto){ $('#rgPedir').disabled = true; rgMsg('Lendo o ritmo…'); }
   clearTimeout(rg.timer); rg.timer = setTimeout(rgFalhou, RG_ESPERA_MS); send('RV?');
 }
-function rgAcabou(t, c){ rg.lendo = false; clearTimeout(rg.timer); rg.timer = null; $('#rgPedir').disabled = false; if (t && !rg.quieto) rgMsg(t, c); if (t && rg.quieto){ rg.vivo = false; rgAnda(); } rg.quieto = false; }   // v35.1: + quieto = false
+function rgAcabou(t, c){
+  if (rg.mandado && t){ const q = rg.mandado; rg.mandado = null; rg.lendo = rg.quieto = false; clearTimeout(rg.timer); $('#rgPedir').disabled = false; rgMostra(q.r, q.bpm, loopTocando() ? 'O ritmo está no LOOPER, mas a página não leu o relógio dele. Pra bolinha andar, peça o ritmo.' : 'A volta parou. O ritmo continua aqui.', null, q.umOk); return; }   // v36.0 — foi, mas a leitura não veio
+  rg.lendo = false; clearTimeout(rg.timer); rg.timer = null; $('#rgPedir').disabled = false; if (t && !rg.quieto) rgMsg(t, c); if (t && rg.quieto){ rg.vivo = false; rgAnda(); } rg.quieto = false; }   // v35.1: + quieto = false
 function rgFalhou(){   // parou de chegar, ou faltou uma linha: mais duas tentativas
   if (rx && rg.linhas.length && rg.vezes++ < 2) rgManda();
   else rgAcabou(rx ? 'O ritmo não chegou inteiro. Peça de novo.' : 'A conexão caiu no meio. Conecte e peça de novo.', 'err');
@@ -8885,11 +9000,13 @@ function rgLinha(line){
   const d = ritLerRV(rg.linhas);
   if (!d) rgFalhou();
   // (ATÉ A v35.0) else if (rg.quieto){ rgAcabou(); rg.d.slot = d.slot; rg.d.ms = d.ms; rg.t0 = performance.now(); rg.quieto = false; rgRender(); }   // só o relógio
+  else if (rg.mandado){ const q = rg.mandado; rg.mandado = null; rgAcabou(); rgMostra(q.r, q.bpm, 'É o que está tocando no LOOPER. Gravou por cima? Peça o ritmo, e a camada nova entra aqui, com o 1 no lugar.', d, q.umOk); }   // v36.0
   else if (rg.quieto){ rgAcabou(); rgNovaConta(d); }   // as notas são as que ele está vendo
   else { rgAcabou(); rgAbrir(d, performance.now(), false); }
   return true;
 }
 function rgMudouNoMeio(){   // v35.1 — pede de novo: no seu pedido, mais duas vezes; na releitura em silêncio, um pouco depois do último T+/T−
+  if (rg.mandado){ if (rg.vezes++ < 4) rg.timer = setTimeout(rgManda, 400); else rgAcabou('A volta mudou enquanto o pedal mandava. Peça de novo quando ela estiver pronta.', 'err'); return; }   // v36.0
   if (rg.quieto){ rgAcabou(); rgReler(); }
   else if (rg.vezes++ < 2) rg.timer = setTimeout(rgManda, 400);
   else rgAcabou('A volta mudou enquanto o pedal mandava. Peça de novo quando ela estiver pronta.', 'err');
@@ -8922,7 +9039,7 @@ function rgNovaConta(d){   // a releitura depois do T+/T−: o que está na tela
 }
 function rgReler(){   // em silêncio, um pouco depois do último T+/T−
   clearTimeout(rg.releitura);
-  rg.releitura = setTimeout(() => { if (rg.d && rg.vivo && !rg.exemplo && !rg.lendo && rx && !offline.ativo){ rg.vezes = 0; rg.quieto = true; rgManda(); } }, 700);
+  rg.releitura = setTimeout(() => { if (rg.d && rg.vivo && !rg.exemplo && !rg.lendo && rx && (!offline.ativo || loopTocando())){ rg.vezes = 0; rg.quieto = true; rgManda(); } }, 700);
 }
 // o andamento mudou com a volta tocando (T+ e T−): um pouco depois do último toque, lê de novo só pra acertar a bolinha e os BPM
 // v35.1 — a bolinha já passa pro andamento novo na hora, de onde está (state.bpm ainda é o de antes); e quem estiver lendo lê de novo
@@ -8936,7 +9053,9 @@ function rgAndamento(bpm){
 function rgAbrir(d, t0, exemplo){
   const mesma = rg.d && rg.vivo && !rg.exemplo && !exemplo && rg.d.P === d.P, tempo = mesma ? rgU().total / rg.tempos : 0;
   const n0 = mesma ? rgVoltasAndadas(d) * d.P : 0;   // v35.1 — quanto a conta do pedal andou desde a leitura de antes
-  if (!mesma){ rg.fora = new Set(); rg.umOk = false; rg.tap = null; rg.swing = 0; rg.nome = ''; }
+  if (!mesma) rgProtege();   // v36.0 — o que estava na grade e ainda não foi guardado, guarda (ATÉ A v35.1 sumia)
+  if (!mesma){ rg.fora = new Set(); rg.umOk = false; rg.tap = null; rg.swing = rg.swVeio = 0; rg.nome = ''; rg.ordem = null; }
+  rg.mexeu = rg.daqui = false;   // v36.0
   rg.d = d; rg.t0 = t0; rg.vivo = true; rg.exemplo = !!exemplo;
   const u = rgU(), n = mesma ? u.total / tempo : 0, pal = ritTemposPalpite(d, u);
   rg.tempos = Number.isInteger(n) && n > 0 && n <= RIT.TEMPOS_MAX ? n : pal ? pal.n : 1;
@@ -8967,7 +9086,7 @@ function rgAnda(){
 function rgVoltaParou(porque){ if (rg.d && rg.vivo && !rg.exemplo){ rg.vivo = false; rgAnda(); if (porque && !rg.lendo) rgMsg(porque); } }
 /* ----- o 1 e os tempos */
 function rgMandaMarca(){   // o click do pedal passa a bater nos tempos dele, com o agudo no 1
-  if (rg.exemplo || !rg.vivo || !rg.umOk || !rx || offline.ativo) return;
+  if (rg.exemplo || !rg.vivo || !rg.umOk || !rx || (offline.ativo && !loopTocando())) return;   // v36.0: na simulada, só com a volta que a página mandou
   if (rg.conta){ rg.marcar = true; return; }
   rg.tMarca = performance.now();   // v35.1 — (acima) o pedal acabou de mudar a conta: o 1 vai junto com a releitura, em 1 s
   const total = rgU().total; send('RVM=' + Math.round(ritMod(rg.um, total)) + ' ' + Math.round(total / rg.tempos) + ' ' + rg.tempos);
@@ -8995,7 +9114,7 @@ function rgRadios(cx, itens, escolhido, escolhe){
     if (x.s){ const s = document.createElement('small'); s.textContent = x.s; b.appendChild(s); } b.onclick = () => escolhe(x.v); cx.appendChild(b); });
 }
 function rgRender(){
-  const u = rgU(), g = $('#rgGrade'), r = ritMontar(u, rgOp());
+  const u = rgU(), g = $('#rgGrade'), r = rgNaOrdem(ritMontar(u, rgOp()));   // v36.0: + rgNaOrdem
   $('#rgTudo').hidden = false; rg.total = u.total; rg.cels = []; rg.k = -1; g.innerHTML = '';
   const n = r ? ritPassos(r) : 0, pt = n / rg.tempos;
   if (r && n && n <= 1024){
@@ -9033,16 +9152,19 @@ function rgRender(){
   rgRadios($('#rgTap'), (r ? r.linhas : []).map(l => ({ v: l.id, t: ritNomeDoTimbre(l.id), s: ritNotas(l) + (ritNotas(l) === 1 ? ' nota' : ' notas') })), rg.tap, v => { rg.tap = v; rgRender(); rgAnda(); }); marca('#rgEtTap', rg.tap != null);
   const fx = $('#rgFora'); fx.hidden = !rg.fora.size; fx.innerHTML = '';
   rg.fora.forEach(id => { const b = document.createElement('button'); b.type = 'button'; b.textContent = '↩ ' + ritNomeDoTimbre(id) + ' (tirado)'; b.onclick = () => { const tt = rg.total / rg.tempos; rg.fora.delete(id); rgAjustaTempos(tt); }; fx.appendChild(b); });
-  const sw = rg.d.swing, temSw = sw != null && Math.abs(sw) >= 3 && (pt === 2 || pt === 4); $('#rgEtSwing').hidden = !temSw; if (!temSw) rg.swing = 0;
-  if (temSw) rgRadios($('#rgSwing'), [{ v: 0, t: 'Reto', s: 'como a volta toca' }, { v: sw, t: textoSwingAssinado(sw), s: 'como você tocou' }], rg.swing, v => { rg.swing = v; rgRender(); rgAnda(); }); marca('#rgEtSwing', true);
+  // (ATÉ A v35.1) const sw = rg.d.swing, temSw = sw != null && Math.abs(sw) >= 3 && (pt === 2 || pt === 4); ... só o swing tocado
+  const sw = rg.d.swing, sws = [{ v: 0, t: 'Reto', s: 'como a volta toca' }];   // v36.0: + o que o ritmo já tinha (no LOOPER ele toca reto, e a leitura volta sem ele)
+  if (pt === 2 || pt === 4){ if (sw != null && Math.abs(sw) >= 3) sws.push({ v: sw, t: textoSwingAssinado(sw), s: 'como você tocou' }); if (rg.swVeio && rg.swVeio !== sw) sws.push({ v: rg.swVeio, t: textoSwingAssinado(rg.swVeio), s: 'o que ele já tinha' }); }
+  const temSw = sws.length > 1; $('#rgEtSwing').hidden = !temSw; if (!sws.some(x => x.v === rg.swing)) rg.swing = temSw ? sws[1].v : 0;
+  if (temSw) rgRadios($('#rgSwing'), sws, rg.swing, v => { rg.swing = v; rgRender(); rgAnda(); }); marca('#rgEtSwing', true);
   rgPronto(r); rgAnda();
 }
 // tirou ou devolveu um som: o ritmo pode ter ficado mais curto ou mais comprido; o tempo continua do mesmo tamanho
 function rgAjustaTempos(tt){ const u = rgU(), n = u.total / tt, pal = ritTemposPalpite(rg.d, u); rg.tempos = Number.isInteger(n) && n > 0 && n <= RIT.TEMPOS_MAX ? n : pal ? pal.n : 1; rg.um = ritMod(rg.um, u.total); rgRender(); rgMandaMarca(); }
-function rgRitmo(){ return ritMontar(rgU(), rgOp()); }
+function rgRitmo(){ return rgNaOrdem(ritMontar(rgU(), rgOp())); }   // v36.0: + rgNaOrdem
 function rgFaltas(r){ const p = r ? ritConferir(r) : ['escolha outro número de tempos']; if (!rg.umOk) p.unshift('diga onde é o 1'); return p; }
 const rgBpm = () => Math.round(60000 / (rg.total / rg.tempos / RIT.TIQUES * rg.d.slot));
-function rgComentario(){ const d = new Date(); return pad(d.getDate(), 2) + '/' + pad(d.getMonth() + 1, 2) + '/' + d.getFullYear() + ' ' + pad(d.getHours(), 2) + ':' + pad(d.getMinutes(), 2) + ', a ' + rgBpm() + ' BPM no LOOPER' + (rg.d.swing != null && Math.abs(rg.d.swing) >= 3 ? ', swing tocado ' + (rg.d.swing > 0 ? '+' : '') + rg.d.swing + '%' : ''); }
+function rgComentario(){ const d = new Date(); return pad(d.getDate(), 2) + '/' + pad(d.getMonth() + 1, 2) + '/' + d.getFullYear() + ' ' + pad(d.getHours(), 2) + ':' + pad(d.getMinutes(), 2) + ', a ' + rgBpm() + (rg.daqui ? ' BPM' : ' BPM no LOOPER') + (rg.d.swing != null && Math.abs(rg.d.swing) >= 3 ? ', swing tocado ' + (rg.d.swing > 0 ? '+' : '') + rg.d.swing + '%' : ''); }
 function rgPronto(r){
   const p = rgFaltas(r), ok = !p.length; $('#rgEtNome').classList.toggle('feita', !!rg.nome.trim());
   $('#rgFalta').hidden = ok; $('#rgFalta').textContent = ok ? '' : 'Falta: ' + p.join('; ') + '.';
@@ -9052,26 +9174,226 @@ function rgPronto(r){
 /* ----- os guardados: { q: quando, bpm, r: o ritmo }, o mais novo em cima. Nada é trocado por cima: igual ao último, não repete; diferente, entra outro */
 function rgGuardados(){ const l = lerJSON(CHAVE_RITMOS, []); return (Array.isArray(l) ? l : []).filter(x => x && x.r && Array.isArray(x.r.linhas) && x.r.linhas.length); }
 function rgGrava(l){ try { localStorage.setItem(CHAVE_RITMOS, JSON.stringify(l)); return true; } catch(e){ return false; } }
-function rgGuarda(r){ if (rg.exemplo) return; const l = rgGuardados(), t = JSON.stringify(r); if (l.some(x => JSON.stringify(x.r) === t)) return; l.unshift({ q: new Date().toISOString(), bpm: rgBpm(), r: r }); rgGrava(l); rgRenderLista(); }
+// (ATÉ A v35.1) function rgGuarda(r){ if (rg.exemplo) return; const l = rgGuardados(), t = JSON.stringify(r); if (l.some(x => JSON.stringify(x.r) === t)) return; l.unshift({ q: new Date().toISOString(), bpm: rgBpm(), r: r }); rgGrava(l); rgRenderLista(); }
+function rgGuarda(r){ if (!rg.exemplo) rgGuardaRitmo(r, rgBpm(), rg.umOk); }
+/* v36.0 — as mesmas notas não entram duas vezes: se o que estava lá ainda não tinha nome, condução ou o 1, ele ganha os deste. Com outro nome ou outra
+   condução, entra outro. (um: 0 = o 1 ainda não foi marcado) */
+const ritChave = r => { const P = ritPassos(r); return JSON.stringify([r.tempos, r.swing || 0, r.linhas.filter(ritNotas).map(l => l.id + ':' + [...l.v].map((c, p) => c === '.' ? '' : Math.round(p / P * 1e6) + c).filter(Boolean).join()).sort()]); };
+const ritTap = r => { const l = r.linhas.find(l => l.tap); return l ? l.id : null; };
+function rgGuardaRitmo(r, bpm, umOk, ordem){   // ordem: a dos sons também é escolha (veio da partitura)
+  const l = rgGuardados(), k = ritChave(r), nome = r.nome.trim(), tap = ritTap(r);
+  const x = l.find(x => { const n = (x.r.nome || '').trim(), t = ritTap(x.r); return ritChave(x.r) === k && (n === nome || !n || !nome) && (t === tap || t == null || tap == null); });
+  if (!x) l.unshift(Object.assign({ q: new Date().toISOString(), bpm: Math.round(bpm), r: { nome: nome, tempos: r.tempos, swing: r.swing || 0, linhas: r.linhas.map(y => ({ id: y.id, v: y.v, tap: !!y.tap })) } }, umOk === false ? { um: 0 } : {}));
+  else { if (nome) x.r.nome = nome; if (tap != null && ritTap(x.r) == null) x.r.linhas.forEach(y => { y.tap = y.id === tap; }); if (umOk !== false) delete x.um; if (ordem) x.r.linhas = r.linhas.map(y => ({ id: y.id, v: y.v, tap: y.id === ritTap(x.r) })); }
+  rgGrava(l); rgRenderLista();
+}
+// o que está na grade vai dar lugar a outro: se ele já tinha marcado o 1 e mais alguma coisa, fica nos guardados (uma leitura em que não mexeu, não)
+function rgProtege(){ if (!rg.d || rg.exemplo || !rg.umOk || (rg.tap == null && !rg.nome.trim())) return; const r = rgRitmo(); if (r && r.linhas.length && ritPassos(r) <= 1024) rgGuardaRitmo(r, rgBpm(), rg.umOk); }
 function rgRenderLista(){
   const cx = $('#rgLista'), l = rgGuardados(); cx.innerHTML = ''; if (!l.length) return;
   const h = document.createElement('p'); h.className = 'rgTit semBola'; h.textContent = 'Guardados neste celular (' + l.length + ')'; cx.appendChild(h);
   l.forEach((x, i) => {
-    const q = new Date(x.q), d = document.createElement('div'); d.className = 'rgGuardado'; d.innerHTML = '<div><b></b><small></small></div><button type="button">Copiar</button><button type="button">Partitura</button><button type="button" class="x" aria-label="Apagar">✕</button>';
+    const q = new Date(x.q), d = document.createElement('div'); d.className = 'rgGuardado';
+    // v36.0 — os dois botões que mandam pro pedal, e o nome traz o ritmo pra grade (ATÉ A v35.1: <div><b><small></div>, Copiar, Partitura e ✕, numa linha só)
+    d.innerHTML = '<button type="button" class="abre"><b></b><small></small></button><button type="button" class="x" aria-label="Apagar">✕</button><div class="rgAcoes"><button type="button" data-rp="F" aria-label="Tocar no FR">▶ FR</button><button type="button" data-rp="L" aria-label="Mandar pro LOOPER">▶ LOOPER</button><button type="button" class="cop">Copiar</button><button type="button" class="par">Partitura</button></div><div class="rgRecado" role="status" hidden></div>';
+    d.querySelector('.rgRecado').dataset.onde = x.q; const bp = x.bpm || 100;
+    d.querySelector('[data-rp="F"]').onclick = () => rpMandar(x.q, x.r, 'F', bp, x.um !== 0); d.querySelector('[data-rp="L"]').onclick = () => rpMandar(x.q, x.r, 'L', bp, x.um !== 0);
+    d.querySelector('.abre').title = 'Trazer pra grade'; d.querySelector('.abre').onclick = () => { if (rp.ocupado || rg.lendo) return; rgProtege(); rgMostra(x.r, bp, 'Dos guardados: "' + (x.r.nome || 'sem nome') + '". Não é o que o pedal está tocando.', null, x.um !== 0); $('#rgMsg').scrollIntoView({ block: 'center' }); };
+    const falta = ritTap(x.r) == null ? ' · falta a condução' : x.um === 0 ? ' · falta o 1' : '';
     d.querySelector('b').textContent = x.r.nome || '(sem nome)';
-    d.querySelector('small').textContent = x.r.linhas.length + ' sons, ' + x.r.tempos + (x.r.tempos === 1 ? ' tempo' : ' tempos') + (isNaN(q) ? '' : ' · ' + pad(q.getDate(), 2) + '/' + pad(q.getMonth() + 1, 2) + ' ' + pad(q.getHours(), 2) + ':' + pad(q.getMinutes(), 2));
-    const [c, p, a] = d.querySelectorAll('button'); c.onclick = () => copiarTexto(ritCodigo(x.r), c); p.onclick = () => rgAbrePartitura(x.r);
+    d.querySelector('small').textContent = x.r.linhas.length + (x.r.linhas.length === 1 ? ' som, ' : ' sons, ') + x.r.tempos + (x.r.tempos === 1 ? ' tempo' : ' tempos') + (x.bpm ? ', ' + x.bpm + ' BPM' : '') + falta + (isNaN(q) ? '' : ' · ' + pad(q.getDate(), 2) + '/' + pad(q.getMonth() + 1, 2) + ' ' + pad(q.getHours(), 2) + ':' + pad(q.getMinutes(), 2));
+    const c = d.querySelector('.cop'), p = d.querySelector('.par'), a = d.querySelector('.x'); c.disabled = !!falta; c.onclick = () => copiarTexto(ritCodigo(x.r), c); p.onclick = () => rgAbrePartitura(x.r, x.bpm ? 'a ' + x.bpm + ' BPM' : '');   // v36.0: + o andamento
     a.onclick = () => { if (!a.classList.contains('certeza')){ a.classList.add('certeza'); a.textContent = 'Apagar?'; setTimeout(() => { a.classList.remove('certeza'); a.textContent = '✕'; }, 2500); return; } const n = rgGuardados(); n.splice(i, 1); rgGrava(n); rgRenderLista(); };
     cx.appendChild(d);
   });
-  if (l.length > 1){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.width = '100%'; b.textContent = 'Copiar todos'; b.onclick = () => copiarTexto(l.slice().reverse().map(x => ritCodigo(x.r)).join('\n'), b); cx.appendChild(b); }
+  const prontos = l.filter(x => ritTap(x.r) != null && x.um !== 0);   // v36.0: só os que o firmware aceita na compilação (ATÉ A v35.1 só entrava ritmo pronto)
+  if (prontos.length > 1){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.width = '100%'; b.textContent = 'Copiar todos'; b.onclick = () => copiarTexto(prontos.slice().reverse().map(x => ritCodigo(x.r)).join('\n'), b); cx.appendChild(b); }
+  rpPinta();   // v36.0 — o recado de quem mandou continua embaixo dele
 }
 /* ----- a partitura: o ritmo vai no endereço, então abre em qualquer aparelho. O arquivo mora ao lado desta página */
-async function rgAbrePartitura(r){
-  const alvo = 'partitura.html#ritmo=' + encodeURIComponent(ritCodigo(r));
+async function rgAbrePartitura(r, comentario){   // v36.0: + o comentário (a data e o andamento: a partitura abre no BPM dele)
+  const alvo = 'partitura.html#ritmo=' + encodeURIComponent(ritCodigo(r, comentario));
   let tem = true; if (/^https?:/.test(location.protocol)) try { const x = await fetch('partitura.html', { method: 'HEAD' }); tem = x.ok; } catch(e){ tem = true; }   // sem internet: o que o navegador tiver guardado
+  if (part.quadro) return;   // v36.0
   if (!tem){ rgMsg('Não achei o partitura.html ao lado desta página. Suba ele na mesma pasta, ou copie o código e cole na partitura.', 'err'); $('#rgMsg').scrollIntoView({ block: 'center' }); return; }
-  if (!window.open(alvo, 'partitura')) location.href = alvo;
+  // if (!window.open(alvo, 'partitura')) location.href = alvo;   // (ATÉ A v35.1) noutra aba: ela não teria como falar com o pedal
+  partAbrir(alvo);
+}
+/* ---------- v36.0 — A VIA DE VOLTA (firmware v69.0): UM RITMO DAQUI TOCA NO PEDAL, SEM COMPILAR ----------
+   Saulo: "Hoje a gente lê o ritmo / O pedal manda o ritmo que está tocando pro celular. Mas e de desse pra fazer o contrário? Eu mandar o ritmo que
+   acabei de gravar que ainda não salvei no código pro firmware executar?", "eu queria também poder enviar do celular um ritmo para o Looper tocar",
+   "Como sampler. Fica tudo mais fácil. Fica então uma via dupla."
+   TOCAR NO FR: a página põe o pedal no FR e manda a tabela; ele entra no fim da lista, com o nome, no Ritmo 1. Mandar de novo troca; tocando, a versão
+   nova entra na batida seguinte. MANDAR PRO LOOPER: ele começa a tocar na hora, como o Sampler, e a grade daqui passa a ser a dele.
+   As linhas são as "RP..." (no topo desta página). O pedal só responde no "RP FIM": se alguma se perdeu, a página manda tudo de novo, mais devagar.
+   Quem manda: a grade daqui, um guardado, ou a partitura aberta por cima (partAbrir). O recado aparece embaixo de quem mandou. */
+const VERSAO_MIN_V69 = 69;
+function pedalV69(){ try { return versaoPedal >= VERSAO_MIN_V69 - 1e-9; } catch(e){ return false; } }
+const RP_NOTAS_MAX = 160, RP_SEGUIDAS = 8, RP_PAUSA_MS = 30, RP_PRAZO_MS = 1500, RP_CERTEZA_MS = 9000;   // 160 = as 5 camadas de 32 notas; 8 linhas e uma pausa: a fila do pedal tem 32
+const rp = { ocupado: false, chegou: null, recado: null, certeza: null, comecou: 0, naVolta: null };   // naVolta: o que toca no LOOPER foi a página que mandou, e ninguém mexeu
+const rpNotas = r => r.linhas.reduce((a, l) => a + ritNotas(l), 0);
+function rpLinhas(r, destino, bpm, n){   // n = quantas forças por linha: 24; se uma tentativa falhou, 12 (cabe até num Bluetooth que só leva 20 letras por vez)
+  const P = ritPassos(r), h = (n, t) => n.toString(16).toUpperCase().padStart(t, '0');
+  const l = [destino === 'F' ? 'RP=F ' + [P, r.linhas.length, r.tempos, r.swing || 0, r.linhas.findIndex(x => x.tap)].join(' ') : 'RP=L ' + [P, r.linhas.length, r.tempos, Math.round(60e6 / bpm / (P / r.tempos))].join(' ')];
+  for (let k = 0; k < r.linhas.length; k += n / 3) l.push('RPT' + r.linhas.slice(k, k + n / 3).map(x => h(x.id, 2)).join('')); if (destino === 'F') l.push('RPN ' + r.nome);
+  let g = ''; for (let p = 0; p < P; p++) for (const x of r.linhas) g += x.v[p] === '.' ? '0' : x.v[p];
+  for (let k = 0; k < g.length; k += n) l.push('RPG' + h(k, 3) + g.slice(k, k + n));
+  l.push('RP FIM'); return l;
+}
+function rpFaltasLooper(r, bpm){   // no LOOPER não precisa de nome nem de condução; mas tem de caber
+  const p = [], n = ritPassos(r), notas = rpNotas(r);
+  if (!notas) p.push('uma nota, pelo menos');
+  if (r.linhas.length > RIT.LINHAS_MAX) p.push('tirar algum som: são ' + r.linhas.length + ', e cabem ' + RIT.LINHAS_MAX);
+  if (n > RIT.PASSOS_MAX) p.push('encurtar: são ' + n + ' passos, e cabem ' + RIT.PASSOS_MAX);
+  if (notas > RP_NOTAS_MAX) p.push('tirar algum som: são ' + notas + ' notas, e nas 5 camadas cabem ' + RP_NOTAS_MAX);
+  if (!(r.tempos >= 1 && r.tempos <= RIT.TEMPOS_MAX) || n % r.tempos) p.push('acertar o número de tempos');
+  if (!(bpm >= 30 && bpm <= 300)) p.push('outro número de tempos: assim dá ' + Math.round(bpm) + ' BPM, e o pedal vai de 30 a 300');
+  r.linhas.filter(l => !RIT_IDX[l.id] || RIT_NAO_TOCA.includes(l.id)).forEach(l => p.push('trocar o ' + ritNomeDoTimbre(l.id) + ', que não toca sozinho'));
+  return p;
+}
+// mandar apaga a volta do pedal: ela está na grade daqui, ou foi a página que mandou (e está nos guardados)? Senão, só no segundo toque
+function rpPerderia(){
+  if (!loopTocando() || (rg.vivo && !rg.exemplo && !rg.mexeu)) return false;
+  return !(rp.naVolta && (rp.naVolta.exemplo || rgGuardados().some(x => ritChave(x.r) === rp.naVolta.chave)));
+}
+const rpNoModo = d => !modoPedido && (d === 'F' ? modoPedal === '11' : modoPedal === '10' && modoLooper);
+async function rpPoeNoModo(d){
+  if (rpNoModo(d)) return true;
+  const e = esperarLinha(l => d === 'F' ? /^C11(\s|$)/.test(l) : /^C10\s+LP\b/.test(l), 2500);
+  if (d === 'F') pedirModo('11'); else pedirLooper();
+  return (await e) && rpNoModo(d);
+}
+// as linhas, e a resposta do "RP FIM" ('' = não veio; 'CAIU' = a conexão)
+async function rpManda(linhas, pausa){
+  let veio = false; const resp = new Promise(res => { rp.chegou = l => { veio = true; res(l); }; }), curto = linhas.length <= 14;
+  for (let i = 0; i < linhas.length && !veio && rx; i++){
+    await send(linhas[i], true, !curto && /^RPG/.test(linhas[i]));
+    if (i % RP_SEGUIDAS === RP_SEGUIDAS - 1) await sleep(pausa);
+  }
+  if (!curto) log('→ RPG… (' + linhas.filter(l => /^RPG/.test(l)).length + ' linhas da grade)', 'tx');
+  if (!rx && rp.chegou) rp.chegou('CAIU');
+  const prazo = setTimeout(() => { if (rp.chegou) rp.chegou(''); }, RP_PRAZO_MS), r = await resp;
+  clearTimeout(prazo); rp.chegou = null; return r;
+}
+function rpLinha(line){ if (!rp.chegou || !/^(RP=OK \d+|ERR RP.*)$/.test(line)) return false; rp.chegou(line); return true; }   // true = era de quem está mandando
+function rpCaiu(){ if (rp.chegou) rp.chegou('CAIU'); rp.comecou = 0; rpPinta(); }
+function rpPorque(res, d){
+  return res === 'CAIU' ? 'A conexão caiu no meio. Conecte e mande de novo.' : res === 'SEM MODO' ? 'O pedal não foi pro ' + (d === 'F' ? 'FR' : 'LOOPER') + '. Se a calibração do pad está aberta, feche, e mande de novo.'
+    : res === '' ? 'O pedal não respondeu. Mande de novo.' : res === 'ERR RP FALTA' ? 'O ritmo não chegou inteiro, em três tentativas. Chegue mais perto do pedal e mande de novo.'
+    : res === 'ERR RP MODO' ? 'O modo do pedal mudou no meio. Mande de novo.' : res === 'ERR RP CHEIO' ? 'Não coube: passa de ' + RP_NOTAS_MAX + ' notas.' : res === 'ERR RP DADOS' ? 'O pedal não aceitou os números deste ritmo.' : 'Precisa do firmware v69.0 no pedal.';
+}
+/* onde = quem mandou: 'topo' (a grade daqui), 'part' (a partitura) ou a data de um guardado. umOk = o 1 já foi marcado */
+async function rpMandar(onde, r0, destino, bpm, umOk){
+  const FR = destino === 'F', diz = (t, c, x) => rpDiz(Object.assign({ onde: onde, texto: t, classe: c || '', destino: destino }, x || {})), nega = t => { diz(t, 'err'); return false; };
+  if (rp.ocupado) return false;
+  if (!rx) return nega('Sem conexão: conecte a StompBox e mande de novo.');
+  if (versaoPedal > 0 && !pedalV69()) return nega('Precisa do firmware v69.0 no pedal (ele está com o v' + versaoPedalTxt + ').');
+  if (stress) return nega('O teste de stress está usando o LOOPER. Espere ele acabar.');
+  const nome = ritNomeLimpo(r0.nome).trim(), r = { nome: nome || 'TESTE', tempos: r0.tempos, swing: r0.swing || 0, linhas: r0.linhas.filter(l => FR || ritNotas(l)).map(l => ({ id: l.id, v: l.v, tap: !!l.tap })) };
+  const p = FR ? ritConferir(r) : rpFaltasLooper(r, bpm); if (FR && umOk === false) p.unshift('diga onde é o 1');
+  if (p.length) return nega('Falta: ' + p.join('; ') + '.');
+  // o LOOPER está tocando alguma coisa que a página não tem: só no segundo toque
+  const c = rp.certeza; rp.certeza = null;
+  if (rpPerderia() && !(c && c.onde === onde && c.destino === destino && Date.now() < c.ate)){
+    rp.certeza = { onde: onde, destino: destino, ate: Date.now() + RP_CERTEZA_MS };
+    return nega('O ' + (modoLooper ? 'LOOPER' : 'AT') + ' está tocando uma volta que a página ainda não leu, e mandar apaga ela. Pra ficar com ela, PEDIR O RITMO antes. Pra mandar assim mesmo, toque de novo.');
+  }
+  if (onde === 'topo'){ if (FR) rgGuarda(rgRitmo()); else rgProtege(); } else if (!FR) rgProtege();   // o LOOPER vai esquecer a volta: o que está na grade fica nos guardados
+  rp.ocupado = true; diz(FR ? 'Mandando pro FR…' : 'Mandando pro LOOPER…'); let res = '';
+  try {
+    for (let v = 1; v <= 3; v++){
+      if (v > 1 && !rpNoModo(destino)){ res = rx ? 'ERR RP MODO' : 'CAIU'; break; }   // alguém mexeu na chave: não briga com ela
+      if (!(await rpPoeNoModo(destino))){ res = rx ? 'SEM MODO' : 'CAIU'; break; }
+      res = await rpManda(rpLinhas(r, destino, bpm, v === 1 ? 24 : 12), RP_PAUSA_MS * v); if (res !== '' && res !== 'ERR RP FALTA') break;
+    }
+  } finally { rp.ocupado = false; }
+  if (!/^RP=OK/.test(res)) return nega(rpPorque(res, destino));
+  const n = +res.slice(6), andamento = Math.max(30, Math.min(300, Math.round(bpm)));
+  if (FR){
+    const lado = ritmoFR[1] === n ? 1 : ritmoFR[2] === n ? 2 : 0; rgPoeNome(n, r.nome); rgNomesChegaram(); if (!lado) pedirRitmo(1, n);
+    diz('', 'ok', { n: n, bpm: andamento, nome: r.nome, lado: lado || 1, troca: !!lado });   // o texto acompanha o FR (rpTexto)
+  } else {
+    rp.naVolta = { chave: ritChave(r), exemplo: onde === 'topo' && rg.exemplo };
+    const cam = Math.ceil(n / 32); rg.mandado = { r: Object.assign({}, r, { nome: nome }), bpm: bpm, umOk: umOk };   // antes do recado: o "LOOP=TOCA" pode chegar depois do "RP=OK"
+    diz('Tocando no LOOPER, do 1, a ' + andamento + ' BPM: ' + n + (n === 1 ? ' nota, ' : ' notas, ') + cam + (cam === 1 ? ' camada' : ' camadas') + ' das ' + lpMaxCamadas() + '. É o Sampler: os 4 slots estão livres pra gravar por cima.', 'ok', { cam: cam, curto: 'No LOOPER: ' + n + (n === 1 ? ' nota, ' : ' notas, ') + cam + ' das ' + lpMaxCamadas() + ' camadas. Os 4 slots estão livres.' });
+    rg.vezes = 0; rg.quieto = true; setTimeout(() => { if (!rg.mandado || rg.lendo) return; if (loopTocando()) rgManda(); else rgAcabou('A volta parou.'); }, 150);
+  }
+  return true;
+}
+function rgMandarDaGrade(destino){ const r = rgRitmo(); if (!r){ rpDiz({ onde: 'topo', texto: 'Falta: escolher outro número de tempos.', classe: 'err' }); return; } rpMandar('topo', r, destino, 60000 / (rg.total / rg.tempos / RIT.TIQUES * rg.d.slot), rg.umOk); }
+/* ----- o recado, com um botão quando há o que fazer */
+function rpDiz(r){ rp.recado = r; rpPinta(); }
+function rpTexto(q, curto){   // curto: o da partitura, que tem menos lugar
+  if (q.n == null) return curto && q.curto || q.texto;
+  const toca = modoPedal === '11' && luzPedal.toca, meu = toca && rp.comecou === q.lado, onde = curto ? 'No FR, Ritmo ' + q.lado : '"' + q.nome + '" está no Ritmo ' + q.lado + ' do FR';
+  if (!toca) return onde + '. Comece com o pé, ' + (curto ? 'ou:' : 'como todo ritmo do FR, ou daqui:');
+  if (meu) return (curto ? 'Tocando no FR. ' : onde + ', tocando. ') + 'Mudou alguma coisa? Mande de novo: ele troca sem parar.';
+  return onde + (q.troca ? '. Se é ele que está tocando, a versão nova entra em seguida, sem parar.' : '. O FR já está tocando: se é o pedal ' + q.lado + ', ele entra no próximo 1.');
+}
+function rpAcao(){
+  const r = rp.recado; if (!r || r.classe !== 'ok' || !rx) return null;
+  if (r.destino === 'L') return loopTocando() && loop.camadas === r.cam && !loop.slots.some(Boolean) ? { t: '■ Parar', f: pararVolta } : null;   // gravou por cima: o ■ é o de sempre
+  const lado = ritmoFR[1] === r.n ? 1 : ritmoFR[2] === r.n ? 2 : 0; if (modoPedal !== '11' || !lado) return null;
+  r.lado = lado; if (luzPedal.toca) return rp.comecou === lado ? { t: '■ Parar', f: () => send('D' + lado) } : null;
+  return { t: '▶ Começar em ' + r.bpm + ' BPM', f: () => { rp.comecou = lado; send('T' + r.bpm); send('D' + lado); } };
+}
+function rpPinta(){
+  const r = rp.recado; if (r && r.classe === 'ok' && (r.destino === 'L' ? modoPedal && !loopTocando() && !rg.mandado : modoPedal === '10')) rp.recado = null;   // já não vale: a volta parou, ou o LOOPER pegou a memória de volta
+  const a = rpAcao(), q = rp.recado, txt = q ? rpTexto(q) : '';
+  document.querySelectorAll('.rgRecado').forEach(cx => {
+    const meu = !!q && cx.dataset.onde === q.onde; cx.hidden = !meu; cx.className = 'rgRecado' + (meu && q.classe ? ' ' + q.classe : '');
+    let t = cx.firstChild; if (!t){ t = document.createElement('span'); cx.appendChild(t); } if (t.textContent !== (meu ? txt : '')) t.textContent = meu ? txt : '';
+    let b = cx.querySelector('button'); if (!meu || !a){ if (b) b.remove(); return; } if (!b){ b = document.createElement('button'); b.type = 'button'; cx.appendChild(b); } b.textContent = a.t; b.onclick = a.f;
+  });
+  document.querySelectorAll('.rgBox [data-rp]').forEach(b => { b.disabled = rp.ocupado; });
+  partFala({ tipo: 'estado', ocupado: rp.ocupado, conectado: !!rx, recado: q && q.onde === 'part' ? { texto: rpTexto(q, true), classe: q.classe, acao: a ? a.t.replace(' BPM', '') : '' } : null });
+}
+/* ----- um ritmo pronto na grade. d = a leitura do pedal que está tocando ele; sem ela, a grade só mostra */
+function rgDeRitmo(r, bpm){   // uma linha = uma camada, pra ficarem na ordem dele; o slot 6 é o Sampler
+  const P = ritPassos(r), pt = P / r.tempos;
+  return { P: P, slot: 60000 / bpm / pt, um: 0, div: pt % 4 === 0 ? pt / 4 : pt % 3 === 0 ? pt / 3 : 1, swing: null, ms: 0,
+    cam: r.linhas.filter(ritNotas).map(l => ({ per: P, div: 1, notas: [...l.v].map((c, p) => ({ p: p, id: l.id, f: +c, s: 6 })).filter(x => x.f > 0) })) };
+}
+function rgMostra(r, bpm, msg, d, umOk){
+  if (!d){ clearTimeout(rg.releitura); if (rg.lendo) rgAcabou(); }
+  rg.fora = new Set(); rg.d = d || rgDeRitmo(r, bpm); rg.t0 = performance.now(); rg.vivo = !!d; rg.daqui = !d; rg.exemplo = rg.mexeu = rg.conta = rg.marcar = false; rg.aviso = '';
+  rg.um = rg.d.um * RIT.TIQUES; rg.umOk = umOk !== false; rg.tempos = r.tempos; rg.tap = ritTap(r); rg.nome = r.nome || ''; rg.swing = rg.swVeio = r.swing || 0; rg.ordem = r.linhas.map(l => l.id);
+  $('#rgNome').value = rg.nome; rgRender(); rgMsg(msg, 'ok'); rpPinta();
+}
+// a ordem dos sons é a que ele tinha antes de ir pro LOOPER; o que entrou depois vai pro fim
+function rgNaOrdem(r){ if (r && rg.ordem){ const i = l => { const k = rg.ordem.indexOf(l.id); return k < 0 ? 99 : k; }; r.linhas = r.linhas.map((l, k) => [l, k]).sort((a, b) => i(a[0]) - i(b[0]) || a[1] - b[1]).map(x => x[0]); } return r; }
+/* ----- a partitura por cima da página. É o partitura.html de sempre, num quadro: o Bluetooth fica com esta página, que não sai da frente (noutra aba, o
+   celular a deixaria dormindo). As duas conversam por recados (postMessage): ela pede pra mandar, e conta o que mudou; na volta, o que mudou vem pra cá. */
+const part = { quadro: null, versao: null, mesa: null, timer: null, fechando: null }, PART_ORIGEM = /^https?:/.test(location.protocol) ? location.origin : '*';
+function partFala(m){ if (part.quadro && part.versao) try { part.quadro.contentWindow.postMessage(Object.assign({ sb: 'remote' }, m), PART_ORIGEM); } catch(e){} }
+function partAbrir(alvo){
+  const q = document.createElement('iframe'); q.title = 'StompBox Partitura'; q.allow = 'clipboard-write'; q.src = alvo;
+  part.quadro = q; part.versao = part.mesa = part.fechando = null; if (rp.recado && rp.recado.onde === 'part') rp.recado = null;
+  $('#partNota').hidden = true; $('#partBarra').hidden = false; $('#partQuadro').replaceChildren(q); $('#partTela').hidden = false; document.documentElement.classList.add('comPart');
+  try { history.pushState({ sbPartitura: 1 }, ''); } catch(e){}   // o "voltar" do celular fecha a partitura, e não a página
+  clearTimeout(part.timer); part.timer = setTimeout(() => { if (part.quadro === q && !part.versao){ const n = $('#partNota'); n.textContent = 'Esta partitura não conversa com a página: os botões que mandam pro pedal só vêm com o partitura.html v2.0, na mesma pasta desta página.'; n.hidden = false; } }, 4000);
+}
+const partRitmo = x => { const r = x && x.ritmo; return r && Array.isArray(r.linhas) && r.linhas.length && r.tempos >= 1 && r.linhas.every(l => l && Number.isInteger(l.id) && typeof l.v === 'string' && /^[.1-9]+$/.test(l.v) && l.v.length === r.linhas[0].v.length) ? { nome: String(r.nome || ''), tempos: r.tempos | 0, swing: r.swing | 0, linhas: r.linhas.map(l => ({ id: l.id, v: l.v, tap: !!l.tap })) } : null; };
+window.addEventListener('message', e => {
+  const m = e.data; if (!part.quadro || e.source !== part.quadro.contentWindow || !m || m.sb !== 'partitura') return;
+  if (m.tipo === 'pronta'){ part.versao = String(m.versao || '?'); $('#partNota').hidden = $('#partBarra').hidden = true; rpPinta(); }   // ela tem o Voltar dela
+  else if (m.tipo === 'mandar'){ const r = partRitmo(m); if (r && (m.destino === 'F' || m.destino === 'L')) rpMandar('part', r, m.destino, Math.max(30, Math.min(300, +m.bpm || 100))); }
+  else if (m.tipo === 'acao'){ const a = rpAcao(); if (a) a.f(); }
+  else if (m.tipo === 'mesa'){ part.mesa = m; if (part.fechando) part.fechando(); }
+  else if (m.tipo === 'fechar') partFecha();
+});
+function partFecha(){ if (!part.quadro) return; const q = part.quadro; if (history.state && history.state.sbPartitura){ history.back(); setTimeout(() => { if (part.quadro === q) partSome(); }, 500); } else partSome(); }
+window.addEventListener('popstate', () => { if (part.quadro) partSome(); });
+$('#partFecha').onclick = partFecha;
+async function partSome(){
+  const q = part.quadro; if (!q || part.fechando) return; clearTimeout(part.timer);
+  if (part.versao){ const m = new Promise(res => { part.fechando = res; }); partFala({ tipo: 'fechando' }); await Promise.race([m, sleep(300)]); }   // o que mudou por último
+  const mesa = part.mesa; part.quadro = part.versao = part.mesa = part.fechando = null; $('#partTela').hidden = true; $('#partQuadro').replaceChildren(); document.documentElement.classList.remove('comPart');
+  if (rp.recado && rp.recado.onde === 'part') rp.recado = rp.recado.classe === 'ok' ? Object.assign(rp.recado, { onde: 'topo' }) : null;
+  const l = (mesa && Array.isArray(mesa.ritmos) ? mesa.ritmos : []).map(x => ({ r: partRitmo(x), bpm: Math.max(30, Math.min(300, +x.bpm || 100)) })), atual = l[mesa ? mesa.atual : -1];
+  l.slice().reverse().forEach(x => { if (x.r) rgGuardaRitmo(x.r, x.bpm, true, true); });
+  if (atual && atual.r){ const g = rg.d && !rg.exemplo && rgRitmo(); if (!(g && rg.vivo && ritChave(g) === ritChave(atual.r))){ rgProtege(); rgMostra(atual.r, atual.bpm, 'Voltou da partitura, com o que você mudou' + (atual.r.nome ? ' no "' + atual.r.nome + '"' : '') + '. Ficou também nos guardados.'); } }
+  rpPinta();
 }
 $('#rgPedir').onclick = rgPedir;
 $('#rgExemplo').onclick = () => { if (!rg.lendo) rgAbrir(ritLerRV(RG_EXEMPLO), performance.now(), true); };
@@ -9081,7 +9403,8 @@ $('#rgUmOk').onclick = () => rgMarca(rg.um);
 $('#rgUmAntes').onclick = () => rgMarca(rg.um - rg.total / (rg.cels.length || 1)); $('#rgUmDepois').onclick = () => rgMarca(rg.um + rg.total / (rg.cels.length || 1));
 $('#rgNome').addEventListener('input', e => { const i = e.target, p = i.selectionStart, t = ritNomeLimpo(i.value); if (t !== i.value){ i.value = t; try { i.setSelectionRange(p, p); } catch(_){} } rg.nome = t; rgPronto(rgRitmo()); });
 $('#rgCopiar').onclick = async () => { const r = rgRitmo(); if (rgFaltas(r).length) return; const ok = await copiarTexto(ritCodigo(r, rgComentario()), $('#rgCopiar')); rgGuarda(r); if (ok) avisoStatus('Copiado: cole no ritmos_fr.h, na linha marcada', 'on', 5000); };
-$('#rgPartitura').onclick = () => { const r = rgRitmo(); if (!r) return; if (!r.nome.trim()) r.nome = 'RITMO'; if (!rgFaltas(r).length) rgGuarda(r); rgAbrePartitura(r); };
+$('#rgPartitura').onclick = () => { const r = rgRitmo(); if (!r) return; if (!rgFaltas(r).length) rgGuarda(r); else rgProtege(); if (!r.nome.trim()) r.nome = 'RITMO'; rgAbrePartitura(r, rgComentario()); };   // v36.0: + rgProtege, e leva o andamento (ATÉ A v35.1: if (!r.nome.trim()) r.nome = 'RITMO'; if (!rgFaltas(r).length) rgGuarda(r); rgAbrePartitura(r);)
+$('#rgTocarFR').onclick = () => rgMandarDaGrade('F'); $('#rgMandarLP').onclick = () => rgMandarDaGrade('L');   // v36.0
 $('#rgEnviar').onclick = () => { const r = rgRitmo(); if (rgFaltas(r).length) return; rgGuarda(r); navigator.share({ title: r.nome, text: ritCodigo(r, rgComentario()) }).catch(() => {}); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) rgAnda(); });
 window.addEventListener('storage', e => { if (e.key === CHAVE_RITMOS) rgRenderLista(); });   // a partitura, aberta noutra aba, guardou
@@ -9263,7 +9586,7 @@ document.querySelectorAll('#desenhoBtns [data-desenho]').forEach(b => { b.onclic
 pintarDesenho();
 
 /* ---------- v32.3 — O MAPA DE PINOS ----------
-   PINOS: [GPIO, grupo, nome curto, nome inteiro, #define no firmware, como liga, cuidado]. Conferido com o firmware v68.1.
+   PINOS: [GPIO, grupo, nome curto, nome inteiro, #define no firmware, como liga, cuidado]. Conferido com o firmware v69.0.
    Mudou um pino no firmware? Mude aqui também (e no mestre MAPA_DE_PINOS_ATUAL.md). A placa é a DevKitC-1 de 44 pinos. */
 const PIN_GRUPOS = { T: 'Pedais e pad', B: 'Botões e chaves', A: 'Áudio', O: 'Tela', L: 'LED', V: 'Livre', N: 'Não usar', E: 'Energia' };
 const LIGA_GND = 'Um fio no GPIO e o outro no GND, sem resistor.', LIGA_PIEZO = 'Piezo, entrada analógica. Só pode ser um pino do 1 ao 10: os outros não leem sensor com o Bluetooth ligado.',
