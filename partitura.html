@@ -1,13 +1,16 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX PARTITURA — v1.0 (23/12/2026 18:59)
+ STOMPBOX PARTITURA — v2.1 (24/12/2026 15:26)   (a v1.0 é de 23/12/2026 18:59)
  ============================================================
  O HTML auxiliar da Gravação de ritmos. Mostra um ritmo do FR como partitura, uma pauta por instrumento, deixa editar nota por nota, toca com
- sons de mentira pra conferir, e entrega a tabela pronta pro ritmos_fr.h do firmware v68.0.
+ sons de mentira pra conferir, e entrega a tabela pronta pro ritmos_fr.h do firmware v68.0 em diante.
  Um arquivo só, sem internet e sem Bluetooth: abre no celular ou no computador. Ao lado da StompBox Remote, com o nome partitura.html, o botão
  "Abrir na partitura" traz o ritmo direto; em outro lugar, é colar o código.
- O changelog vai num arquivo próprio, o StompBox_Partitura_v1.0_CHANGELOG.md.
+ v2.0 — Aberta pela Remote v36.0, ela fica por cima daquela página, que está com o Bluetooth: aparecem os botões TOCAR NO FR e MANDAR PRO LOOPER
+ (firmware v69.0), e o que você muda volta pra Remote quando fecha. Quem fala com o pedal é a Remote; esta aqui só pede.
+ v2.1 — Com a Remote v36.1, o TOCAR NO FR só aparece se o firmware do pedal é o v69.0: a v69.1 manda só pro LOOPER.
+ O changelog vai num arquivo próprio, o StompBox_Partitura_v2.1_CHANGELOG.md.
  ============================================================
 -->
 <html lang="pt-BR">
@@ -66,6 +69,16 @@ svg .mudo .nota,svg .mudo .forca{opacity:.32}svg .mudo .risco{opacity:.32}
 svg .sel{fill:var(--marca);opacity:.2}svg .cursor{stroke:var(--marca);stroke-width:2}
 svg .toca{fill:transparent}
 .doca{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--painel);border-top:1px solid var(--linha);padding:9px max(12px,env(safe-area-inset-right,0px)) calc(9px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));display:grid;gap:8px}
+/* v2.0 — por dentro da Remote: a linha que manda pro pedal */
+.pedal{display:grid;gap:7px;max-width:640px;width:100%;margin:0 auto}
+.pedal .fila button{flex:1 1 0;border-color:var(--verde);font-weight:700;font-size:14px;padding:0 6px;line-height:1.15}
+.pedalDiz{display:flex;align-items:center;gap:10px;font-size:13.5px;line-height:1.3;color:var(--fraco)}
+.pedalDiz.ok{color:var(--texto)}.pedalDiz.err{color:var(--alerta)}
+.pedalDiz span{flex:1 1 0}
+@media(max-width:350px){.doca{padding-left:8px;padding-right:8px}.doca .fila{gap:4px}.doca button{padding:0 5px;font-size:13px}#tocar{min-width:78px}.bpm button{min-width:27px}.bpm input{width:38px}}
+.pedalDiz button{flex:none;min-height:38px;background:var(--verde);border-color:var(--verde);color:#0c1116;font-weight:700}
+body.naRemote{padding-bottom:calc(250px + env(safe-area-inset-bottom,0px))}
+body.naRemote .marca{display:none}body.naRemote .topo{padding-top:7px;padding-bottom:7px}#volta{margin-right:auto;padding-left:10px}
 .doca .fila{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:nowrap}
 #tocar{min-width:104px;background:var(--marca);border-color:var(--marca);color:#fff;font-weight:700}
 #tocar[aria-pressed=true]{background:var(--texto);border-color:var(--texto);color:#111318}
@@ -98,7 +111,7 @@ dialog pre{margin:0 0 12px;max-height:46vh;overflow:auto;border-radius:10px;bord
 <body>
 <header class="topo">
   <div class="marca">StompBox Partitura<small>os ritmos do FR, nota por nota</small></div>
-  <button type="button" id="btAbrir">Abrir</button><button type="button" id="btNovo">Novo</button><button type="button" id="btCodigo" class="forte"><span class="longo">Levar pro </span>código</button>
+  <button type="button" id="volta" hidden>◀ Voltar</button><button type="button" id="btAbrir">Abrir</button><button type="button" id="btNovo">Novo</button><button type="button" id="btCodigo" class="forte"><span class="longo">Levar pro </span>código</button>
 </header>
 <nav class="fichas" id="fichas" role="tablist" aria-label="Ritmos abertos"></nav>
 <section class="dados" id="dados" aria-label="O ritmo">
@@ -119,10 +132,14 @@ dialog pre{margin:0 0 12px;max-height:46vh;overflow:auto;border-radius:10px;bord
   <li><b>O 1 fora do lugar?</b> Use as setas: o ritmo inteiro anda um passo.</li>
   <li><b>No computador:</b> espaço toca e para; as setas andam; 1 a 9 põe a nota; Delete apaga; T marca a condução; Ctrl+Z desfaz.</li>
   <li><b>O som daqui é de mentira</b>, feito pelo navegador, só pra conferir o ritmo. O de verdade é o do pedal.</li>
+  <!-- v2.1 (ATÉ A v2.0: "(firmware v69.0)", e o TOCAR NO FR vinha antes) -->
+  <li><b>Pra ouvir no pedal</b> (firmware v69.1 ou v69.0), abra a partitura pela StompBox Remote conectada. <b>MANDAR PRO LOOPER</b>: ele começa a tocar como o Sampler, no BPM daqui, com os 4 slots livres pra gravar por cima. <b>TOCAR NO FR</b>, que só aparece com o firmware v69.0: o ritmo entra no fim da lista, no Ritmo 1, e você começa com o pé. Mudou uma nota? Toque de novo: ele troca na batida seguinte, sem parar. Ao fechar, o que você mudou volta pra Remote.</li>
   <li><b>Levar pro código:</b> copie a tabela e cole no ritmos_fr.h, na linha marcada, ou baixe o arquivo inteiro, com todos os ritmos abertos aqui, e ponha na pasta do .ino.</li>
 </ul></details>
 <p class="versao" id="versao"></p>
 <footer class="doca">
+  <div class="pedal" id="pedal" hidden><div class="pedalDiz" id="pedalDiz" role="status" hidden><span></span><button type="button" id="pedalAcao" hidden></button></div>
+  <div class="fila"><button type="button" id="mandaFR">TOCAR NO FR</button><button type="button" id="mandaLP">MANDAR PRO LOOPER</button></div></div>   <!-- v2.0 -->
   <div class="fila"><button type="button" id="tocar" aria-pressed="false">▶ Tocar</button><span class="bpm"><button type="button" id="bpmMenos" aria-label="Mais devagar">−</button><input type="number" id="bpm" min="30" max="300" value="100" inputmode="numeric" aria-label="BPM"><button type="button" id="bpmMais" aria-label="Mais rápido">+</button></span><button type="button" class="liga" id="click" aria-pressed="false">Click</button><button type="button" id="desfaz" aria-label="Desfazer">↶</button><button type="button" id="refaz" aria-label="Refazer">↷</button></div>
   <div class="fila"><div class="forcas" id="forcas" role="radiogroup" aria-label="A força da nota"></div></div>
 </footer>
@@ -277,7 +294,7 @@ function ritLerRV(linhas){
     else if ((m = l.match(/^RVN(\d)((?:[0-9A-F]{6}){1,3})$/)) && d.cam[+m[1]]){
       for (let k = 0; k < m[2].length; k += 6){ const h = m[2].slice(k, k + 6); d.cam[+m[1]].notas.push({ p: parseInt(h.slice(0, 2), 16), id: parseInt(h.slice(2, 4), 16), f: parseInt(h[4], 16), s: parseInt(h[5], 16) }); lidas++; }
     }
-    else if ((m = l.match(/^RV FIM (\d+) (\d+)$/))){ d.ms = +m[1]; total = +m[2]; }
+    else if ((m = l.match(/^RV FIM (-?\d+) (\d+)$/))){ d.ms = +m[1]; total = +m[2]; }   // v69.0: pode ser negativo
   }
   return d && d.P > 0 && d.slot > 0 && total === lidas && d.cam.length && d.cam.filter(Boolean).length === d.cam.length ? d : null;
 }
@@ -372,7 +389,7 @@ function ritLerCodigo(texto){
   return { ritmos: ritmos, erros: erros };
 }
 /* ---------- A PARTITURA ---------- */
-const VERSAO = 'v1.0', CHAVE_DOC = 'sb_partitura', CHAVE_RITMOS = 'sb_ritmos';   // a sb_ritmos é a lista de guardados da Remote (no mesmo endereço, é a mesma)
+const VERSAO = 'v2.1', CHAVE_DOC = 'sb_partitura', CHAVE_RITMOS = 'sb_ritmos';   // a sb_ritmos é a lista de guardados da Remote (no mesmo endereço, é a mesma)
 const $ = s => document.querySelector(s), pad = (n, t) => String(n).padStart(t, '0');
 const NOMES = ['CAJON B', 'BUMBO 24', 'BUMBO 22', 'BUMBO 20', 'BUMBO 808', 'CARRILHAO', 'PANDEIROLA', 'COWBELL', 'AFOXE', 'ARO DE CAIXA', 'CHIMBAL', 'BLOCO L', 'BLOCO H', 'TRI ABERTO', 'TRI ABAFADO',
   'MARACA', 'SURDO', 'CRASH 16', 'SPLASH 10', 'CRASH 18', 'BUMBO FSA', 'VIOLAO B', 'VIOLAO A', 'CAIXA REVERB', 'CAIXA ZEZE', 'CARRILHAO 2', 'LASER GUN', 'GUN RELOAD', 'CHICOTE', 'NEXTEL', 'CAJON+CR16', 'CAJON+CR18',
@@ -392,16 +409,18 @@ const DE_FABRICA = ritLerCodigo(`{ "VANEIRA", 2, 0, { { IDX_CAJON_KICK, "8..89..
 let doc = { ritmos: [], atual: 0 }, sel = null, forca = 9; const passado = [], futuro = [], mudos = new WeakMap();
 const R = () => doc.ritmos[doc.atual], porTempo = r => ritPassos(r) / r.tempos, copia = x => JSON.parse(JSON.stringify(x));
 const ehRitmo = r => r && typeof r.nome === 'string' && r.tempos >= 1 && Array.isArray(r.linhas) && r.linhas.every(l => l && typeof l.v === 'string' && l.v.length === r.linhas[0].v.length && l.v.length % r.tempos === 0 && RIT_IDX[l.id]) && r.linhas.length > 0;
-function guardaDoc(){ try { localStorage.setItem(CHAVE_DOC, JSON.stringify(doc)); } catch(e){} }
+function guardaDoc(){ try { localStorage.setItem(CHAVE_DOC, JSON.stringify(doc)); } catch(e){} contaMesaLogo(); }   // v2.0: + contaMesaLogo
 function muda(fn){
   const antes = JSON.stringify(doc); fn(R()); if (JSON.stringify(doc) === antes) return false;
   passado.push(antes); if (passado.length > 200) passado.shift(); futuro.length = 0; guardaDoc(); desenha(); return true;
 }
 function volta(de, para){ if (!de.length) return; para.push(JSON.stringify(doc)); doc = JSON.parse(de.pop()); if (sel && !(R() && R().linhas[sel.l] && sel.k < ritPassos(R()))) sel = null; guardaDoc(); desenha(); }
 const compassoDe = r => r.compasso || (r.tempos % 3 === 0 && r.tempos % 2 ? 3 : r.tempos >= 8 ? 4 : 2);
+const chave = r => JSON.stringify([r.nome, r.tempos, r.swing, r.linhas.map(l => [l.id, l.v, !!l.tap])]);   // v2.0: daqui (ATÉ A v1.0, dentro do abre)
+const naRemote = { on: false, comoVieram: new Set(), timer: null };   // v2.0 — comoVieram: os ritmos como foram abertos; o que não está aqui, você mudou
 function abre(lista, aviso){   // põe ritmos na mesa; um igual a um que já está aberto só é escolhido
   if (!lista.length) return;
-  const chave = r => JSON.stringify([r.nome, r.tempos, r.swing, r.linhas.map(l => [l.id, l.v, !!l.tap])]);
+  lista.forEach(r => naRemote.comoVieram.add(chave(r)));   // v2.0
   muda(() => { lista.forEach(r => { const k = doc.ritmos.findIndex(x => chave(x) === chave(r)); if (k >= 0) doc.atual = k; else { doc.ritmos.push(copia(r)); doc.atual = doc.ritmos.length - 1; } }); });
   sel = null; para(); desenha(); if (R().bpm) $('#bpm').value = R().bpm; const p = ritConferir(R()); if (aviso) avisa(aviso + (p.length ? ' Pra ir pro código, falta: ' + p.join('; ') + '.' : ''), !p.length); window.scrollTo(0, 0);
 }
@@ -656,14 +675,40 @@ $('#codBaixa').onclick = () => { const a = document.createElement('a'), u = URL.
 $('#codGuarda').onclick = e => { const b = e.currentTarget; let g = []; try { g = JSON.parse(localStorage.getItem(CHAVE_RITMOS) || '[]'); } catch(_){} if (!Array.isArray(g)) g = []; const { compasso, bpm: bp, obs, ...r } = R(), t = JSON.stringify(r), tem = g.some(x => x && JSON.stringify(x.r) === t);
   if (!tem) g.unshift({ q: new Date().toISOString(), bpm: bp || bpm(), r: r }); let ok = true; try { localStorage.setItem(CHAVE_RITMOS, JSON.stringify(g)); } catch(_){ ok = false; } b.textContent = !ok ? 'Não deu pra guardar' : tem ? 'Já estava guardado' : 'Guardado ✓'; setTimeout(() => { b.textContent = 'Guardar neste aparelho'; }, 1700); };
 $('#fechaRitmo').onclick = () => { $('#dlgCodigo').close(); sel = null; const n = R().nome; muda(() => { doc.ritmos.splice(doc.atual, 1); if (!doc.ritmos.length) doc.ritmos.push(copia(PRONTOS[0])); doc.atual = Math.min(doc.atual, doc.ritmos.length - 1); }); avisa('Fechei o ' + (n || 'ritmo') + '. O ↶ traz de volta.', true); };
+/* ---------- v2.0 — POR DENTRO DA REMOTE ----------
+   A Remote v36.0 abre esta página num quadro por cima dela, porque o Bluetooth não sai de lá. As duas conversam por recados: esta diz "pronta" e pede pra
+   mandar o ritmo que está na folha; a Remote manda pro pedal e conta como foi. Os ritmos que mudaram vão pra ela a cada mudança, e na hora de fechar.
+   Sozinha, ninguém responde ao "pronta", e nada disto aparece. */
+const ORIGEM = /^https?:/.test(location.protocol) ? location.origin : '*', semExtras = ({ nome, tempos, swing, linhas }) => ({ nome: nome, tempos: tempos, swing: swing, linhas: linhas.map(l => ({ id: l.id, v: l.v, tap: !!l.tap })) });
+function fala(m){ if (window.parent !== window) try { window.parent.postMessage(Object.assign({ sb: 'partitura' }, m), ORIGEM); } catch(e){} }
+function contaMesa(){
+  clearTimeout(naRemote.timer); if (!naRemote.on) return;
+  const l = doc.ritmos.filter(r => !naRemote.comoVieram.has(chave(r)) && r.linhas.some(ritNotas));
+  fala({ tipo: 'mesa', ritmos: l.map(r => ({ ritmo: semExtras(r), bpm: r === R() ? bpm() : r.bpm || 100 })), atual: l.indexOf(R()) });
+}
+function contaMesaLogo(){ if (!naRemote.on) return; clearTimeout(naRemote.timer); naRemote.timer = setTimeout(contaMesa, 250); }
+function manda(destino){ const r = R(); if (!r) return; para(); fala({ tipo: 'mandar', destino: destino, ritmo: semExtras(r), bpm: bpm() }); }
+$('#mandaFR').onclick = () => manda('F'); $('#mandaLP').onclick = () => manda('L'); $('#pedalAcao').onclick = () => { para(); fala({ tipo: 'acao' }); }; $('#volta').onclick = () => fala({ tipo: 'fechar' });
+window.addEventListener('message', e => {
+  const m = e.data; if (window.parent === window || e.source !== window.parent || !m || m.sb !== 'remote') return;
+  if (!naRemote.on){ naRemote.on = true; document.body.classList.add('naRemote'); $('#pedal').hidden = $('#volta').hidden = false; }
+  if (m.tipo === 'fechando'){ para(); contaMesa(); return; }
+  if (m.tipo !== 'estado') return;
+  const d = $('#pedalDiz'), t = d.firstChild, a = $('#pedalAcao'), q = m.recado || { texto: m.conectado ? '' : 'A Remote está sem conexão com o pedal.', classe: '', acao: '' };
+  $('#mandaFR').hidden = m.fr === false;   // v2.1 — a Remote v36.1 diz se o firmware do pedal tem o FR (a v36.0 não diz nada, e o botão fica)
+  $('#mandaFR').disabled = $('#mandaLP').disabled = !!m.ocupado; d.hidden = !q.texto; d.className = 'pedalDiz' + (q.classe ? ' ' + q.classe : ''); if (t.textContent !== q.texto) t.textContent = q.texto; a.hidden = !q.acao; a.textContent = q.acao || '';
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && naRemote.on && !document.querySelector('dialog[open]')) fala({ tipo: 'fechar' }); });
 document.querySelectorAll('[data-fecha]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 /* ----- a abertura: o que estava na mesa (na primeira vez, os prontos) e, se veio um ritmo no endereço (da Remote), ele */
 function doEndereco(){ const m = location.hash.match(/^#ritmo=(.+)$/); if (!m) return; let t = ''; try { t = decodeURIComponent(m[1]); } catch(e){} history.replaceState(null, '', location.pathname + location.search); if (t) abreTexto(t); }
 { let d = null; try { d = JSON.parse(localStorage.getItem(CHAVE_DOC) || 'null'); } catch(e){} if (d && Array.isArray(d.ritmos)) d.ritmos = d.ritmos.filter(ehRitmo);
   doc = d && d.ritmos && d.ritmos.length ? { ritmos: d.ritmos, atual: Math.min(Math.max(0, d.atual | 0), d.ritmos.length - 1) } : { ritmos: copia(PRONTOS), atual: 0 }; }
-$('#versao').textContent = 'StompBox Partitura ' + VERSAO + ' · casada com o firmware v68.0 e a Remote v35.0 · nada sai deste aparelho: o que você faz aqui fica guardado nele';
+$('#versao').textContent = 'StompBox Partitura ' + VERSAO + ' · casada com o firmware v69.1 e a Remote v36.1 · nada sai deste aparelho: o que você faz aqui fica guardado nele';
+doc.ritmos.forEach(r => naRemote.comoVieram.add(chave(r)));   // v2.0
 desenha(); doEndereco(); if (R().bpm) $('#bpm').value = R().bpm; window.addEventListener('hashchange', doEndereco);
+fala({ tipo: 'pronta', versao: VERSAO });   // v2.0
 { let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w){ w = innerWidth; desenha(); } }); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(desenha);
 </script>
