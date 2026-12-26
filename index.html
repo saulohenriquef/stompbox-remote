@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v40.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v40.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v40.0_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v40.1_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2249,241 +2249,6 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 </details></div>
 
 <h2 data-rec="simulacao">Simulação do Pedal</h2>
-<!-- v40.0 — a cópia de dentro dos dois arquivos separados, posta pelo gerador da versão. Pra mudar os ritmos ou os timbres, troque o ritmos_fr.h ou o timbres.json do site -->
-<script type="text/plain" id="ritmosDeDentro">
-// ============================================================
-// RITMOS_FR.H — OS SEUS RITMOS DO FR (firmware v68.0 em diante)
-// ============================================================
-// VERSÃO DESTE ARQUIVO: ritmos_stompbox_v70_1_26-12-2026_14h05.h (26/12/2026 14:05), pro firmware v70.1. Na pasta do .ino o nome tem de ser
-// ritmos_fr.h: cole este conteúdo nele.
-// O QUE MUDOU: entraram a GUARANIA, a GUARANIA2 e a PRIMAVERA. No arquivo de 26/12/2026 13:49, o ROCK LATIN: o cowbell só nos tempos.
-//
-// Fica na mesma pasta do .ino, ao lado do estados.h. É SEU: numa versão nova do
-// firmware, copie este arquivo pra pasta nova e os seus ritmos continuam.
-//
-// PRA PÔR UM RITMO: na StompBox Remote, em "Gravação de ritmos", peça o ritmo ao LOOPER,
-// marque o tempo 1, escolha os tempos e a condução, toque em COPIAR O CÓDIGO e cole aqui
-// embaixo, na linha marcada. Compile e grave: ele aparece no FR depois do MODA B.
-// PRA MEXER NOTA POR NOTA: abra este arquivo na StompBox Partitura (o partitura.html). Ela
-// mostra cada ritmo como partitura, toca, e baixa o ritmos_fr.h pronto.
-//
-// COMO LER (os seus ritmos entram na lista na ordem em que estão aqui):
-//
-//   { "MEU SAMBA", 4, 0, {                    o nome (até 10 letras, sem acento), os tempos, o swing
-//     //               1...2...3...4...
-//     { IDX_BB24,     "9..7..8...9....." },        um som por linha, um caractere por passo:
-//     { IDX_CHIMBAL,  "7.5.7.5.7.5.7.5.", TAP },   . = silêncio; de 1 (fraco) a 9 (forte)
-//     { IDX_ARO_CX,   "....9.......9..." },
-//   } },
-//
-//   - TODAS as linhas de um ritmo têm o mesmo número de passos, e ele tem de dar certinho
-//     nos tempos (16 passos em 4 tempos = 4 por tempo; 12 em 4 = tercinas).
-//   - Cabem 50 ritmos; em cada um, até 12 sons, 64 tempos e 255 passos.
-//   - TAP marca o som do TAP com som: é a linha que o seu pé toca, uma pisada por nota. Os
-//     sons que caem no mesmo passo saem junto. Uma linha por ritmo, só uma.
-//   - O SWING vai de -50 a 50 (% de um passo): atrasa o "e" e o "a". 0 = reto. O controle de
-//     swing da página, quando não está em 0, vale por cima.
-//   - Os nomes dos timbres (IDX_...) são os do firmware; o código copiado já vem com eles.
-//   - Errou alguma coisa? A compilação para e diz o que é. O número que ela mostra em
-//     "reduces to (N == 0)" é o do ritmo com o erro, contando de cima.
-//   - Tire um ritmo apagando o bloco dele. Os que vêm depois andam uma posição: se um deles
-//     estiver na cena gravada no pedal, escolha de novo e grave a cena.
-//
-constexpr RitmoGravado RITMOS_GRAVADOS[] = {
-
-  // ----- COLE OS SEUS RITMOS AQUI EMBAIXO -----
-
-  // ROCK: dois compassos de 4 por 4: chimbal em colcheias, prato na cabeça, virada no fim. De 90 a 140 BPM.
-  { "ROCK", 8, 0, {
-    //                 1...2...3...4...5...6...7...8...
-    { IDX_BB24,       "9.......9.9.....9.....9.9.9....." },
-    { IDX_CAIXA_ZEZE, "....9.......9.......9.......9.67" },
-    { IDX_CHIMBAL,    "9.6.8.6.9.6.8.6.9.6.8.6.9.6.8.6.", TAP },
-    { IDX_CRASH16,    "9..............................." },
-    { IDX_PANDEIROLA, "....6.......6.......6.......6..." },
-    { IDX_SURDO,      "...............................8" },
-  } },
-
-  // ROCK LATIN: o rock com as congas por cima; o cowbell bate os tempos. De 100 a 130 BPM.
-  { "ROCK LATIN", 8, 0, {
-    //                   1...2...3...4...5...6...7...8...
-    { IDX_BB22,         "9.....9.9.....7.9.....9.9.....7." },
-    { IDX_CAIXA_REVERB, "....9.......9.......9.......9..." },
-    { IDX_COWBELL,      "9...7...9...7...9...7...9...7...", TAP },
-    { IDX_CONGA_HM,     "3.2...2...2.....3.2.......2....." },
-    { IDX_CONGA_SLAP,   "....8...............8..........." },
-    { IDX_CONGA_H,      "............9.8.............9.8." },
-    { IDX_CONGA_L,      "......................8.9......." },
-    { IDX_MARACA,       "6.4.6.4.6.4.6.4.6.4.6.4.6.4.6.4." },
-    { IDX_CRASH18,      "7..............................." },
-  } },
-
-  // TUMBAO: a marcha das congas, com a clave no bloco agudo e a maraca em colcheias. De 90 a 180 BPM.
-  { "TUMBAO", 8, 0, {
-    //                 1...2...3...4...5...6...7...8...
-    { IDX_CONGA_HM,   "4.2.......2.....4.2...2.4.2....." },
-    { IDX_CONGA_SLAP, "....9...............9..........." },
-    { IDX_CONGA_H,    "............9.9.............9.9." },
-    { IDX_CONGA_L,    "......9.9......................." },
-    { IDX_BLOCO_H,    "8.....8.....8.......8...8......." },
-    { IDX_COWBELL,    "7...5.5.7...5.5.7...5.5.7...5.5." },
-    { IDX_MARACA,     "7.4.6.4.7.4.6.4.7.4.6.4.7.4.6.4.", TAP },
-  } },
-
-  // BAIAO: a zabumba, o bacalhau no aro, o triângulo abrindo no contratempo. De 80 a 120 BPM.
-  { "BAIAO", 4, 0, {
-    //                        1...2...3...4...
-    { IDX_B_FSA,             "9..9....9..9..7." },
-    { IDX_ARO_CX,            "..7...8...7...8." },
-    { IDX_AFOXE,             "8.5.7.5.8.5.7.5.", TAP },
-    { IDX_TRIANGULO_ABAFADO, "76.676.676.676.6" },
-    { IDX_TRIANGULO_ABERTO,  "..9...9...9...9." },
-    { IDX_COWBELL,           "6.....6...6.6..." },
-  } },
-
-  // SAMBA REG: os surdos no 1 e no 2, a clave no aro, a caixa em semicolcheias baixinha, as congas respondendo. De 80 a 105 BPM.
-  { "SAMBA REG", 4, 0, {
-    //                 1...2...3...4...
-    { IDX_SURDO,      "....9.......9..." },
-    { IDX_BB20,       "8.......8.....77" },
-    { IDX_ARO_CX,     "9..9..9...9.9..." },
-    { IDX_CAIXA_ZEZE, "4224224222424222" },
-    { IDX_COWBELL,    "8...7...8...7...", TAP },
-    { IDX_CONGA_H,    "......88......88" },
-    { IDX_CONGA_SLAP, "..7.......7....." },
-    { IDX_CONGA_L,    "............8..." },
-  } },
-
-  { "ARROCHA", 4, 0, {
-    //                 1...2...3...4...
-    { IDX_CAJON_KICK, "9.......9...9..." },
-    { IDX_ARO_CX,     "9.....9.....9..." },
-    { IDX_MARACA,     "9.9.9...9.9.9...", TAP },
-    { IDX_BLOCO_H,    "......9.....9..." },
-  } },   // 24/12/2026 12:24, a 128 BPM no LOOPER
-
-  { "GUARANIA", 3, 0, {
-    //                 1...2...3...
-    { IDX_MARACA,     "9.9.9.9.9.99", TAP },
-    { IDX_CAJON_KICK, "9...9...9..." },
-    { IDX_ARO_CX,     "..9...9.9..." },
-  } },
-
-  { "GUARANIA2", 3, 0, {
-    //                 1...2...3...
-    { IDX_MARACA,     "9.9.9.9.9.99" },
-    { IDX_CAJON_KICK, "9...9...9...", TAP },
-    { IDX_ARO_CX,     "..9...9.9..." },
-  } },
-
-  { "PRIMAVERA", 2, 0, {
-    //                 1...2...
-    { IDX_CAJON_KICK, "9...9...", TAP },
-    { IDX_ARO_CX,     "....9..." },
-  } },
-
-  // ----- COLE OS SEUS RITMOS AQUI EM CIMA -----
-  {}   // o fim da tabela: não apague esta linha
-};
-</script>
-<script type="text/plain" id="timbresDeDentro">
-{
-  "versao": "26/12/2026 14:30",
-  "leia": [
-    "OS TIMBRES DE MENTIRA da StompBox simulada (na Remote) e da Partitura. Os sons de verdade estão no pedal: nada daqui muda ele.",
-    "Cada timbre tem o nome que o firmware usa (sem o IDX_), o nome do visor e as peças do som, que tocam juntas. A força 1 é o normal; 0.5 é a metade.",
-    "pele: um tambor. O tom desce de 'de' até 'ate' (em Hz), e o som dura 'dura' segundos.",
-    "chiado: ruído com filtro. highpass deixa passar só o agudo, acima do 'corte'; lowpass, só o grave, abaixo; bandpass, só perto dele. Com 'ataque', ele entra aos poucos.",
-    "sino: uma ou mais 'notas' (em Hz) ao mesmo tempo. A 'onda' muda a cor: sine (lisa), triangle, square ou sawtooth.",
-    "Pra qualquer peça: 'espera' (segundos até começar), 'vezes' com 'cada' (repete, de tantos em tantos segundos) e 'sobe' (Hz a mais a cada vez).",
-    "voz triangulo: um toque corta o anterior, como no pedal.",
-    "simulada: na StompBox simulada, esse timbre usa o som de outro, ou fica mudo. Tire isso pra ele tocar o próprio som. Na Partitura todos tocam o próprio.",
-    "Errou alguma coisa? A página avisa e usa os timbres que vieram dentro dela."
-  ],
-  "timbres": {
-    "CAJON_KICK": { "nome": "CAJON B", "som": [
-      { "tipo": "pele", "forca": 1, "de": 112, "ate": 56, "dura": 0.2 },
-      { "tipo": "chiado", "forca": 0.25, "filtro": "lowpass", "corte": 1100, "q": 0.7, "dura": 0.05 } ] },
-    "BB24": { "nome": "BUMBO 24", "som": [
-      { "tipo": "pele", "forca": 1.1, "de": 98, "ate": 42, "dura": 0.36 } ] },
-    "BB22": { "nome": "BUMBO 22", "simulada": "BB24", "som": [
-      { "tipo": "pele", "forca": 1.05, "de": 108, "ate": 46, "dura": 0.32 } ] },
-    "BB20": { "nome": "BUMBO 20", "simulada": "BB24", "som": [
-      { "tipo": "pele", "forca": 1, "de": 124, "ate": 54, "dura": 0.28 } ] },
-    "B808": { "nome": "BUMBO 808", "som": [
-      { "tipo": "pele", "forca": 1.1, "de": 92, "ate": 36, "dura": 0.75 } ] },
-    "CARRILHAO": { "nome": "CARRILHAO", "som": [
-      { "tipo": "sino", "forca": 0.3, "notas": [2400], "dura": 0.5, "vezes": 12, "cada": 0.045, "sobe": 310 } ] },
-    "PANDEIROLA": { "nome": "PANDEIROLA", "som": [
-      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 7200, "q": 0.7, "dura": 0.11 },
-      { "tipo": "sino", "forca": 0.2, "notas": [6100, 7300], "dura": 0.1 } ] },
-    "COWBELL": { "nome": "COWBELL", "som": [
-      { "tipo": "sino", "forca": 0.55, "notas": [562, 845], "dura": 0.17, "onda": "square" } ] },
-    "AFOXE": { "nome": "AFOXE", "simulada": "MARACA", "som": [
-      { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 5200, "q": 1, "dura": 0.07, "ataque": 0.012 } ] },
-    "ARO_CX": { "nome": "ARO DE CAIXA", "som": [
-      { "tipo": "sino", "forca": 0.8, "notas": [820, 1720], "dura": 0.035, "onda": "triangle" },
-      { "tipo": "chiado", "forca": 0.5, "filtro": "bandpass", "corte": 2600, "q": 1.2, "dura": 0.025 } ] },
-    "CHIMBAL": { "nome": "CHIMBAL", "som": [
-      { "tipo": "chiado", "forca": 0.55, "filtro": "highpass", "corte": 8200, "q": 0.7, "dura": 0.045 } ] },
-    "BLOCO_L": { "nome": "BLOCO L", "som": [
-      { "tipo": "sino", "forca": 1, "notas": [780], "dura": 0.07, "onda": "triangle" } ] },
-    "BLOCO_H": { "nome": "BLOCO H", "som": [
-      { "tipo": "sino", "forca": 1, "notas": [1180], "dura": 0.06, "onda": "triangle" } ] },
-    "TRIANGULO_ABERTO": { "nome": "TRI ABERTO", "som": [
-      { "tipo": "sino", "forca": 0.8, "notas": [4120, 5480, 8240], "dura": 0.85, "voz": "triangulo" } ] },
-    "TRIANGULO_ABAFADO": { "nome": "TRI ABAFADO", "som": [
-      { "tipo": "sino", "forca": 0.8, "notas": [4120, 5480, 8240], "dura": 0.05, "voz": "triangulo" } ] },
-    "MARACA": { "nome": "MARACA", "som": [
-      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 6400, "q": 0.8, "dura": 0.045, "ataque": 0.006 } ] },
-    "SURDO": { "nome": "SURDO", "som": [
-      { "tipo": "pele", "forca": 1.1, "de": 88, "ate": 60, "dura": 0.5 } ] },
-    "CRASH16": { "nome": "CRASH 16", "som": [
-      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 4600, "q": 0.5, "dura": 1.1 } ] },
-    "SPLASH": { "nome": "SPLASH 10", "simulada": "CRASH16", "som": [
-      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 6200, "q": 0.5, "dura": 0.38 } ] },
-    "CRASH18": { "nome": "CRASH 18", "simulada": "CRASH16", "som": [
-      { "tipo": "chiado", "forca": 0.52, "filtro": "highpass", "corte": 3700, "q": 0.5, "dura": 1.4 } ] },
-    "B_FSA": { "nome": "BUMBO FSA", "simulada": "BB24", "som": [
-      { "tipo": "pele", "forca": 1, "de": 134, "ate": 62, "dura": 0.19 },
-      { "tipo": "chiado", "forca": 0.2, "filtro": "lowpass", "corte": 1500, "q": 0.7, "dura": 0.03 } ] },
-    "VIOLAO_B": { "nome": "VIOLAO B", "simulada": "mudo", "som": [
-      { "tipo": "pele", "forca": 1, "de": 142, "ate": 96, "dura": 0.15 },
-      { "tipo": "chiado", "forca": 0.3, "filtro": "lowpass", "corte": 1300, "q": 0.7, "dura": 0.04 } ] },
-    "VIOLAO_A": { "nome": "VIOLAO A", "simulada": "mudo", "som": [
-      { "tipo": "pele", "forca": 0.8, "de": 320, "ate": 215, "dura": 0.09 },
-      { "tipo": "chiado", "forca": 0.35, "filtro": "bandpass", "corte": 1900, "q": 0.8, "dura": 0.04 } ] },
-    "CAIXA_REVERB": { "nome": "CAIXA REVERB", "simulada": "CAIXA_ZEZE", "som": [
-      { "tipo": "pele", "forca": 0.6, "de": 212, "ate": 172, "dura": 0.1 },
-      { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 2500, "q": 0.5, "dura": 0.42 } ] },
-    "CAIXA_ZEZE": { "nome": "CAIXA ZEZE", "som": [
-      { "tipo": "pele", "forca": 0.6, "de": 205, "ate": 165, "dura": 0.09 },
-      { "tipo": "chiado", "forca": 0.7, "filtro": "bandpass", "corte": 3100, "q": 0.5, "dura": 0.16 } ] },
-    "CARRILHAO_2": { "nome": "CARRILHAO 2", "simulada": "CARRILHAO", "som": [
-      { "tipo": "sino", "forca": 0.3, "notas": [5900], "dura": 0.5, "vezes": 12, "cada": 0.045, "sobe": -310 } ] },
-    "LASER_GUN": { "nome": "LASER GUN", "simulada": "mudo", "som": [
-      { "tipo": "pele", "forca": 0.35, "de": 1900, "ate": 120, "dura": 0.24, "onda": "sawtooth", "desce": 1 } ] },
-    "GUN_RELOAD": { "nome": "GUN RELOAD", "simulada": "mudo", "som": [
-      { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 2100, "q": 3, "dura": 0.04 },
-      { "tipo": "chiado", "forca": 0.7, "filtro": "bandpass", "corte": 1500, "q": 3, "dura": 0.05, "espera": 0.12 } ] },
-    "CHICOTE": { "nome": "CHICOTE", "simulada": "mudo", "som": [
-      { "tipo": "chiado", "forca": 0.3, "filtro": "highpass", "corte": 2600, "q": 0.7, "dura": 0.05, "ataque": 0.04 },
-      { "tipo": "chiado", "forca": 1, "filtro": "highpass", "corte": 1800, "q": 0.7, "dura": 0.05, "espera": 0.05 } ] },
-    "NEXTEL": { "nome": "NEXTEL", "simulada": "mudo", "som": [
-      { "tipo": "sino", "forca": 0.5, "notas": [1800], "dura": 0.05, "onda": "square" },
-      { "tipo": "sino", "forca": 0.5, "notas": [1800], "dura": 0.05, "onda": "square", "espera": 0.09 } ] },
-    "CONGA_L": { "nome": "CONGA L", "som": [
-      { "tipo": "pele", "forca": 1, "de": 172, "ate": 156, "dura": 0.32 } ] },
-    "CONGA_H": { "nome": "CONGA H", "som": [
-      { "tipo": "pele", "forca": 1, "de": 244, "ate": 224, "dura": 0.25 } ] },
-    "CONGA_HM": { "nome": "CONGA H M", "simulada": "CONGA_H", "som": [
-      { "tipo": "pele", "forca": 0.9, "de": 236, "ate": 214, "dura": 0.07 } ] },
-    "CONGA_SLAP": { "nome": "CONGA H SLAP", "simulada": "CONGA_H", "som": [
-      { "tipo": "chiado", "forca": 0.75, "filtro": "bandpass", "corte": 2300, "q": 0.9, "dura": 0.05 },
-      { "tipo": "pele", "forca": 0.5, "de": 340, "ate": 300, "dura": 0.05 } ] }
-  }
-}
-</script>
 <section class="box boxSim" id="simPedal">
   <p class="note" id="simDocaNota" hidden>O gabinete está preso embaixo da tela. O botão pequeno embaixo do visor (anel verde) solta e traz de volta pra cá, com a StompBox simulada ligada ou desligada.</p>
   <div class="pedalSim">
@@ -3044,7 +2809,7 @@ constexpr RitmoGravado RITMOS_GRAVADOS[] = {
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v40.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v40.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -3236,6 +3001,242 @@ constexpr RitmoGravado RITMOS_GRAVADOS[] = {
   <div class="partQuadro" id="partQuadro"></div>
 </div>
 <div class="simDoca" id="simDoca" hidden></div>
+<!-- v40.1 — este bloco fica fora das seções: entre o título e a caixa da simulada (só na v40.0), ele separava os dois, e a caixa aparecia em todas as abas -->
+<!-- v40.0 — a cópia de dentro dos dois arquivos separados, posta pelo gerador da versão. Pra mudar os ritmos ou os timbres, troque o ritmos_fr.h ou o timbres.json do site -->
+<script type="text/plain" id="ritmosDeDentro">
+// ============================================================
+// RITMOS_FR.H — OS SEUS RITMOS DO FR (firmware v68.0 em diante)
+// ============================================================
+// VERSÃO DESTE ARQUIVO: ritmos_stompbox_v70_1_26-12-2026_14h05.h (26/12/2026 14:05), pro firmware v70.1. Na pasta do .ino o nome tem de ser
+// ritmos_fr.h: cole este conteúdo nele.
+// O QUE MUDOU: entraram a GUARANIA, a GUARANIA2 e a PRIMAVERA. No arquivo de 26/12/2026 13:49, o ROCK LATIN: o cowbell só nos tempos.
+//
+// Fica na mesma pasta do .ino, ao lado do estados.h. É SEU: numa versão nova do
+// firmware, copie este arquivo pra pasta nova e os seus ritmos continuam.
+//
+// PRA PÔR UM RITMO: na StompBox Remote, em "Gravação de ritmos", peça o ritmo ao LOOPER,
+// marque o tempo 1, escolha os tempos e a condução, toque em COPIAR O CÓDIGO e cole aqui
+// embaixo, na linha marcada. Compile e grave: ele aparece no FR depois do MODA B.
+// PRA MEXER NOTA POR NOTA: abra este arquivo na StompBox Partitura (o partitura.html). Ela
+// mostra cada ritmo como partitura, toca, e baixa o ritmos_fr.h pronto.
+//
+// COMO LER (os seus ritmos entram na lista na ordem em que estão aqui):
+//
+//   { "MEU SAMBA", 4, 0, {                    o nome (até 10 letras, sem acento), os tempos, o swing
+//     //               1...2...3...4...
+//     { IDX_BB24,     "9..7..8...9....." },        um som por linha, um caractere por passo:
+//     { IDX_CHIMBAL,  "7.5.7.5.7.5.7.5.", TAP },   . = silêncio; de 1 (fraco) a 9 (forte)
+//     { IDX_ARO_CX,   "....9.......9..." },
+//   } },
+//
+//   - TODAS as linhas de um ritmo têm o mesmo número de passos, e ele tem de dar certinho
+//     nos tempos (16 passos em 4 tempos = 4 por tempo; 12 em 4 = tercinas).
+//   - Cabem 50 ritmos; em cada um, até 12 sons, 64 tempos e 255 passos.
+//   - TAP marca o som do TAP com som: é a linha que o seu pé toca, uma pisada por nota. Os
+//     sons que caem no mesmo passo saem junto. Uma linha por ritmo, só uma.
+//   - O SWING vai de -50 a 50 (% de um passo): atrasa o "e" e o "a". 0 = reto. O controle de
+//     swing da página, quando não está em 0, vale por cima.
+//   - Os nomes dos timbres (IDX_...) são os do firmware; o código copiado já vem com eles.
+//   - Errou alguma coisa? A compilação para e diz o que é. O número que ela mostra em
+//     "reduces to (N == 0)" é o do ritmo com o erro, contando de cima.
+//   - Tire um ritmo apagando o bloco dele. Os que vêm depois andam uma posição: se um deles
+//     estiver na cena gravada no pedal, escolha de novo e grave a cena.
+//
+constexpr RitmoGravado RITMOS_GRAVADOS[] = {
+
+  // ----- COLE OS SEUS RITMOS AQUI EMBAIXO -----
+
+  // ROCK: dois compassos de 4 por 4: chimbal em colcheias, prato na cabeça, virada no fim. De 90 a 140 BPM.
+  { "ROCK", 8, 0, {
+    //                 1...2...3...4...5...6...7...8...
+    { IDX_BB24,       "9.......9.9.....9.....9.9.9....." },
+    { IDX_CAIXA_ZEZE, "....9.......9.......9.......9.67" },
+    { IDX_CHIMBAL,    "9.6.8.6.9.6.8.6.9.6.8.6.9.6.8.6.", TAP },
+    { IDX_CRASH16,    "9..............................." },
+    { IDX_PANDEIROLA, "....6.......6.......6.......6..." },
+    { IDX_SURDO,      "...............................8" },
+  } },
+
+  // ROCK LATIN: o rock com as congas por cima; o cowbell bate os tempos. De 100 a 130 BPM.
+  { "ROCK LATIN", 8, 0, {
+    //                   1...2...3...4...5...6...7...8...
+    { IDX_BB22,         "9.....9.9.....7.9.....9.9.....7." },
+    { IDX_CAIXA_REVERB, "....9.......9.......9.......9..." },
+    { IDX_COWBELL,      "9...7...9...7...9...7...9...7...", TAP },
+    { IDX_CONGA_HM,     "3.2...2...2.....3.2.......2....." },
+    { IDX_CONGA_SLAP,   "....8...............8..........." },
+    { IDX_CONGA_H,      "............9.8.............9.8." },
+    { IDX_CONGA_L,      "......................8.9......." },
+    { IDX_MARACA,       "6.4.6.4.6.4.6.4.6.4.6.4.6.4.6.4." },
+    { IDX_CRASH18,      "7..............................." },
+  } },
+
+  // TUMBAO: a marcha das congas, com a clave no bloco agudo e a maraca em colcheias. De 90 a 180 BPM.
+  { "TUMBAO", 8, 0, {
+    //                 1...2...3...4...5...6...7...8...
+    { IDX_CONGA_HM,   "4.2.......2.....4.2...2.4.2....." },
+    { IDX_CONGA_SLAP, "....9...............9..........." },
+    { IDX_CONGA_H,    "............9.9.............9.9." },
+    { IDX_CONGA_L,    "......9.9......................." },
+    { IDX_BLOCO_H,    "8.....8.....8.......8...8......." },
+    { IDX_COWBELL,    "7...5.5.7...5.5.7...5.5.7...5.5." },
+    { IDX_MARACA,     "7.4.6.4.7.4.6.4.7.4.6.4.7.4.6.4.", TAP },
+  } },
+
+  // BAIAO: a zabumba, o bacalhau no aro, o triângulo abrindo no contratempo. De 80 a 120 BPM.
+  { "BAIAO", 4, 0, {
+    //                        1...2...3...4...
+    { IDX_B_FSA,             "9..9....9..9..7." },
+    { IDX_ARO_CX,            "..7...8...7...8." },
+    { IDX_AFOXE,             "8.5.7.5.8.5.7.5.", TAP },
+    { IDX_TRIANGULO_ABAFADO, "76.676.676.676.6" },
+    { IDX_TRIANGULO_ABERTO,  "..9...9...9...9." },
+    { IDX_COWBELL,           "6.....6...6.6..." },
+  } },
+
+  // SAMBA REG: os surdos no 1 e no 2, a clave no aro, a caixa em semicolcheias baixinha, as congas respondendo. De 80 a 105 BPM.
+  { "SAMBA REG", 4, 0, {
+    //                 1...2...3...4...
+    { IDX_SURDO,      "....9.......9..." },
+    { IDX_BB20,       "8.......8.....77" },
+    { IDX_ARO_CX,     "9..9..9...9.9..." },
+    { IDX_CAIXA_ZEZE, "4224224222424222" },
+    { IDX_COWBELL,    "8...7...8...7...", TAP },
+    { IDX_CONGA_H,    "......88......88" },
+    { IDX_CONGA_SLAP, "..7.......7....." },
+    { IDX_CONGA_L,    "............8..." },
+  } },
+
+  { "ARROCHA", 4, 0, {
+    //                 1...2...3...4...
+    { IDX_CAJON_KICK, "9.......9...9..." },
+    { IDX_ARO_CX,     "9.....9.....9..." },
+    { IDX_MARACA,     "9.9.9...9.9.9...", TAP },
+    { IDX_BLOCO_H,    "......9.....9..." },
+  } },   // 24/12/2026 12:24, a 128 BPM no LOOPER
+
+  { "GUARANIA", 3, 0, {
+    //                 1...2...3...
+    { IDX_MARACA,     "9.9.9.9.9.99", TAP },
+    { IDX_CAJON_KICK, "9...9...9..." },
+    { IDX_ARO_CX,     "..9...9.9..." },
+  } },
+
+  { "GUARANIA2", 3, 0, {
+    //                 1...2...3...
+    { IDX_MARACA,     "9.9.9.9.9.99" },
+    { IDX_CAJON_KICK, "9...9...9...", TAP },
+    { IDX_ARO_CX,     "..9...9.9..." },
+  } },
+
+  { "PRIMAVERA", 2, 0, {
+    //                 1...2...
+    { IDX_CAJON_KICK, "9...9...", TAP },
+    { IDX_ARO_CX,     "....9..." },
+  } },
+
+  // ----- COLE OS SEUS RITMOS AQUI EM CIMA -----
+  {}   // o fim da tabela: não apague esta linha
+};
+</script>
+<script type="text/plain" id="timbresDeDentro">
+{
+  "versao": "26/12/2026 14:30",
+  "leia": [
+    "OS TIMBRES DE MENTIRA da StompBox simulada (na Remote) e da Partitura. Os sons de verdade estão no pedal: nada daqui muda ele.",
+    "Cada timbre tem o nome que o firmware usa (sem o IDX_), o nome do visor e as peças do som, que tocam juntas. A força 1 é o normal; 0.5 é a metade.",
+    "pele: um tambor. O tom desce de 'de' até 'ate' (em Hz), e o som dura 'dura' segundos.",
+    "chiado: ruído com filtro. highpass deixa passar só o agudo, acima do 'corte'; lowpass, só o grave, abaixo; bandpass, só perto dele. Com 'ataque', ele entra aos poucos.",
+    "sino: uma ou mais 'notas' (em Hz) ao mesmo tempo. A 'onda' muda a cor: sine (lisa), triangle, square ou sawtooth.",
+    "Pra qualquer peça: 'espera' (segundos até começar), 'vezes' com 'cada' (repete, de tantos em tantos segundos) e 'sobe' (Hz a mais a cada vez).",
+    "voz triangulo: um toque corta o anterior, como no pedal.",
+    "simulada: na StompBox simulada, esse timbre usa o som de outro, ou fica mudo. Tire isso pra ele tocar o próprio som. Na Partitura todos tocam o próprio.",
+    "Errou alguma coisa? A página avisa e usa os timbres que vieram dentro dela."
+  ],
+  "timbres": {
+    "CAJON_KICK": { "nome": "CAJON B", "som": [
+      { "tipo": "pele", "forca": 1, "de": 112, "ate": 56, "dura": 0.2 },
+      { "tipo": "chiado", "forca": 0.25, "filtro": "lowpass", "corte": 1100, "q": 0.7, "dura": 0.05 } ] },
+    "BB24": { "nome": "BUMBO 24", "som": [
+      { "tipo": "pele", "forca": 1.1, "de": 98, "ate": 42, "dura": 0.36 } ] },
+    "BB22": { "nome": "BUMBO 22", "simulada": "BB24", "som": [
+      { "tipo": "pele", "forca": 1.05, "de": 108, "ate": 46, "dura": 0.32 } ] },
+    "BB20": { "nome": "BUMBO 20", "simulada": "BB24", "som": [
+      { "tipo": "pele", "forca": 1, "de": 124, "ate": 54, "dura": 0.28 } ] },
+    "B808": { "nome": "BUMBO 808", "som": [
+      { "tipo": "pele", "forca": 1.1, "de": 92, "ate": 36, "dura": 0.75 } ] },
+    "CARRILHAO": { "nome": "CARRILHAO", "som": [
+      { "tipo": "sino", "forca": 0.3, "notas": [2400], "dura": 0.5, "vezes": 12, "cada": 0.045, "sobe": 310 } ] },
+    "PANDEIROLA": { "nome": "PANDEIROLA", "som": [
+      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 7200, "q": 0.7, "dura": 0.11 },
+      { "tipo": "sino", "forca": 0.2, "notas": [6100, 7300], "dura": 0.1 } ] },
+    "COWBELL": { "nome": "COWBELL", "som": [
+      { "tipo": "sino", "forca": 0.55, "notas": [562, 845], "dura": 0.17, "onda": "square" } ] },
+    "AFOXE": { "nome": "AFOXE", "simulada": "MARACA", "som": [
+      { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 5200, "q": 1, "dura": 0.07, "ataque": 0.012 } ] },
+    "ARO_CX": { "nome": "ARO DE CAIXA", "som": [
+      { "tipo": "sino", "forca": 0.8, "notas": [820, 1720], "dura": 0.035, "onda": "triangle" },
+      { "tipo": "chiado", "forca": 0.5, "filtro": "bandpass", "corte": 2600, "q": 1.2, "dura": 0.025 } ] },
+    "CHIMBAL": { "nome": "CHIMBAL", "som": [
+      { "tipo": "chiado", "forca": 0.55, "filtro": "highpass", "corte": 8200, "q": 0.7, "dura": 0.045 } ] },
+    "BLOCO_L": { "nome": "BLOCO L", "som": [
+      { "tipo": "sino", "forca": 1, "notas": [780], "dura": 0.07, "onda": "triangle" } ] },
+    "BLOCO_H": { "nome": "BLOCO H", "som": [
+      { "tipo": "sino", "forca": 1, "notas": [1180], "dura": 0.06, "onda": "triangle" } ] },
+    "TRIANGULO_ABERTO": { "nome": "TRI ABERTO", "som": [
+      { "tipo": "sino", "forca": 0.8, "notas": [4120, 5480, 8240], "dura": 0.85, "voz": "triangulo" } ] },
+    "TRIANGULO_ABAFADO": { "nome": "TRI ABAFADO", "som": [
+      { "tipo": "sino", "forca": 0.8, "notas": [4120, 5480, 8240], "dura": 0.05, "voz": "triangulo" } ] },
+    "MARACA": { "nome": "MARACA", "som": [
+      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 6400, "q": 0.8, "dura": 0.045, "ataque": 0.006 } ] },
+    "SURDO": { "nome": "SURDO", "som": [
+      { "tipo": "pele", "forca": 1.1, "de": 88, "ate": 60, "dura": 0.5 } ] },
+    "CRASH16": { "nome": "CRASH 16", "som": [
+      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 4600, "q": 0.5, "dura": 1.1 } ] },
+    "SPLASH": { "nome": "SPLASH 10", "simulada": "CRASH16", "som": [
+      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 6200, "q": 0.5, "dura": 0.38 } ] },
+    "CRASH18": { "nome": "CRASH 18", "simulada": "CRASH16", "som": [
+      { "tipo": "chiado", "forca": 0.52, "filtro": "highpass", "corte": 3700, "q": 0.5, "dura": 1.4 } ] },
+    "B_FSA": { "nome": "BUMBO FSA", "simulada": "BB24", "som": [
+      { "tipo": "pele", "forca": 1, "de": 134, "ate": 62, "dura": 0.19 },
+      { "tipo": "chiado", "forca": 0.2, "filtro": "lowpass", "corte": 1500, "q": 0.7, "dura": 0.03 } ] },
+    "VIOLAO_B": { "nome": "VIOLAO B", "simulada": "mudo", "som": [
+      { "tipo": "pele", "forca": 1, "de": 142, "ate": 96, "dura": 0.15 },
+      { "tipo": "chiado", "forca": 0.3, "filtro": "lowpass", "corte": 1300, "q": 0.7, "dura": 0.04 } ] },
+    "VIOLAO_A": { "nome": "VIOLAO A", "simulada": "mudo", "som": [
+      { "tipo": "pele", "forca": 0.8, "de": 320, "ate": 215, "dura": 0.09 },
+      { "tipo": "chiado", "forca": 0.35, "filtro": "bandpass", "corte": 1900, "q": 0.8, "dura": 0.04 } ] },
+    "CAIXA_REVERB": { "nome": "CAIXA REVERB", "simulada": "CAIXA_ZEZE", "som": [
+      { "tipo": "pele", "forca": 0.6, "de": 212, "ate": 172, "dura": 0.1 },
+      { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 2500, "q": 0.5, "dura": 0.42 } ] },
+    "CAIXA_ZEZE": { "nome": "CAIXA ZEZE", "som": [
+      { "tipo": "pele", "forca": 0.6, "de": 205, "ate": 165, "dura": 0.09 },
+      { "tipo": "chiado", "forca": 0.7, "filtro": "bandpass", "corte": 3100, "q": 0.5, "dura": 0.16 } ] },
+    "CARRILHAO_2": { "nome": "CARRILHAO 2", "simulada": "CARRILHAO", "som": [
+      { "tipo": "sino", "forca": 0.3, "notas": [5900], "dura": 0.5, "vezes": 12, "cada": 0.045, "sobe": -310 } ] },
+    "LASER_GUN": { "nome": "LASER GUN", "simulada": "mudo", "som": [
+      { "tipo": "pele", "forca": 0.35, "de": 1900, "ate": 120, "dura": 0.24, "onda": "sawtooth", "desce": 1 } ] },
+    "GUN_RELOAD": { "nome": "GUN RELOAD", "simulada": "mudo", "som": [
+      { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 2100, "q": 3, "dura": 0.04 },
+      { "tipo": "chiado", "forca": 0.7, "filtro": "bandpass", "corte": 1500, "q": 3, "dura": 0.05, "espera": 0.12 } ] },
+    "CHICOTE": { "nome": "CHICOTE", "simulada": "mudo", "som": [
+      { "tipo": "chiado", "forca": 0.3, "filtro": "highpass", "corte": 2600, "q": 0.7, "dura": 0.05, "ataque": 0.04 },
+      { "tipo": "chiado", "forca": 1, "filtro": "highpass", "corte": 1800, "q": 0.7, "dura": 0.05, "espera": 0.05 } ] },
+    "NEXTEL": { "nome": "NEXTEL", "simulada": "mudo", "som": [
+      { "tipo": "sino", "forca": 0.5, "notas": [1800], "dura": 0.05, "onda": "square" },
+      { "tipo": "sino", "forca": 0.5, "notas": [1800], "dura": 0.05, "onda": "square", "espera": 0.09 } ] },
+    "CONGA_L": { "nome": "CONGA L", "som": [
+      { "tipo": "pele", "forca": 1, "de": 172, "ate": 156, "dura": 0.32 } ] },
+    "CONGA_H": { "nome": "CONGA H", "som": [
+      { "tipo": "pele", "forca": 1, "de": 244, "ate": 224, "dura": 0.25 } ] },
+    "CONGA_HM": { "nome": "CONGA H M", "simulada": "CONGA_H", "som": [
+      { "tipo": "pele", "forca": 0.9, "de": 236, "ate": 214, "dura": 0.07 } ] },
+    "CONGA_SLAP": { "nome": "CONGA H SLAP", "simulada": "CONGA_H", "som": [
+      { "tipo": "chiado", "forca": 0.75, "filtro": "bandpass", "corte": 2300, "q": 0.9, "dura": 0.05 },
+      { "tipo": "pele", "forca": 0.5, "de": 340, "ate": 300, "dura": 0.05 } ] }
+  }
+}
+</script>
 <!-- v32.0 — AS ABAS: as mesmas seções de sempre, repartidas em cinco (o JavaScript diz quais em cada uma: ABAS) -->
 <nav class="abas" id="abas" role="tablist" aria-label="Partes da página">
   <button type="button" role="tab" data-ir="pessoal" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>Pessoal</button>   <!-- v32.2 -->
@@ -6384,7 +6385,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v40.0';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v40.1';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
