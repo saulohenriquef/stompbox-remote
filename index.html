@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v38.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v38.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v38.0_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v38.1_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2780,7 +2780,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v38.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v38.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -3039,8 +3039,8 @@ function pedirEstadoDeNovo(){
 function pinInfo(txt, erro){ const e = document.getElementById('pinInfo'); if (!e) return; e.textContent = txt; e.style.color = erro ? 'var(--err, #e5484d)' : ''; }
 function abrirCampoPin(){
   const c = document.getElementById('pinBT'); if (!c) return;
-  const hc = document.querySelector('h2[data-rec="console"]'); if (hc.classList.contains('fechado')) hc.click();   // v32.3 (ATÉ A v32.2, abria o <details>)
   try { mostrarAbaDe(c); } catch(e){}   // v32.0 — o campo mora na aba Ajustes
+  abrirSecao(document.querySelector('h2[data-rec="console"]'));   // v32.3; v38.1: depois de trocar de aba (ATÉ A v38.0, antes)
   try { c.focus(); c.scrollIntoView({ block: 'center' }); } catch(e){}
 }
 function pedirPin(txt){
@@ -6110,7 +6110,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v38.0';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v38.1';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -8597,7 +8597,7 @@ function alternarPrender(gravar){
   if (prende) return;
   // solto, o gabinete volta pra seção dele: abre a seção se estava fechada, e rola até ele se a aba dela é a que está aberta
   const h = document.querySelector('h2[data-rec="simulacao"]'), sec = $('#simPedal');
-  if (h.classList.contains('fechado')) h.click();
+  abrirSecao(h);   // v38.1 (ATÉ A v38.0: if (h.classList.contains('fechado')) h.click();)
   if (h.classList.contains('secaoOculta')) avisoStatus('Gabinete solto: a seção dele está oculta', null, 5000);
   else if (sec.classList.contains('foraDaAba')) avisoStatus('Gabinete solto: está na aba Tocar', null, 5000);
   else sec.scrollIntoView({ block: 'nearest' });
@@ -8714,6 +8714,25 @@ const CHAVE_TIMBRES_OPCOES = 'sb_timbresOpcoes';
 const OPCOES_DOS_TIMBRES = ['#sortBar', '#colBar', '#editOrder', '#editCats'];
 let timbresOpcoes = false;
 try { timbresOpcoes = localStorage.getItem(CHAVE_TIMBRES_OPCOES) === '1'; } catch(e){ timbresOpcoes = false; }
+/* v38.1 — A ABA PESSOAL TEM O RECOLHIDO DELA. Saulo: "Quando eu ocultar uma seção na pagina, não é pra ocultar a cópia dela na seção própria dela e vice versa.
+   Deixar independente." A seção continua uma só na página; o que muda é qual das duas listas vale: a da Pessoal (sb_recolhidosPessoal, sb_timbresOpcoesPessoal) ou a de
+   sempre. Os nomes recolhidos, timbresOpcoes e recolhidosMN são sempre os da aba aberta; os da outra esperam no recOutra. A da Pessoal começa igual à de sempre. */
+let recPessoal = false;
+const recOutra = { rec: recolhidos.slice(), op: timbresOpcoes, mn: null };
+try { const l = JSON.parse(localStorage.getItem('sb_recolhidosPessoal') || 'null'); if (Array.isArray(l)) recOutra.rec = l; else localStorage.setItem('sb_recolhidosPessoal', JSON.stringify(recOutra.rec)); } catch(e){}
+try { const o = localStorage.getItem('sb_timbresOpcoesPessoal'); if (o != null) recOutra.op = o === '1'; else localStorage.setItem('sb_timbresOpcoesPessoal', timbresOpcoes ? '1' : '0'); } catch(e){}
+function guardarRecolhidos(){ try { localStorage.setItem(recPessoal ? 'sb_recolhidosPessoal' : CHAVE_RECOLHIDOS, JSON.stringify(recolhidos)); } catch(_){} }
+function trocarRecolhidos(pessoal){   // entrou na Pessoal, ou saiu dela
+  if (pessoal === recPessoal) return;
+  const o = Object.assign({}, recOutra); recOutra.rec = recolhidos; recOutra.op = timbresOpcoes; recOutra.mn = recolhidosMN;
+  recolhidos = o.rec; timbresOpcoes = o.op; recolhidosMN = o.mn; recPessoal = pessoal;
+  document.querySelectorAll('h2[data-rec]').forEach(aplicarRecolhido);
+}
+function abrirSecao(h){   // a página abre uma seção sozinha: na aba em que ela aparece
+  const k = h.dataset.rec;
+  if (recPessoal && !ABAS.pessoal.includes(k)){ recOutra.rec = recOutra.rec.filter(x => x !== k); try { localStorage.setItem(CHAVE_RECOLHIDOS, JSON.stringify(recOutra.rec)); } catch(_){} return; }
+  if (h.classList.contains('fechado')) h.click();
+}
 function aplicarOpcoesTimbres(h, fechado){
   const mostra = !fechado && timbresOpcoes;
   OPCOES_DOS_TIMBRES.forEach(q => { const el = document.querySelector(q); if (el) el.classList.toggle('opcaoOculta', !mostra); });
@@ -8725,6 +8744,7 @@ function recolherNoMN(){
   const noMN = modoPedal === '01';
   if (noMN === !!recolhidosMN) return;
   recolhidosMN = noMN ? new Map(RECOLHE_NO_MN.map(k => [k, true])) : null;
+  recOutra.mn = noMN ? new Map(recolhidosMN) : null;   // v38.1
   document.querySelectorAll('h2[data-rec]').forEach(h => { if (RECOLHE_NO_MN.includes(h.dataset.rec)) aplicarRecolhido(h); });
 }
 function aplicarRecolhido(h){
@@ -8751,16 +8771,16 @@ document.querySelectorAll('h2[data-rec]').forEach(h => {
         if (recolhidosMN && recolhidosMN.has(k)) recolhidosMN.set(k, fechar);   // v4.7 — no MN, só enquanto ele durar
         else {
           recolhidos = fechar ? recolhidos.filter(x => x !== k).concat(k) : recolhidos.filter(x => x !== k);
-          try { localStorage.setItem(CHAVE_RECOLHIDOS, JSON.stringify(recolhidos)); } catch(_){}
+          guardarRecolhidos();
         }
       }
-      try { localStorage.setItem(CHAVE_TIMBRES_OPCOES, timbresOpcoes ? '1' : '0'); } catch(_){}
+      try { localStorage.setItem(recPessoal ? 'sb_timbresOpcoesPessoal' : CHAVE_TIMBRES_OPCOES, timbresOpcoes ? '1' : '0'); } catch(_){}
       aplicarRecolhido(h);
       return;
     }
     if (recolhidosMN && recolhidosMN.has(k)){ recolhidosMN.set(k, !recolhidosMN.get(k)); aplicarRecolhido(h); return; }   // v4.7 — só enquanto durar o MN
     recolhidos = recolhidos.includes(k) ? recolhidos.filter(x => x !== k) : recolhidos.concat(k);
-    try { localStorage.setItem(CHAVE_RECOLHIDOS, JSON.stringify(recolhidos)); } catch(_){}
+    guardarRecolhidos();
     aplicarRecolhido(h);
   });
   aplicarRecolhido(h);
@@ -9661,7 +9681,7 @@ function aplicarSemTitulos(on){
 
 /* ---------- v32.0 — AS CINCO ABAS ----------
    (v32.2: seis. A primeira, PESSOAL, mostra as seções que o usuário escolheu, na ordem que ele escolheu (sb_pessoal, que vai no
-   backup). A seção é a mesma da aba de sempre, não uma cópia: aparece nas duas, igual. Como cada seção existe uma vez só na página,
+   backup). A seção é a mesma da aba de sempre, não uma cópia: aparece nas duas, igual (v38.1: menos o recolhido, que é de cada aba). Como cada seção existe uma vez só na página,
    entrar na aba Pessoal põe os blocos na ordem dela, e sair devolve a de sempre (ordemSecoes). Uma seção oculta nas outras
    abas aparece na Pessoal, se escolhida.) */
 /* ----------
@@ -9686,6 +9706,7 @@ function aplicarAbas(){
   document.body.classList.toggle('umaPagina', paginaUnica);
   let alguma = false;
   const pessoal = abaAtual === 'pessoal' && !paginaUnica;   // v32.2
+  trocarRecolhidos(pessoal);   // v38.1
   const ordem = pessoal ? ABAS.pessoal.concat(ordemSecoes.filter(k => !ABAS.pessoal.includes(k))) : ordemSecoes;
   if (chavesDasSecoesNoDOM().join() !== ordem.join()) aplicarOrdemSecoes(ordem);
   ORDEM_PADRAO_SECOES.forEach(k => {
