@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v39.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v39.2 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v39.1_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v39.2_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2802,7 +2802,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v39.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v39.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -3816,6 +3816,7 @@ function onDrop(){
   agendarVisor();   // v5.0 — sem o "BT" na barra
   $('#btnConn').textContent = 'Conectar';
   limparPendentes();   // v3.14 — sem conexão, nenhum pedido vai ser confirmado
+  cancelarFraseTap();   // v39.2
   encerrarEsperas();   // v31.1 — e nenhuma resposta vem mais
   /* v3.14 — um laço de reconexão de cada vez: a queda de uma tentativa que
      falhou também dispara este evento, e sem a trava abriria um segundo. */
@@ -3857,6 +3858,7 @@ function disconnect(){
   rgVoltaParou('Sem conexão. O ritmo que você pediu continua aqui.');   // v35.0
   rpCaiu();   // v36.0
   limparPendentes();   // v3.14
+  cancelarFraseTap();   // v39.2
   encerrarEsperas();   // v31.1
   $('#btnConn').textContent = 'Conectar';
   setStatus('Desconectado');
@@ -4103,6 +4105,7 @@ function handleLine(line){
     luzPedal.verde = m[1] === '1'; luzPedal.toca = m[2] === '1'; rpPinta();
     if (modoPedal === '01' || modoPedal === '11'){   // o visor acompanha também o que o pé fez: largou, parou (o andamento zera)
       visor.rodando = luzPedal.toca;
+      if (luzPedal.toca && visor.donoPedido){ if (!visor.frDono) visor.frDono = visor.donoPedido; visor.donoPedido = 0; }   // v39.2 — largou junto com o "Tnnn"
       if (!luzPedal.toca && !luzPedal.verde) visorZerarBpm();
     }
     agendarVisor(); return;
@@ -4149,6 +4152,7 @@ function handleLine(line){
   // C01 FR (v37) — o modo da StompBox: a cada troca, no E? e no C?
   if ((m = line.match(/^C([01])([01])(\s|$)/))){
     if (modoPedal !== m[1] + m[2]) zerarSamplerDaVolta();   // v34.0 — modo novo: a luz e a volta começam do zero (o pedal manda de novo)
+    if ((modoPedal === '01' || modoPedal === '11') && m[2] !== '1') cancelarFraseTap();   // v39.2
     modoPedal = m[1] + m[2];
     // v10.0 — "C10 LP": o AT com o looper (firmware v45). A resposta também fecha o pedido do botão.
     modoLooper = modoPedal === '10' && /^C10\s+LP\b/.test(line);
@@ -5776,9 +5780,15 @@ function tap(){
   if (bpm){ state.bpm = Math.max(30, Math.min(300, Math.round(bpm))); renderTempo(); }
   else avisoStatus('Tap… continue batendo', '', 2000);
   clearTimeout(tapTimer);
-  tapTimer = setTimeout(fecharFraseTap, esperaFimDaFrase());
+  tapTimer = setTimeout(() => fecharFraseTap(), esperaFimDaFrase());
 }
-function fecharFraseTap(){
+// v39.2 — saiu do MN ou do FR, ou a conexão caiu, no meio do Tap: esquece os toques (ATÉ A v39.1 o BPM ia pro modo novo, que respondia com erro)
+function cancelarFraseTap(){
+  clearTimeout(tapTimer); tapTimer = null;
+  if (!tapTempos.length) return;
+  tapTempos = []; state.bpm = bpmAntesDoTap; renderTempo();
+}
+function fecharFraseTap(jaLargou){   // v39.2: jaLargou = a largada sai junto (offTap)
   tapTimer = null;
   const n = tapTempos.length, bpm = bpmDaFrase();
   tapTempos = [];
@@ -5796,7 +5806,7 @@ function fecharFraseTap(){
   esperarLinha(l => { if (/^ERR\s+Tnnn/.test(l)) recusou = true; return recusou || /^BPM\s*[:=]?\s*\d+/i.test(l); }, 1500)
     .then(ok => { if ((!ok || recusou) && !tapTempos.length && state.bpm === inteiro){ state.bpm = antesDoTap; renderTempo(); bpmInput.value = inteiro; } });   // o número batido fica no campo, pra enviar no MN ou no FR
   send('T' + pad(inteiro, 3));
-  avisoStatus('Tap: ' + inteiro + (offline.ativo && (modoPedal === '01' || modoPedal === '11') ? ' BPM · agora pise pra largar' : ' BPM enviado'), 'on', 3000);   // v39.1: + o da simulada
+  avisoStatus('Tap: ' + inteiro + (offline.ativo && (modoPedal === '01' || modoPedal === '11') ? (jaLargou ? ' BPM · largou' : ' BPM · agora pise pra largar') : ' BPM enviado'), 'on', 3000);   // v39.1: + o da simulada
 }
 
 /* ---------- tela acesa ---------- */
@@ -6132,7 +6142,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v39.1';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v39.2';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -7560,7 +7570,7 @@ function oledAvisoFlash(t, grande, detalhe, titulo){   // v9.0: título opcional
    chega quando o pedal responde à página ("BPM=", "L", "RST"); a largada e
    a parada pelos disparos (LARGADA / PISAR) a página acompanha sozinha. */
 const visor = { bpm: 0, moldura: false, rodando: false, aviso: null, avisoAte: 0, avisoTimer: null, mPerguntas: 0, mPerguntaMs: 0, tPedido: 0, agendado: false,
-                atAvisoAte: 0, atAvisoTimer: null, frDono: 0, bpmAoVivo: false, bpmOuvindo: false };   // v11.2 — bpmAoVivo: é a v46.2 (ver pedalV462)   // v10.0 — o "AUTO"/"LOOPER" de 0,3 s e o dono do ritmo no FR (v45)
+                atAvisoAte: 0, atAvisoTimer: null, frDono: 0, donoPedido: 0, bpmAoVivo: false, bpmOuvindo: false };   // v11.2 — bpmAoVivo: é a v46.2 (ver pedalV462)   // v10.0 — o "AUTO"/"LOOPER" de 0,3 s e o dono do ritmo no FR (v45)
 const AT_AVISO_MS = 300;   // o mesmo do firmware v45
 const telaVisor = new TelaOled();
 function visorEstado(){
@@ -7578,7 +7588,7 @@ function visorEstado(){
            v57: pedalV57(), loopRitmo: !!(loop && loop.ritmo && modoPedal === '10'),
            ritmos: pedalV59() ? [ritmoFR[1], ritmoFR[2]] : null };   // v23.0 — firmware v59: o ritmo de cada pedal no FR
 }
-function visorZerarBpm(){ visor.bpm = 0; visor.moldura = false; visor.rodando = false; visor.frDono = 0; }
+function visorZerarBpm(){ visor.bpm = 0; visor.moldura = false; visor.rodando = false; visor.frDono = 0; visor.donoPedido = 0; }
 function visorAviso(fn, ms){
   visor.aviso = fn; visor.avisoAte = Date.now() + ms;
   clearTimeout(visor.avisoTimer);
@@ -7594,7 +7604,7 @@ function visorLinha(line){
     // v11.2 — um BPM com o looper ouvindo: a linha LOOP= seguinte diz se é a v46.2 (ver pedalV462)
     if (visor.bpm && modoPedal === '10' && loop && !loop.toca){ if (visor.bpmOuvindo) visor.bpmAoVivo = true; visor.bpmOuvindo = true; }
     if (!visor.bpm) visorZerarBpm();
-    else if (Date.now() - visor.tPedido < 3000){ visor.moldura = true; visor.tPedido = 0; visor.rodando = false; visor.frDono = 0; }   // "Tnnn": a borda do BPM externo; v34.0: e, tocando, o pedal para e arma de novo
+    else if (Date.now() - visor.tPedido < 3000){ visor.moldura = true; visor.tPedido = 0; visor.rodando = false; visor.frDono = 0; if (visor.donoPedido && !pedalV67()){ visor.rodando = true; visor.frDono = visor.donoPedido; visor.donoPedido = 0; } }   // "Tnnn": a borda do BPM externo; v34.0: e, tocando, o pedal para e arma de novo
   }
   else if (line === 'RST') visorZerarBpm();
   else if ((m = line.match(/^L\s+\d+\s+(\d+)/))){ if (+m[1] > 0){ visor.bpm = 60000000 / +m[1]; visor.rodando = true; } }
@@ -7694,7 +7704,7 @@ function visorLinha(line){
 function visorComando(cmd){
   ledSimComando(cmd);   // v5.1 — antes de mexer no "rodando": o LED olha o estado de antes do comando
   if (cmd === 'M?'){ visor.mPerguntas++; visor.mPerguntaMs = Date.now(); }   // v5.1 — a resposta não muda a tela (v40)
-  if (/^T\d+$/.test(cmd)) visor.tPedido = Date.now();
+  if (/^T\d+$/.test(cmd)){ visor.tPedido = Date.now(); visor.donoPedido = 0; }
   if (/^ZD[01]$/i.test(cmd)) visor.zdPedidoMs = Date.now();
   if (/^WR[01]$/i.test(cmd)) visor.wrPedidoMs = Date.now();   // v31.1
   if (/^W(=?[+-]?\d+|[+-])$/i.test(cmd)) visor.swPedidoMs = Date.now();
@@ -7706,6 +7716,7 @@ function visorComando(cmd){
   if (frDois()){
     const sl = (cmd === 'D1' || cmd === '9999') ? 1 : (cmd === 'D2' || cmd === '8888') ? 2 : 0;
     if (!sl) return;
+    if (visor.tPedido && Date.now() - visor.tPedido < 3000){ visor.donoPedido = sl; return; }   // v39.2 — o "Tnnn" acabou de sair, e o "BPM=" ainda não voltou: guarda quem largou (ATÉ A v39.1 o visor não marcava nenhum dos dois)
     if (visor.rodando){ if (visor.frDono ? sl === visor.frDono : !pedalV67()) visorZerarBpm(); }   // v34.0: largado pelo pé, a página não sabe de qual pedal: quem diz se parou é a "LUZ="
     else if (visor.moldura && visor.bpm > 0){ visor.rodando = true; visor.frDono = sl; }
     agendarVisor();
@@ -8124,16 +8135,17 @@ function offRitmoQueChega(p, c){
   q.ms = Date.now();
   if (c[2] === 'N'){ if (q.d === 'F' && c[3] === ' ' && c[4]) q.nome = c.slice(4, 14); return []; }
   if (c[2] === 'T'){ for (const h of c.slice(3).match(/../g) || []){ if (q.timbres.length >= q.S) break; const t = parseInt(h, 16); if (!(t >= 0 && t < OFF_NUM) || RIT_NAO_TOCA.includes(t)){ q.erro = 'DADOS'; return []; } q.timbres.push(t); } return []; }
+  if (c[2] !== 'G') return [];   // v39.2 — não é linha de ritmo
   if (c.length < 7 || parseInt(c.slice(3, 6), 16) !== q.g.length || q.timbres.length !== q.S){ q.erro = 'FALTA'; return []; }
   for (const x of c.slice(6)){ if (!/\d/.test(x) || q.g.length >= q.P * q.S){ q.erro = 'DADOS'; return []; } q.g += x; if (q.d === 'L' && q.g.replace(/0/g, '').length > 160){ q.erro = 'CHEIO'; return []; } }
   return [];
 }
 /* v39.1 — OS RITMOS DO SAULO na simulada ("Está faltando só os ritmos novos no simulador."): os do ritmos_fr.h que foi com o firmware v70.1, na mesma ordem e
    com os mesmos números do pedal (do 7 em diante). O pedal só manda os nomes ("RL?"), não as notas: por isso a lista mora aqui, e quem a refaz é o gerador
-   da versão (aplicar_v39_1.py), a partir do arquivo dele. l: [o timbre, uma força por passo]; T: os tempos; sw: o swing; tap: a condução. */
+   da versão (aplicar_v39_1.py), a partir do arquivo dele. v39.2: o ROCK LATIN do ritmos_stompbox_v70_1.h, com o cowbell só nos tempos. l: [o timbre, uma força por passo]; T: os tempos; sw: o swing; tap: a condução. */
 const SIM_DELE = [
   { nome: 'ROCK', T: 8, sw: 0, tap: 10, l: [[1, '9.......9.9.....9.....9.9.9.....'], [24, '....9.......9.......9.......9.67'], [10, '9.6.8.6.9.6.8.6.9.6.8.6.9.6.8.6.'], [17, '9...............................'], [6, '....6.......6.......6.......6...'], [16, '...............................8']] },
-  { nome: 'ROCK LATIN', T: 8, sw: 0, tap: 7, l: [[2, '9.....9.9.....7.9.....9.9.....7.'], [23, '....9.......9.......9.......9...'], [7, '9...7...9...7...9...7...9...7.7.'], [37, '3.2...2...2.....3.2.......2.....'], [38, '....8...............8...........'], [36, '............9.8.............9.8.'], [35, '......................8.9.......'], [15, '6.4.6.4.6.4.6.4.6.4.6.4.6.4.6.4.'], [19, '7...............................']] },
+  { nome: 'ROCK LATIN', T: 8, sw: 0, tap: 7, l: [[2, '9.....9.9.....7.9.....9.9.....7.'], [23, '....9.......9.......9.......9...'], [7, '9...7...9...7...9...7...9...7...'], [37, '3.2...2...2.....3.2.......2.....'], [38, '....8...............8...........'], [36, '............9.8.............9.8.'], [35, '......................8.9.......'], [15, '6.4.6.4.6.4.6.4.6.4.6.4.6.4.6.4.'], [19, '7...............................']] },
   { nome: 'TUMBAO', T: 8, sw: 0, tap: 15, l: [[37, '4.2.......2.....4.2...2.4.2.....'], [38, '....9...............9...........'], [36, '............9.9.............9.9.'], [35, '......9.9.......................'], [12, '8.....8.....8.......8...8.......'], [7, '7...5.5.7...5.5.7...5.5.7...5.5.'], [15, '7.4.6.4.7.4.6.4.7.4.6.4.7.4.6.4.']] },
   { nome: 'BAIAO', T: 4, sw: 0, tap: 8, l: [[20, '9..9....9..9..7.'], [9, '..7...8...7...8.'], [8, '8.5.7.5.8.5.7.5.'], [14, '76.676.676.676.6'], [13, '..9...9...9...9.'], [7, '6.....6...6.6...']] },
   { nome: 'SAMBA REG', T: 4, sw: 0, tap: 7, l: [[16, '....9.......9...'], [3, '8.......8.....77'], [9, '9..9..9...9.9...'], [24, '4224224222424222'], [7, '8...7...8...7...'], [36, '......88......88'], [38, '..7.......7.....'], [35, '............8...']] },
@@ -8254,7 +8266,7 @@ function pedalFalsoRespondeId(p, bruto){
   // (ATÉ A v35.1) if (c === 'RL?') return ['RL=0'];  if (c === 'RV?') return ['ERR RV?'];  if (/^RVM=/.test(c)) return ['ERR RVM'];   — v35.0: o ritmos_fr.h da simulada é vazio, e ela nunca tinha volta tocando
   if (c === 'RL?') return offLinhasRL(p);   // v36.0: + o que a página mandou; v39.1: + os do Saulo
   if (c === 'RV?') return p.volta ? offVolta(p) : ['ERR RV?'];
-  if (/^RVM=/.test(c)){ const v = (c.slice(4).match(/^(\d+) (\d+) (\d+)$/) || []).slice(1).map(Number); return p.volta && v.length === 3 && v[1] >= 48 && v[2] >= 1 && v[2] <= 255 ? ['RVM=OK'] : ['ERR RVM']; }
+  if (/^RVM=/.test(c)){ const v = (c.slice(4).match(/^(\d+) (\d+) (\d+)$/) || []).slice(1).map(Number); return p.volta && v.length === 3 && v[2] >= 1 && v[2] <= 64 && v[1] / 48 * (p.volta.us / 1000) >= 150 ?   /* v39.2: a conta do marcarUmDaVolta */ ['RVM=OK'] : ['ERR RVM']; }
   if (c0 === 'R' && c1 === 'P') return offRitmoQueChega(p, c);
   if (c0 === 'R' && c1 === 'F'){                        // v23.0 — o ritmo do FR (firmware v59.0): RF?, RF1=n, RF2+...
     if (c === 'RF?') return [offLinhaRF(p, 1), offLinhaRF(p, 2)];
@@ -8482,7 +8494,7 @@ function pedalFalsoRespondeId(p, bruto){
 function offTap(p, n){
   if (!offline.ativo || offline.pedal !== p) return;
   const daqui = tapTempos.length && p.tapT === tapTempos[0];   // a frase aberta é dos gatilhos (e não do botão TAP)
-  if (daqui && n !== p.tapDe){ if (tapTempos.length >= 3){ clearTimeout(tapTimer); fecharFraseTap(); send('D' + p.tapDe); } return; }
+  if (daqui && n !== p.tapDe){ if (tapTempos.length >= 3){ clearTimeout(tapTimer); fecharFraseTap(true); send('D' + p.tapDe); } return; }
   if (p.modo === '01' && n !== 1) return;
   tap(); p.tapT = tapTempos[0]; p.tapDe = n;
   if (p.modo === '01' || !p.tapSom) piscarLedSim(LED_TAP_MS);   // o tap mudo pisca o azul, como no pedal
@@ -8786,6 +8798,7 @@ function ligarOffline(){
 }
 function desligarOffline(paraConectar){
   if (!offline.ativo) return;
+  cancelarFraseTap();   // v39.2
   clearTimeout(offline.timer); offline.timer = null;
   offline.ativo = false; offline.pedal = null; offline.fase = null; offline.tela = null;
   simSom.fecha();   // v39.0
