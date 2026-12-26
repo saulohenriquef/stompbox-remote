@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v39.2 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v39.3 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v39.2_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v39.3_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2802,7 +2802,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v39.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v39.3 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -6142,7 +6142,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v39.2';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v39.3';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -8142,14 +8142,18 @@ function offRitmoQueChega(p, c){
 }
 /* v39.1 — OS RITMOS DO SAULO na simulada ("Está faltando só os ritmos novos no simulador."): os do ritmos_fr.h que foi com o firmware v70.1, na mesma ordem e
    com os mesmos números do pedal (do 7 em diante). O pedal só manda os nomes ("RL?"), não as notas: por isso a lista mora aqui, e quem a refaz é o gerador
-   da versão (aplicar_v39_1.py), a partir do arquivo dele. v39.2: o ROCK LATIN do ritmos_stompbox_v70_1.h, com o cowbell só nos tempos. l: [o timbre, uma força por passo]; T: os tempos; sw: o swing; tap: a condução. */
+   da versão (aplicar_v39_1.py), a partir do arquivo dele. v39.2: o ROCK LATIN do ritmos_stompbox_v70_1.h, com o cowbell só nos tempos.
+   v39.3: + a GUARANIA, a GUARANIA2 e a PRIMAVERA (os números 13 a 15); o ritmo que a página manda passou do 13 pro 16. l: [o timbre, uma força por passo]; T: os tempos; sw: o swing; tap: a condução. */
 const SIM_DELE = [
   { nome: 'ROCK', T: 8, sw: 0, tap: 10, l: [[1, '9.......9.9.....9.....9.9.9.....'], [24, '....9.......9.......9.......9.67'], [10, '9.6.8.6.9.6.8.6.9.6.8.6.9.6.8.6.'], [17, '9...............................'], [6, '....6.......6.......6.......6...'], [16, '...............................8']] },
   { nome: 'ROCK LATIN', T: 8, sw: 0, tap: 7, l: [[2, '9.....9.9.....7.9.....9.9.....7.'], [23, '....9.......9.......9.......9...'], [7, '9...7...9...7...9...7...9...7...'], [37, '3.2...2...2.....3.2.......2.....'], [38, '....8...............8...........'], [36, '............9.8.............9.8.'], [35, '......................8.9.......'], [15, '6.4.6.4.6.4.6.4.6.4.6.4.6.4.6.4.'], [19, '7...............................']] },
   { nome: 'TUMBAO', T: 8, sw: 0, tap: 15, l: [[37, '4.2.......2.....4.2...2.4.2.....'], [38, '....9...............9...........'], [36, '............9.9.............9.9.'], [35, '......9.9.......................'], [12, '8.....8.....8.......8...8.......'], [7, '7...5.5.7...5.5.7...5.5.7...5.5.'], [15, '7.4.6.4.7.4.6.4.7.4.6.4.7.4.6.4.']] },
   { nome: 'BAIAO', T: 4, sw: 0, tap: 8, l: [[20, '9..9....9..9..7.'], [9, '..7...8...7...8.'], [8, '8.5.7.5.8.5.7.5.'], [14, '76.676.676.676.6'], [13, '..9...9...9...9.'], [7, '6.....6...6.6...']] },
   { nome: 'SAMBA REG', T: 4, sw: 0, tap: 7, l: [[16, '....9.......9...'], [3, '8.......8.....77'], [9, '9..9..9...9.9...'], [24, '4224224222424222'], [7, '8...7...8...7...'], [36, '......88......88'], [38, '..7.......7.....'], [35, '............8...']] },
-  { nome: 'ARROCHA', T: 4, sw: 0, tap: 15, l: [[0, '9.......9...9...'], [9, '9.....9.....9...'], [15, '9.9.9...9.9.9...'], [12, '......9.....9...']] }
+  { nome: 'ARROCHA', T: 4, sw: 0, tap: 15, l: [[0, '9.......9...9...'], [9, '9.....9.....9...'], [15, '9.9.9...9.9.9...'], [12, '......9.....9...']] },
+  { nome: 'GUARANIA', T: 3, sw: 0, tap: 15, l: [[15, '9.9.9.9.9.99'], [0, '9...9...9...'], [9, '..9...9.9...']] },
+  { nome: 'GUARANIA2', T: 3, sw: 0, tap: 0, l: [[15, '9.9.9.9.9.99'], [0, '9...9...9...'], [9, '..9...9.9...']] },
+  { nome: 'PRIMAVERA', T: 2, sw: 0, tap: 0, l: [[0, '9...9...'], [9, '....9...']] }
 ];
 const OFF_RITMO_DA_PAGINA = RITMO_FR_TIMBRE_ID.length + SIM_DELE.length;   // o número dele no "RF1=": o seguinte ao último (v39.1: + os do Saulo; ATÉ A v39.0 a simulada tinha o ritmos_fr.h vazio)
 const offQuantosRitmos = p => OFF_RITMO_DA_PAGINA + (p.pagina ? 1 : 0);

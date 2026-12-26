@@ -1,6 +1,7 @@
 // StompBox Remote — cache offline.
 // Ao publicar uma versão nova, mude o número do CACHE para forçar a atualização.
 //
+// v39.3 (26/12/2026 14:05) — o número, e o partitura.html da v2.3 (a GUARANIA, a GUARANIA2 e a PRIMAVERA).
 // v39.2 (26/12/2026 13:49) — o número, e o partitura.html da v2.2 (o ritmo certo no visor, o Tap e a troca de modo).
 // v39.1 (26/12/2026 02:02) — só o número (os ritmos, o TAP e o botão de som da simulada).
 // v39.0 (26/12/2026 01:38) — só o número (o som da StompBox simulada).
@@ -53,7 +54,7 @@
 //  5) Offline, uma navegação que não bate exatamente com o que está
 //     guardado (ex.: endereço com ?parâmetro) recebe o index.html do
 //     cache, em vez da página de erro do navegador.
-const CACHE = 'stompbox-v39.2';
+const CACHE = 'stompbox-v39.3';
 const ARQUIVOS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', ev => {

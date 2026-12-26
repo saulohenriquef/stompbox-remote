@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX PARTITURA — v2.2 (26/12/2026 13:49)   (a v1.0 é de 23/12/2026 18:59)
+ STOMPBOX PARTITURA — v2.3 (26/12/2026 14:05)   (a v1.0 é de 23/12/2026 18:59)
  ============================================================
  O HTML auxiliar da Gravação de ritmos. Mostra um ritmo do FR como partitura, uma pauta por instrumento, deixa editar nota por nota, toca com
  sons de mentira pra conferir, e entrega a tabela pronta pro ritmos_fr.h do firmware v68.0 em diante.
@@ -11,7 +11,8 @@
  (firmware v69.0), e o que você muda volta pra Remote quando fecha. Quem fala com o pedal é a Remote; esta aqui só pede.
  v2.1 — Com a Remote v36.1, o TOCAR NO FR só aparece se o firmware do pedal é o v69.0: a v69.1 manda só pro LOOPER.
  v2.2 — O ARROCHA nos ritmos prontos, o ROCK LATIN corrigido (o cowbell só nos tempos) e os textos em dia: o TOCAR NO FR vale com a v69.0, a v70.0 e a v70.1.
- O changelog vai num arquivo próprio, o StompBox_Partitura_v2.2_CHANGELOG.md.
+ v2.3 — A GUARANIA, a GUARANIA2 e a PRIMAVERA nos ritmos prontos.
+ O changelog vai num arquivo próprio, o StompBox_Partitura_v2.3_CHANGELOG.md.
  ============================================================
 -->
 <html lang="pt-BR">
@@ -207,7 +208,7 @@ constexpr RitmoGravado RITMOS_GRAVADOS[] = {
   {}   // o fim da tabela: não apague esta linha
 };
 </script>
-<!-- os ritmos prontos, os mesmos do ritmos_stompbox_v70_1.h (ATÉ A v2.1: os do ritmos_fr.h da v68.0) -->
+<!-- os ritmos prontos, os mesmos do arquivo dos ritmos de 26/12/2026 (ATÉ A v2.1: os do ritmos_fr.h da v68.0) -->
 <script type="text/plain" id="ritmosProntos">
   // ROCK: dois compassos de 4 por 4: chimbal em colcheias, prato na cabeça, virada no fim. De 90 a 140 BPM.
   { "ROCK", 8, 0, {
@@ -277,6 +278,26 @@ constexpr RitmoGravado RITMOS_GRAVADOS[] = {
     { IDX_MARACA,     "9.9.9...9.9.9...", TAP },
     { IDX_BLOCO_H,    "......9.....9..." },
   } },   // 24/12/2026 12:24, a 128 BPM no LOOPER
+
+  { "GUARANIA", 3, 0, {
+    //                 1...2...3...
+    { IDX_MARACA,     "9.9.9.9.9.99", TAP },
+    { IDX_CAJON_KICK, "9...9...9..." },
+    { IDX_ARO_CX,     "..9...9.9..." },
+  } },
+
+  { "GUARANIA2", 3, 0, {
+    //                 1...2...3...
+    { IDX_MARACA,     "9.9.9.9.9.99" },
+    { IDX_CAJON_KICK, "9...9...9...", TAP },
+    { IDX_ARO_CX,     "..9...9.9..." },
+  } },
+
+  { "PRIMAVERA", 2, 0, {
+    //                 1...2...
+    { IDX_CAJON_KICK, "9...9...", TAP },
+    { IDX_ARO_CX,     "....9..." },
+  } },
 
 </script>
 <script>
@@ -398,7 +419,7 @@ function ritLerCodigo(texto){
   return { ritmos: ritmos, erros: erros };
 }
 /* ---------- A PARTITURA ---------- */
-const VERSAO = 'v2.2', CHAVE_DOC = 'sb_partitura', CHAVE_RITMOS = 'sb_ritmos';   // a sb_ritmos é a lista de guardados da Remote (no mesmo endereço, é a mesma)
+const VERSAO = 'v2.3', CHAVE_DOC = 'sb_partitura', CHAVE_RITMOS = 'sb_ritmos';   // a sb_ritmos é a lista de guardados da Remote (no mesmo endereço, é a mesma)
 const $ = s => document.querySelector(s), pad = (n, t) => String(n).padStart(t, '0');
 const NOMES = ['CAJON B', 'BUMBO 24', 'BUMBO 22', 'BUMBO 20', 'BUMBO 808', 'CARRILHAO', 'PANDEIROLA', 'COWBELL', 'AFOXE', 'ARO DE CAIXA', 'CHIMBAL', 'BLOCO L', 'BLOCO H', 'TRI ABERTO', 'TRI ABAFADO',
   'MARACA', 'SURDO', 'CRASH 16', 'SPLASH 10', 'CRASH 18', 'BUMBO FSA', 'VIOLAO B', 'VIOLAO A', 'CAIXA REVERB', 'CAIXA ZEZE', 'CARRILHAO 2', 'LASER GUN', 'GUN RELOAD', 'CHICOTE', 'NEXTEL', 'CAJON+CR16', 'CAJON+CR18',
@@ -714,7 +735,7 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e =
 function doEndereco(){ const m = location.hash.match(/^#ritmo=(.+)$/); if (!m) return; let t = ''; try { t = decodeURIComponent(m[1]); } catch(e){} history.replaceState(null, '', location.pathname + location.search); if (t) abreTexto(t); }
 { let d = null; try { d = JSON.parse(localStorage.getItem(CHAVE_DOC) || 'null'); } catch(e){} if (d && Array.isArray(d.ritmos)) d.ritmos = d.ritmos.filter(ehRitmo);
   doc = d && d.ritmos && d.ritmos.length ? { ritmos: d.ritmos, atual: Math.min(Math.max(0, d.atual | 0), d.ritmos.length - 1) } : { ritmos: copia(PRONTOS), atual: 0 }; }
-$('#versao').textContent = 'StompBox Partitura ' + VERSAO + ' · casada com o firmware v70.1 e a Remote v39.2 · nada sai deste aparelho: o que você faz aqui fica guardado nele';
+$('#versao').textContent = 'StompBox Partitura ' + VERSAO + ' · casada com o firmware v70.1 e a Remote v39.3 · nada sai deste aparelho: o que você faz aqui fica guardado nele';
 doc.ritmos.forEach(r => naRemote.comoVieram.add(chave(r)));   // v2.0
 desenha(); doEndereco(); if (R().bpm) $('#bpm').value = R().bpm; window.addEventListener('hashchange', doEndereco);
 fala({ tipo: 'pronta', versao: VERSAO });   // v2.0
