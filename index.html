@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v39.3 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v39.4 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v39.3_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v39.4_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -860,6 +860,11 @@ button.tapSub[hidden]{display:none}
 .rotaMN[hidden]{display:none}
 .nudge .rotaMN button,.modoMM .rotaMN button{width:auto;padding:0 8px;font-size:11px;font-weight:700;letter-spacing:.03em}
 .rotaMN button[aria-pressed="true"]{color:var(--green);border-color:var(--green)}
+/* v39.4 — a rota escolhida na cor em que o LED pisca (ATÉ A v39.3, sempre verde): MUDO branco, LR amarelo, L magenta */
+.rotaMN button[data-rota="0"][aria-pressed="true"]{color:#14161a;background:#fff;border-color:#fff;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.45)}
+.escuro .rotaMN button[data-rota="0"][aria-pressed="true"]{box-shadow:none}
+.rotaMN button[data-rota="1"][aria-pressed="true"]{color:#1f1800;background:#ffcc2e;border-color:#ffcc2e}
+.rotaMN button[data-rota="2"][aria-pressed="true"]{color:#1c0024;background:#e05cff;border-color:#e05cff}
 .nudge.desligado .rotaMN button{opacity:1;pointer-events:auto}
 /* v16.4 — Console e ajustes: ocultar as instruções (os textos de ajuda da página) */
 body.semInstrucoes .note:not([id]):not(.versaoNota),body.semInstrucoes #simNota,body.semInstrucoes #simDocaNota{display:none!important}
@@ -2802,7 +2807,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v39.3 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v39.4 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -6142,7 +6147,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v39.3';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v39.4';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -7810,8 +7815,30 @@ function piscarLedSim(ms){
    (MN e FR). VERMELHO: a volta ou o ritmo está tocando. AZUL: a piscada dos seus toques. Juntos, somam: vermelho + verde =
    amarelo (a camada nova entendida com a volta tocando), vermelho + azul = magenta.
    No MN e no FR quem diz é o firmware v67 (a linha "LUZ="; a simulada também manda); com um anterior, o que a página acompanha. */
+/* v39.4 — O LED DO MN NA SIMULADA (Saulo, 26/12/2026: "Pode deixar a Stompbox piscar na cor que piscaria no firmware no modo click junto com ele. Somente no modo
+   MN. No resto só fica vermelho mesmo."). Como o PULSO_COR e o LED_PULSO_MS do firmware: a cada tempo, 120 ms de branco (MUDO), amarelo (CLICK LR) ou magenta (CLICK L);
+   entre um e outro, apagado. Com som, a batida é a do click que a página marcou; sem som, um relógio só dele. Com o pedal de verdade a página não
+   sabe a hora de cada batida, e o LED continua vermelho. */
+const LED_PULSO_MS = 120, LED_PULSO_COR = ['brg', 'rg', 'br'];   // na ordem das rotas: MUDO, CLICK LR, CLICK L
+let ledMnTimer = null, ledMnFila = [], ledMnRelogio = null, ledMnProx = 0;
+const mnTocando = () => !!(offline.ativo && offline.pedal && offline.fase === 'conectado' && offline.pedal.modo === '01' && offline.pedal.frDono && offline.pedal.bpm > 0);
+function ledMnPulso(){
+  if (!mnTocando()) return;
+  clearTimeout(ledMnTimer); ledMnTimer = setTimeout(() => { ledMnTimer = null; ledSimAtualizar(); }, LED_PULSO_MS);
+  ledSimAtualizar();
+}
+function ledMnEm(ms){ const id = setTimeout(() => { ledMnFila = ledMnFila.filter(x => x !== id); ledMnPulso(); }, ms); ledMnFila.push(id); }   // junto do click já marcado
+function ledMnLimpa(){ ledMnFila.forEach(clearTimeout); ledMnFila = []; }
+function ledMnSemSom(vale){   // com o som desligado
+  if (!vale || !mnTocando()){ clearTimeout(ledMnRelogio); ledMnRelogio = null; return; }
+  if (ledMnRelogio) return;
+  ledMnProx = performance.now();
+  const bate = () => { ledMnRelogio = null; if (!mnTocando()) return; ledMnPulso(); const agora = performance.now(); ledMnProx = Math.max(ledMnProx, agora - 60) + 60000 / offline.pedal.bpm; ledMnRelogio = setTimeout(bate, Math.max(0, ledMnProx - agora)); };
+  bate();
+}
 function ledSimAtualizar(){
   if (offline.tela) return;   // a simulada ligando: a abertura colorida é dona do LED
+  if (mnTocando()){ const cor = (ledSimTimer ? 'b' : '') + (ledMnTimer ? LED_PULSO_COR[offline.pedal.rota] || 'brg' : ''); ledSimCor(['b', 'r', 'g'].filter(x => cor.includes(x)).join('')); return; }   // v39.4
   let verde = false, vermelho = false;
   if (rx && modoPedal === '10'){ verde = !!(loop && loop.verde); vermelho = loopTocando(); }
   else if (rx && (modoPedal === '01' || modoPedal === '11')){
@@ -8574,17 +8601,18 @@ const simSom = (() => {
     const b = 60 / p.bpm;
     if (p.volta && p.modo === '10') return { chave: 'lp' + p.volta.t0, n: p.volta.P, d: p.volta.us / 1e6 * p.volta.bpm / p.bpm, nota: (k, t, g) => { if (!p.volta.calado) p.volta.notas.forEach(x => { if (x.p === k) peca(x.id, x.f / 10, t, g); }); } };
     if (!p.frDono || !(p.bpm > 0)) return null;
-    if (p.modo === '01') return { chave: 'mn', n: 1, d: b, nota: (k, t, g) => { if (p.rota){ alvo = g; click(t); } } };
+    if (p.modo === '01') return { chave: 'mn', n: 1, d: b, nota: (k, t, g) => { ledMnEm(Math.max(0, (t - c.currentTime + Math.min(.3, c.outputLatency || 0)) * 1000)); if (p.rota){ alvo = g; click(t); } } };   // v39.4: + o LED
     if (p.modo !== '11') return null;
     const r = p.ritmoFR[p.frDono - 1], pg = p.pagina, id = p.frDono === 2 ? p.metro2 : p.metro, ch = 'fr' + p.frDono + ' ' + r;
     if (r === OFF_RITMO_DA_PAGINA && pg) return { chave: ch, n: pg.P, d: b * pg.T / pg.P, pt: pg.P / pg.T, sw: p.swing || pg.sw, nota: (k, t, g) => pg.timbres.forEach((i, s) => { const f = +pg.g[k * pg.S + s]; if (f) peca(i, f / 10, t, g); }) };
     const dl = offRitmoDele(r); if (!SIM_RITMOS[r] && !dl) return { chave: ch, n: 1, d: b, nota: (k, t, g) => timbre(id, 'r', 0, t, g) };   // RETO
     const l = dl ? dl.l : SIM_RITMOS[r], T = dl ? dl.T : 2, n = l[0][1].length; return { chave: ch, n: n, d: b * T / n, pt: n / T, sw: p.swing || (dl ? dl.sw : 0), nota: (k, t, g) => l.forEach(x => { if (x[1][k] !== '.') peca(x[0], x[1][k] / 10, t, g); }) };
   }
-  function para(){ clearInterval(timer); timer = null; chave = ''; if (c) fila.forEach(x => { if (x.t > c.currentTime) x.g.disconnect(); }); fila = []; }   // o que já soa termina; o que ia sair não sai
+  function para(){ clearInterval(timer); timer = null; chave = ''; ledMnLimpa(); if (c) fila.forEach(x => { if (x.t > c.currentTime) x.g.disconnect(); }); fila = []; }   // o que já soa termina; o que ia sair não sai
   function anda(){   // depois de cada comando, e a cada 30 ms com um ritmo tocando: marca as notas dos próximos 120 ms
     const p = offline.pedal, q = ligado && offline.ativo && p && offline.fase === 'conectado' ? oQueToca(p) : null;
     if (c && p) volume(p);
+    ledMnSemSom(!ligado || !(window.AudioContext || window.webkitAudioContext));   // v39.4
     if (!q){ if (chave) para(); return; }
     if (!acorda()) return;
     if (q.chave !== chave){ para(); chave = q.chave; k = 0; prox = c.currentTime + .005; hi = true; delete passo.r; timer = setInterval(anda, 30); }
@@ -8598,7 +8626,7 @@ const simSom = (() => {
   }
   function fecha(){ para(); if (c){ saida.disconnect(); const r = c.close(); if (r && r.catch) r.catch(() => {}); } c = saida = ruido = tri = alvo = null; canal = {}; passo = {}; }
   function pinta(){ const b = $('#simSomBtn'); if (!b) return; b.hidden = !offline.ativo; b.setAttribute('aria-pressed', ligado ? 'true' : 'false'); b.setAttribute('aria-label', (ligado ? 'Desligar' : 'Ligar') + ' o som da StompBox simulada'); b.title = b.getAttribute('aria-label'); b.parentElement.classList.toggle('simComSom', ligado && offline.ativo); }   // v39.1: o anel (ATÉ A v39.0: a escrita)
-  function alterna(){ ligado = !ligado; try { localStorage.setItem('sb_simSom', ligado ? '1' : '0'); } catch(e){} if (ligado){ acorda(); anda(); } else fecha(); pinta(); }
+  function alterna(){ ligado = !ligado; try { localStorage.setItem('sb_simSom', ligado ? '1' : '0'); } catch(e){} if (ligado){ acorda(); anda(); } else { fecha(); anda(); } pinta(); }   // v39.4: o anda, pro LED do MN seguir sem som
   ['click', 'touchend'].forEach(ev => document.addEventListener(ev, () => { if (c && c.state !== 'running') acorda(); }, { passive: true }));   // o celular calou o som (ligação, outra tela): o próximo toque acorda
   return { acorda, disparo, amostra, anda, fecha, pinta, alterna };
 })();
