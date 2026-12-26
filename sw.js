@@ -1,6 +1,9 @@
 // StompBox Remote — cache offline.
 // Ao publicar uma versão nova, mude o número do CACHE para forçar a atualização.
 //
+// v40.0 (26/12/2026 14:30) — os ritmos e os timbres em arquivos separados (ritmos_fr.h e timbres.json).
+//         Esses dois vêm da rede primeiro; sem internet, ou se ela demorar mais de 4 s, vale a última cópia.
+//         TROCOU SÓ UM DELES NO SITE? Não precisa mudar o número do CACHE.
 // v39.4 (26/12/2026 14:15) — só o número (o LED do MN na simulada e a cor da rota do click).
 // v39.3 (26/12/2026 14:05) — o número, e o partitura.html da v2.3 (a GUARANIA, a GUARANIA2 e a PRIMAVERA).
 // v39.2 (26/12/2026 13:49) — o número, e o partitura.html da v2.2 (o ritmo certo no visor, o Tap e a troca de modo).
@@ -55,13 +58,16 @@
 //  5) Offline, uma navegação que não bate exatamente com o que está
 //     guardado (ex.: endereço com ?parâmetro) recebe o index.html do
 //     cache, em vez da página de erro do navegador.
-const CACHE = 'stompbox-v39.4';
+const CACHE = 'stompbox-v40.0';
 const ARQUIVOS = ['./', './index.html', './manifest.json', './icon.svg'];
+const DADOS = ['./ritmos_fr.h', './timbres.json'];   // v40.0 (se um faltar, a instalação segue: a página tem a cópia de dentro)
+const ehDado = u => DADOS.some(d => new URL(d, self.location).pathname === new URL(u).pathname);
 
 self.addEventListener('install', ev => {
   ev.waitUntil(
     caches.open(CACHE)
-      .then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: 'reload' }))))   // (1)
+      .then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: 'reload' })))   // (1)
+        .then(() => Promise.all(DADOS.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))))
       .then(() => self.skipWaiting())
   );
 });
@@ -89,6 +95,13 @@ self.addEventListener('fetch', ev => {
     return res;
   });
   ev.waitUntil(atualizar.catch(() => {}));   // (2)
+
+  if (ehDado(req.url)){   // v40.0 — a rede primeiro
+    const guardado = () => caches.match(req, { ignoreSearch: true });
+    const demora = new Promise(r => setTimeout(r, 4000)).then(guardado).then(h => h || atualizar);
+    ev.respondWith(Promise.race([atualizar, demora]).then(res => res && res.ok ? res : guardado().then(h => h || res)).catch(() => guardado().then(h => h || Response.error())));
+    return;
+  }
 
   ev.respondWith(
     caches.match(req, { ignoreSearch: navegacao }).then(hit => {

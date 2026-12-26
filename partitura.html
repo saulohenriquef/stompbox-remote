@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX PARTITURA — v2.3 (26/12/2026 14:05)   (a v1.0 é de 23/12/2026 18:59)
+ STOMPBOX PARTITURA — v3.0 (26/12/2026 14:30)   (a v1.0 é de 23/12/2026 18:59)
  ============================================================
  O HTML auxiliar da Gravação de ritmos. Mostra um ritmo do FR como partitura, uma pauta por instrumento, deixa editar nota por nota, toca com
  sons de mentira pra conferir, e entrega a tabela pronta pro ritmos_fr.h do firmware v68.0 em diante.
@@ -12,7 +12,8 @@
  v2.1 — Com a Remote v36.1, o TOCAR NO FR só aparece se o firmware do pedal é o v69.0: a v69.1 manda só pro LOOPER.
  v2.2 — O ARROCHA nos ritmos prontos, o ROCK LATIN corrigido (o cowbell só nos tempos) e os textos em dia: o TOCAR NO FR vale com a v69.0, a v70.0 e a v70.1.
  v2.3 — A GUARANIA, a GUARANIA2 e a PRIMAVERA nos ritmos prontos.
- O changelog vai num arquivo próprio, o StompBox_Partitura_v2.3_CHANGELOG.md.
+ v3.0 — Os ritmos prontos vêm do ritmos_fr.h e os sons do timbres.json, ao lado da página no site: os mesmos dois arquivos da Remote v40.0.
+ O changelog vai num arquivo próprio, o StompBox_Partitura_v3.0_CHANGELOG.md.
  ============================================================
 -->
 <html lang="pt-BR">
@@ -136,9 +137,10 @@ dialog pre{margin:0 0 12px;max-height:46vh;overflow:auto;border-radius:10px;bord
   <li><b>O som daqui é de mentira</b>, feito pelo navegador, só pra conferir o ritmo. O de verdade é o do pedal.</li>
   <!-- v2.2 (ATÉ A v2.1: "(firmware v69.1 ou v69.0)" e "só aparece com o firmware v69.0") · v2.1 (ATÉ A v2.0: "(firmware v69.0)", e o TOCAR NO FR vinha antes) -->
   <li><b>Pra ouvir no pedal</b> (firmware v69.0 em diante), abra a partitura pela StompBox Remote conectada. <b>MANDAR PRO LOOPER</b>: ele começa a tocar como o Sampler, no BPM daqui, com os 4 slots livres pra gravar por cima. <b>TOCAR NO FR</b> (só a v69.1 não tem): o ritmo entra no fim da lista, no Ritmo 1, e você começa com o pé. Mudou uma nota? Toque de novo: ele troca na batida seguinte, sem parar. Ao fechar, o que você mudou volta pra Remote.</li>
-  <li><b>Levar pro código:</b> copie a tabela e cole no ritmos_fr.h, na linha marcada, ou baixe o arquivo inteiro, com todos os ritmos abertos aqui, e ponha na pasta do .ino.</li>
+  <li><b>Levar pro código:</b> copie a tabela e cole no ritmos_fr.h, na linha marcada, ou baixe o arquivo inteiro, com todos os ritmos abertos aqui, e ponha na pasta do .ino. O mesmo arquivo, com o nome ritmos_fr.h, ao lado desta página no site, vira a lista dos ritmos prontos daqui e da StompBox simulada.</li>
 </ul></details>
 <p class="versao" id="versao"></p>
+<p class="versao" id="arqDiz"></p>   <!-- v3.0 -->
 <footer class="doca">
   <div class="pedal" id="pedal" hidden><div class="pedalDiz" id="pedalDiz" role="status" hidden><span></span><button type="button" id="pedalAcao" hidden></button></div>
   <div class="fila"><button type="button" id="mandaFR">TOCAR NO FR</button><button type="button" id="mandaLP">MANDAR PRO LOOPER</button></div></div>   <!-- v2.0 -->
@@ -208,8 +210,50 @@ constexpr RitmoGravado RITMOS_GRAVADOS[] = {
   {}   // o fim da tabela: não apague esta linha
 };
 </script>
-<!-- os ritmos prontos, os mesmos do arquivo dos ritmos de 26/12/2026 (ATÉ A v2.1: os do ritmos_fr.h da v68.0) -->
+<!-- v3.0 — a cópia de dentro dos dois arquivos separados, posta pelo gerador (ATÉ A v2.3 havia aqui só os ritmos prontos) -->
 <script type="text/plain" id="ritmosProntos">
+// ============================================================
+// RITMOS_FR.H — OS SEUS RITMOS DO FR (firmware v68.0 em diante)
+// ============================================================
+// VERSÃO DESTE ARQUIVO: ritmos_stompbox_v70_1_26-12-2026_14h05.h (26/12/2026 14:05), pro firmware v70.1. Na pasta do .ino o nome tem de ser
+// ritmos_fr.h: cole este conteúdo nele.
+// O QUE MUDOU: entraram a GUARANIA, a GUARANIA2 e a PRIMAVERA. No arquivo de 26/12/2026 13:49, o ROCK LATIN: o cowbell só nos tempos.
+//
+// Fica na mesma pasta do .ino, ao lado do estados.h. É SEU: numa versão nova do
+// firmware, copie este arquivo pra pasta nova e os seus ritmos continuam.
+//
+// PRA PÔR UM RITMO: na StompBox Remote, em "Gravação de ritmos", peça o ritmo ao LOOPER,
+// marque o tempo 1, escolha os tempos e a condução, toque em COPIAR O CÓDIGO e cole aqui
+// embaixo, na linha marcada. Compile e grave: ele aparece no FR depois do MODA B.
+// PRA MEXER NOTA POR NOTA: abra este arquivo na StompBox Partitura (o partitura.html). Ela
+// mostra cada ritmo como partitura, toca, e baixa o ritmos_fr.h pronto.
+//
+// COMO LER (os seus ritmos entram na lista na ordem em que estão aqui):
+//
+//   { "MEU SAMBA", 4, 0, {                    o nome (até 10 letras, sem acento), os tempos, o swing
+//     //               1...2...3...4...
+//     { IDX_BB24,     "9..7..8...9....." },        um som por linha, um caractere por passo:
+//     { IDX_CHIMBAL,  "7.5.7.5.7.5.7.5.", TAP },   . = silêncio; de 1 (fraco) a 9 (forte)
+//     { IDX_ARO_CX,   "....9.......9..." },
+//   } },
+//
+//   - TODAS as linhas de um ritmo têm o mesmo número de passos, e ele tem de dar certinho
+//     nos tempos (16 passos em 4 tempos = 4 por tempo; 12 em 4 = tercinas).
+//   - Cabem 50 ritmos; em cada um, até 12 sons, 64 tempos e 255 passos.
+//   - TAP marca o som do TAP com som: é a linha que o seu pé toca, uma pisada por nota. Os
+//     sons que caem no mesmo passo saem junto. Uma linha por ritmo, só uma.
+//   - O SWING vai de -50 a 50 (% de um passo): atrasa o "e" e o "a". 0 = reto. O controle de
+//     swing da página, quando não está em 0, vale por cima.
+//   - Os nomes dos timbres (IDX_...) são os do firmware; o código copiado já vem com eles.
+//   - Errou alguma coisa? A compilação para e diz o que é. O número que ela mostra em
+//     "reduces to (N == 0)" é o do ritmo com o erro, contando de cima.
+//   - Tire um ritmo apagando o bloco dele. Os que vêm depois andam uma posição: se um deles
+//     estiver na cena gravada no pedal, escolha de novo e grave a cena.
+//
+constexpr RitmoGravado RITMOS_GRAVADOS[] = {
+
+  // ----- COLE OS SEUS RITMOS AQUI EMBAIXO -----
+
   // ROCK: dois compassos de 4 por 4: chimbal em colcheias, prato na cabeça, virada no fim. De 90 a 140 BPM.
   { "ROCK", 8, 0, {
     //                 1...2...3...4...5...6...7...8...
@@ -299,6 +343,107 @@ constexpr RitmoGravado RITMOS_GRAVADOS[] = {
     { IDX_ARO_CX,     "....9..." },
   } },
 
+  // ----- COLE OS SEUS RITMOS AQUI EM CIMA -----
+  {}   // o fim da tabela: não apague esta linha
+};
+</script>
+<script type="text/plain" id="timbresDeDentro">
+{
+  "versao": "26/12/2026 14:30",
+  "leia": [
+    "OS TIMBRES DE MENTIRA da StompBox simulada (na Remote) e da Partitura. Os sons de verdade estão no pedal: nada daqui muda ele.",
+    "Cada timbre tem o nome que o firmware usa (sem o IDX_), o nome do visor e as peças do som, que tocam juntas. A força 1 é o normal; 0.5 é a metade.",
+    "pele: um tambor. O tom desce de 'de' até 'ate' (em Hz), e o som dura 'dura' segundos.",
+    "chiado: ruído com filtro. highpass deixa passar só o agudo, acima do 'corte'; lowpass, só o grave, abaixo; bandpass, só perto dele. Com 'ataque', ele entra aos poucos.",
+    "sino: uma ou mais 'notas' (em Hz) ao mesmo tempo. A 'onda' muda a cor: sine (lisa), triangle, square ou sawtooth.",
+    "Pra qualquer peça: 'espera' (segundos até começar), 'vezes' com 'cada' (repete, de tantos em tantos segundos) e 'sobe' (Hz a mais a cada vez).",
+    "voz triangulo: um toque corta o anterior, como no pedal.",
+    "simulada: na StompBox simulada, esse timbre usa o som de outro, ou fica mudo. Tire isso pra ele tocar o próprio som. Na Partitura todos tocam o próprio.",
+    "Errou alguma coisa? A página avisa e usa os timbres que vieram dentro dela."
+  ],
+  "timbres": {
+    "CAJON_KICK": { "nome": "CAJON B", "som": [
+      { "tipo": "pele", "forca": 1, "de": 112, "ate": 56, "dura": 0.2 },
+      { "tipo": "chiado", "forca": 0.25, "filtro": "lowpass", "corte": 1100, "q": 0.7, "dura": 0.05 } ] },
+    "BB24": { "nome": "BUMBO 24", "som": [
+      { "tipo": "pele", "forca": 1.1, "de": 98, "ate": 42, "dura": 0.36 } ] },
+    "BB22": { "nome": "BUMBO 22", "simulada": "BB24", "som": [
+      { "tipo": "pele", "forca": 1.05, "de": 108, "ate": 46, "dura": 0.32 } ] },
+    "BB20": { "nome": "BUMBO 20", "simulada": "BB24", "som": [
+      { "tipo": "pele", "forca": 1, "de": 124, "ate": 54, "dura": 0.28 } ] },
+    "B808": { "nome": "BUMBO 808", "som": [
+      { "tipo": "pele", "forca": 1.1, "de": 92, "ate": 36, "dura": 0.75 } ] },
+    "CARRILHAO": { "nome": "CARRILHAO", "som": [
+      { "tipo": "sino", "forca": 0.3, "notas": [2400], "dura": 0.5, "vezes": 12, "cada": 0.045, "sobe": 310 } ] },
+    "PANDEIROLA": { "nome": "PANDEIROLA", "som": [
+      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 7200, "q": 0.7, "dura": 0.11 },
+      { "tipo": "sino", "forca": 0.2, "notas": [6100, 7300], "dura": 0.1 } ] },
+    "COWBELL": { "nome": "COWBELL", "som": [
+      { "tipo": "sino", "forca": 0.55, "notas": [562, 845], "dura": 0.17, "onda": "square" } ] },
+    "AFOXE": { "nome": "AFOXE", "simulada": "MARACA", "som": [
+      { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 5200, "q": 1, "dura": 0.07, "ataque": 0.012 } ] },
+    "ARO_CX": { "nome": "ARO DE CAIXA", "som": [
+      { "tipo": "sino", "forca": 0.8, "notas": [820, 1720], "dura": 0.035, "onda": "triangle" },
+      { "tipo": "chiado", "forca": 0.5, "filtro": "bandpass", "corte": 2600, "q": 1.2, "dura": 0.025 } ] },
+    "CHIMBAL": { "nome": "CHIMBAL", "som": [
+      { "tipo": "chiado", "forca": 0.55, "filtro": "highpass", "corte": 8200, "q": 0.7, "dura": 0.045 } ] },
+    "BLOCO_L": { "nome": "BLOCO L", "som": [
+      { "tipo": "sino", "forca": 1, "notas": [780], "dura": 0.07, "onda": "triangle" } ] },
+    "BLOCO_H": { "nome": "BLOCO H", "som": [
+      { "tipo": "sino", "forca": 1, "notas": [1180], "dura": 0.06, "onda": "triangle" } ] },
+    "TRIANGULO_ABERTO": { "nome": "TRI ABERTO", "som": [
+      { "tipo": "sino", "forca": 0.8, "notas": [4120, 5480, 8240], "dura": 0.85, "voz": "triangulo" } ] },
+    "TRIANGULO_ABAFADO": { "nome": "TRI ABAFADO", "som": [
+      { "tipo": "sino", "forca": 0.8, "notas": [4120, 5480, 8240], "dura": 0.05, "voz": "triangulo" } ] },
+    "MARACA": { "nome": "MARACA", "som": [
+      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 6400, "q": 0.8, "dura": 0.045, "ataque": 0.006 } ] },
+    "SURDO": { "nome": "SURDO", "som": [
+      { "tipo": "pele", "forca": 1.1, "de": 88, "ate": 60, "dura": 0.5 } ] },
+    "CRASH16": { "nome": "CRASH 16", "som": [
+      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 4600, "q": 0.5, "dura": 1.1 } ] },
+    "SPLASH": { "nome": "SPLASH 10", "simulada": "CRASH16", "som": [
+      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 6200, "q": 0.5, "dura": 0.38 } ] },
+    "CRASH18": { "nome": "CRASH 18", "simulada": "CRASH16", "som": [
+      { "tipo": "chiado", "forca": 0.52, "filtro": "highpass", "corte": 3700, "q": 0.5, "dura": 1.4 } ] },
+    "B_FSA": { "nome": "BUMBO FSA", "simulada": "BB24", "som": [
+      { "tipo": "pele", "forca": 1, "de": 134, "ate": 62, "dura": 0.19 },
+      { "tipo": "chiado", "forca": 0.2, "filtro": "lowpass", "corte": 1500, "q": 0.7, "dura": 0.03 } ] },
+    "VIOLAO_B": { "nome": "VIOLAO B", "simulada": "mudo", "som": [
+      { "tipo": "pele", "forca": 1, "de": 142, "ate": 96, "dura": 0.15 },
+      { "tipo": "chiado", "forca": 0.3, "filtro": "lowpass", "corte": 1300, "q": 0.7, "dura": 0.04 } ] },
+    "VIOLAO_A": { "nome": "VIOLAO A", "simulada": "mudo", "som": [
+      { "tipo": "pele", "forca": 0.8, "de": 320, "ate": 215, "dura": 0.09 },
+      { "tipo": "chiado", "forca": 0.35, "filtro": "bandpass", "corte": 1900, "q": 0.8, "dura": 0.04 } ] },
+    "CAIXA_REVERB": { "nome": "CAIXA REVERB", "simulada": "CAIXA_ZEZE", "som": [
+      { "tipo": "pele", "forca": 0.6, "de": 212, "ate": 172, "dura": 0.1 },
+      { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 2500, "q": 0.5, "dura": 0.42 } ] },
+    "CAIXA_ZEZE": { "nome": "CAIXA ZEZE", "som": [
+      { "tipo": "pele", "forca": 0.6, "de": 205, "ate": 165, "dura": 0.09 },
+      { "tipo": "chiado", "forca": 0.7, "filtro": "bandpass", "corte": 3100, "q": 0.5, "dura": 0.16 } ] },
+    "CARRILHAO_2": { "nome": "CARRILHAO 2", "simulada": "CARRILHAO", "som": [
+      { "tipo": "sino", "forca": 0.3, "notas": [5900], "dura": 0.5, "vezes": 12, "cada": 0.045, "sobe": -310 } ] },
+    "LASER_GUN": { "nome": "LASER GUN", "simulada": "mudo", "som": [
+      { "tipo": "pele", "forca": 0.35, "de": 1900, "ate": 120, "dura": 0.24, "onda": "sawtooth", "desce": 1 } ] },
+    "GUN_RELOAD": { "nome": "GUN RELOAD", "simulada": "mudo", "som": [
+      { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 2100, "q": 3, "dura": 0.04 },
+      { "tipo": "chiado", "forca": 0.7, "filtro": "bandpass", "corte": 1500, "q": 3, "dura": 0.05, "espera": 0.12 } ] },
+    "CHICOTE": { "nome": "CHICOTE", "simulada": "mudo", "som": [
+      { "tipo": "chiado", "forca": 0.3, "filtro": "highpass", "corte": 2600, "q": 0.7, "dura": 0.05, "ataque": 0.04 },
+      { "tipo": "chiado", "forca": 1, "filtro": "highpass", "corte": 1800, "q": 0.7, "dura": 0.05, "espera": 0.05 } ] },
+    "NEXTEL": { "nome": "NEXTEL", "simulada": "mudo", "som": [
+      { "tipo": "sino", "forca": 0.5, "notas": [1800], "dura": 0.05, "onda": "square" },
+      { "tipo": "sino", "forca": 0.5, "notas": [1800], "dura": 0.05, "onda": "square", "espera": 0.09 } ] },
+    "CONGA_L": { "nome": "CONGA L", "som": [
+      { "tipo": "pele", "forca": 1, "de": 172, "ate": 156, "dura": 0.32 } ] },
+    "CONGA_H": { "nome": "CONGA H", "som": [
+      { "tipo": "pele", "forca": 1, "de": 244, "ate": 224, "dura": 0.25 } ] },
+    "CONGA_HM": { "nome": "CONGA H M", "simulada": "CONGA_H", "som": [
+      { "tipo": "pele", "forca": 0.9, "de": 236, "ate": 214, "dura": 0.07 } ] },
+    "CONGA_SLAP": { "nome": "CONGA H SLAP", "simulada": "CONGA_H", "som": [
+      { "tipo": "chiado", "forca": 0.75, "filtro": "bandpass", "corte": 2300, "q": 0.9, "dura": 0.05 },
+      { "tipo": "pele", "forca": 0.5, "de": 340, "ate": 300, "dura": 0.05 } ] }
+  }
+}
 </script>
 <script>
 /* ---------- O NÚCLEO DOS RITMOS (o mesmo na StompBox Remote e na StompBox Partitura) ----------
@@ -418,8 +563,62 @@ function ritLerCodigo(texto){
   }
   return { ritmos: ritmos, erros: erros };
 }
+
+/* ---------- OS ARQUIVOS SEPARADOS (o mesmo na StompBox Remote v40.0 e na StompBox Partitura v3.0) ----------
+   Saulo, 26/12/2026: "Os timbres e ritmos num Json separado ou algo do tipo. Vai ficar mais fácil atualizar."
+   Ao lado das páginas, no site: o ritmos_fr.h (O MESMO que vai na pasta do .ino) e o timbres.json (os sons de mentira). Trocou o arquivo no site,
+   as duas páginas usam o novo na próxima vez que abrem, sem versão nova. Uma cópia dos dois vai dentro de cada página: vale quando ela é aberta
+   fora do site, quando o arquivo não chega e quando ele tem algum erro. Arquivo com erro nunca entra pela metade. */
+const ARQ_RITMOS = 'ritmos_fr.h', ARQ_TIMBRES = 'timbres.json';
+async function arqBusca(nome){   // o texto do arquivo do site; null = não veio
+  if (!/^https?:$/.test(location.protocol)) return null;
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+  try { const r = await fetch('./' + nome, { cache: 'no-cache', signal: c.signal }); return r.ok ? await r.text() : null; } catch(e){ return null; } finally { clearTimeout(t); }
+}
+function arqLerRitmos(texto){   // o ritmos_fr.h inteiro -> { ritmos, erro }
+  const limpo = String(texto).replace(/"(?:[^"\\\n]|\\.)*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, x => x[0] === '"' ? x : ' '), falha = e => ({ ritmos: [], erro: e });
+  if (!/\bRITMOS_GRAVADOS\b/.test(limpo)) return falha('não parece o arquivo dos ritmos');
+  const l = ritLerCodigo(texto), quantos = (limpo.match(/\{\s*"/g) || []).length;
+  if (l.erros.length) return falha(l.erros[0]);
+  if (l.ritmos.length !== quantos) return falha('são ' + quantos + ' ritmos, e só entendi ' + l.ritmos.length + ': confira as vírgulas e as chaves');
+  if (quantos > RIT.RITMOS_MAX) return falha('são ' + quantos + ' ritmos, e cabem ' + RIT.RITMOS_MAX);
+  for (const r of l.ritmos){ const p = ritConferir(r); if (p.length) return falha('"' + r.nome + '": ' + p[0]); }
+  return { ritmos: l.ritmos, erro: '' };
+}
+function arqLerTimbres(texto){   // o timbres.json -> { receitas, como, erro }, pela identidade. como[id]: na simulada, o timbre de quem ele usa o som (-1 = mudo)
+  const falha = e => ({ receitas: [], como: [], erro: e }), receitas = [], como = []; let j;
+  try { j = JSON.parse(texto); } catch(e){ return falha('não consegui ler: falta ou sobra alguma vírgula, aspa ou chave'); }
+  if (!j || !j.timbres || typeof j.timbres !== 'object' || Array.isArray(j.timbres)) return falha('falta a lista "timbres"');
+  const ONDAS = ['sine', 'triangle', 'square', 'sawtooth'], FILTROS = ['highpass', 'lowpass', 'bandpass'];
+  for (const k of Object.keys(j.timbres)){
+    const id = RIT_IDX.indexOf(k), t = j.timbres[k]; if (id < 0) return falha('não conheço o timbre ' + k);
+    if (!t || !Array.isArray(t.som) || t.som.length > 12) return falha(k + ': falta o "som"');
+    for (const s of t.som){
+      const ruim = c => falha(k + ': confira o "' + c + '"'), num = (c, a, b, falta) => s && (s[c] === undefined ? falta : typeof s[c] === 'number' && s[c] >= a && s[c] <= b);
+      if (!s || !['pele', 'chiado', 'sino'].includes(s.tipo)) return falha(k + ': o tipo é pele, chiado ou sino');
+      if (!num('forca', 0, 4, true)) return ruim('forca'); if (!num('dura', .005, 10, false)) return ruim('dura'); if (!num('espera', 0, 5, true)) return ruim('espera');
+      if (!num('vezes', 1, 64, true) || (s.vezes !== undefined && s.vezes % 1)) return ruim('vezes'); if (!num('cada', 0, 2, true)) return ruim('cada'); if (!num('sobe', -5000, 5000, true)) return ruim('sobe');
+      if (s.onda !== undefined && !ONDAS.includes(s.onda)) return ruim('onda'); if (s.voz !== undefined && (s.voz !== 'triangulo' || s.tipo !== 'sino')) return ruim('voz');
+      if (s.tipo === 'pele'){ if (!num('de', 10, 20000, false)) return ruim('de'); if (!num('ate', 10, 20000, false)) return ruim('ate'); if (!num('desce', .05, 1, true)) return ruim('desce'); }
+      if (s.tipo === 'chiado'){ if (!FILTROS.includes(s.filtro)) return ruim('filtro'); if (!num('corte', 20, 20000, false)) return ruim('corte'); if (!num('q', .01, 50, false)) return ruim('q'); if (!num('ataque', 0, 2, true)) return ruim('ataque'); }
+      if (s.tipo === 'sino' && !(Array.isArray(s.notas) && s.notas.length && s.notas.length <= 12 && s.notas.every(f => typeof f === 'number' && f >= 20 && f <= 20000))) return ruim('notas');
+      const u = (s.sobe || 0) * ((s.vezes || 1) - 1); if ((s.tipo === 'pele' ? [s.de, s.ate] : s.tipo === 'chiado' ? [s.corte] : s.notas).some(f => f + u < 10 || f + u > 22000)) return ruim('sobe');
+    }
+    if (t.simulada !== undefined){ const c = t.simulada === 'mudo' ? -1 : RIT_IDX.indexOf(t.simulada); if (c < 0 && t.simulada !== 'mudo' || c >= 0 && !j.timbres[t.simulada]) return falha(k + ': confira o "simulada"'); como[id] = c; }
+    receitas[id] = t.som;
+  }
+  return { receitas: receitas, como: como, erro: '' };
+}
+function tocaReceita(som, t, v, m){   // m: as peças da página { pele, chiado, sino, triangulo }
+  for (const s of som || []) for (let i = 0; i < (s.vezes || 1); i++){
+    const q = t + (s.espera || 0) + i * (s.cada || 0), f = v * (s.forca === undefined ? 1 : s.forca), u = i * (s.sobe || 0);
+    if (s.tipo === 'pele') m.pele(q, f, s.de + u, s.ate + u, s.dura, s.onda, s.desce);
+    else if (s.tipo === 'chiado') m.chiado(q, f, s.filtro, s.corte + u, s.q, s.dura, s.ataque);
+    else (s.voz === 'triangulo' ? m.triangulo : m.sino)(q, f, s.notas.map(x => x + u), s.dura, s.onda);
+  }
+}
 /* ---------- A PARTITURA ---------- */
-const VERSAO = 'v2.3', CHAVE_DOC = 'sb_partitura', CHAVE_RITMOS = 'sb_ritmos';   // a sb_ritmos é a lista de guardados da Remote (no mesmo endereço, é a mesma)
+const VERSAO = 'v3.0', CHAVE_DOC = 'sb_partitura', CHAVE_RITMOS = 'sb_ritmos';   // a sb_ritmos é a lista de guardados da Remote (no mesmo endereço, é a mesma)
 const $ = s => document.querySelector(s), pad = (n, t) => String(n).padStart(t, '0');
 const NOMES = ['CAJON B', 'BUMBO 24', 'BUMBO 22', 'BUMBO 20', 'BUMBO 808', 'CARRILHAO', 'PANDEIROLA', 'COWBELL', 'AFOXE', 'ARO DE CAIXA', 'CHIMBAL', 'BLOCO L', 'BLOCO H', 'TRI ABERTO', 'TRI ABAFADO',
   'MARACA', 'SURDO', 'CRASH 16', 'SPLASH 10', 'CRASH 18', 'BUMBO FSA', 'VIOLAO B', 'VIOLAO A', 'CAIXA REVERB', 'CAIXA ZEZE', 'CARRILHAO 2', 'LASER GUN', 'GUN RELOAD', 'CHICOTE', 'NEXTEL', 'CAJON+CR16', 'CAJON+CR18',
@@ -624,11 +823,13 @@ function ligaSom(){
   if (som.ctx.state === 'suspended') som.ctx.resume(); return som.ctx;
 }
 const envelope = (t, v, atk, dur) => { const g = som.ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + atk + dur); g.connect(som.saida); return g; };
-function pele(t, v, f0, f1, dur){ const o = som.ctx.createOscillator(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .55); o.connect(envelope(t, v, .002, dur)); o.start(t); o.stop(t + dur + .05); }
+function pele(t, v, f0, f1, dur, onda, desce){ const o = som.ctx.createOscillator(); if (onda) o.type = onda; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * (desce || .55)); o.connect(envelope(t, v, .002, dur)); o.start(t); o.stop(t + dur + .05); }
 function chiado(t, v, tipo, f, q, dur, atk){ const s = som.ctx.createBufferSource(), b = som.ctx.createBiquadFilter(); s.buffer = som.ruido; b.type = tipo; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(envelope(t, v, atk || .001, dur)); s.start(t, Math.random() * .15); s.stop(t + dur + (atk || 0) + .05); }
 function sino(t, v, fs, dur, tipo){ const g = envelope(t, v / fs.length, .001, dur); fs.forEach(f => { const o = som.ctx.createOscillator(); o.type = tipo || 'sine'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + dur + .05); }); return g; }
-function triangulo(t, v, dur){ if (som.tri) try { som.tri.gain.cancelScheduledValues(t); som.tri.gain.setTargetAtTime(.0001, t, .004); } catch(e){} som.tri = sino(t, v * .8, [4120, 5480, 8240], dur); }   // uma voz só: o abafado corta o aberto
-const SONS = { 0: (t, v) => { pele(t, v, 112, 56, .2); chiado(t, v * .25, 'lowpass', 1100, .7, .05); }, 1: (t, v) => pele(t, v * 1.1, 98, 42, .36), 2: (t, v) => pele(t, v * 1.05, 108, 46, .32), 3: (t, v) => pele(t, v, 124, 54, .28), 4: (t, v) => pele(t, v * 1.1, 92, 36, .75),
+function trianguloDe(t, v, notas, dur, onda){ if (som.tri) try { som.tri.gain.cancelScheduledValues(t); som.tri.gain.setTargetAtTime(.0001, t, .004); } catch(e){} som.tri = sino(t, v, notas, dur, onda); }   // uma voz só: o abafado corta o aberto
+const triangulo = (t, v, dur) => trianguloDe(t, v * .8, [4120, 5480, 8240], dur);   // (ATÉ A v2.3)
+const PECAS = { pele, chiado, sino, triangulo: trianguloDe }; let timbres = { receitas: [] };   // v3.0: as receitas do timbres.json
+const SONS_ATE_V2_3 = { 0: (t, v) => { pele(t, v, 112, 56, .2); chiado(t, v * .25, 'lowpass', 1100, .7, .05); }, 1: (t, v) => pele(t, v * 1.1, 98, 42, .36), 2: (t, v) => pele(t, v * 1.05, 108, 46, .32), 3: (t, v) => pele(t, v, 124, 54, .28), 4: (t, v) => pele(t, v * 1.1, 92, 36, .75),
   5: (t, v) => { for (let i = 0; i < 12; i++) sino(t + i * .045, v * .3, [2400 + i * 310], .5); }, 6: (t, v) => { chiado(t, v * .5, 'highpass', 7200, .7, .11); sino(t, v * .2, [6100, 7300], .1); }, 7: (t, v) => sino(t, v * .55, [562, 845], .17, 'square'),
   8: (t, v) => chiado(t, v * .6, 'bandpass', 5200, 1, .07, .012), 9: (t, v) => { sino(t, v * .8, [820, 1720], .035, 'triangle'); chiado(t, v * .5, 'bandpass', 2600, 1.2, .025); }, 10: (t, v) => chiado(t, v * .55, 'highpass', 8200, .7, .045), 11: (t, v) => sino(t, v, [780], .07, 'triangle'), 12: (t, v) => sino(t, v, [1180], .06, 'triangle'),
   13: (t, v) => triangulo(t, v, .85), 14: (t, v) => triangulo(t, v, .05), 15: (t, v) => chiado(t, v * .5, 'highpass', 6400, .8, .045, .006), 16: (t, v) => pele(t, v * 1.1, 88, 60, .5), 17: (t, v) => chiado(t, v * .5, 'highpass', 4600, .5, 1.1), 18: (t, v) => chiado(t, v * .5, 'highpass', 6200, .5, .38), 19: (t, v) => chiado(t, v * .52, 'highpass', 3700, .5, 1.4),
@@ -637,7 +838,7 @@ const SONS = { 0: (t, v) => { pele(t, v, 112, 56, .2); chiado(t, v * .25, 'lowpa
   27: (t, v) => { chiado(t, v * .6, 'bandpass', 2100, 3, .04); chiado(t + .12, v * .7, 'bandpass', 1500, 3, .05); }, 28: (t, v) => { chiado(t, v * .3, 'highpass', 2600, .7, .05, .04); chiado(t + .05, v, 'highpass', 1800, .7, .05); }, 29: (t, v) => { sino(t, v * .5, [1800], .05, 'square'); sino(t + .09, v * .5, [1800], .05, 'square'); },
   35: (t, v) => pele(t, v, 172, 156, .32), 36: (t, v) => pele(t, v, 244, 224, .25), 37: (t, v) => pele(t, v * .9, 236, 214, .07), 38: (t, v) => { chiado(t, v * .75, 'bandpass', 2300, .9, .05); pele(t, v * .5, 340, 300, .05); } };
 const JUNTOS = { 30: [0, 17], 31: [0, 19], 32: [0, 6], 33: [11], 34: [13], 39: [35], 40: [13] };
-function soa(id, f, t){ const v = f / 9; (JUNTOS[id] || [id]).forEach(i => { if (SONS[i]) SONS[i](t, v * .9); }); }
+function soa(id, f, t){ const v = f / 9; (JUNTOS[id] || [id]).forEach(i => { tocaReceita(timbres.receitas[i], t, v * .9, PECAS); }); }   // v3.0 (ATÉ A v2.3: SONS_ATE_V2_3)
 function toca1(id, f){ if (ligaSom()) soa(id, f, som.ctx.currentTime + .01); }
 function agenda(){
   const r = R(); if (!r) return; const n = ritPassos(r), pt = porTempo(r), dur = 60 / bpm() / pt;
@@ -684,7 +885,8 @@ $('#btAbrir').onclick = () => {
   const c = $('#guardados'); c.innerHTML = g.length ? '<h3>Guardados neste aparelho</h3><div class="itens"></div>' : ''; if (g.length) listaItens(c.lastChild, g.map(x => ({ nome: x.r.nome, r: Object.assign({}, x.r, x.bpm ? { bpm: x.bpm } : {}), q: new Date(x.q) })), x => x.r.linhas.length + ' sons · ' + (isNaN(x.q) ? '' : pad(x.q.getDate(), 2) + '/' + pad(x.q.getMonth() + 1, 2) + ' ' + pad(x.q.getHours(), 2) + ':' + pad(x.q.getMinutes(), 2)));
   $('#dlgAbrir').showModal();
 };
-listaItens($('#prontos'), PRONTOS, r => r.linhas.length + ' instrumentos, ' + r.tempos + ' tempos'); listaItens($('#prontos'), DE_FABRICA, () => 'de fábrica, pra partir dele');
+function listaProntos(){ $('#prontos').innerHTML = ''; listaItens($('#prontos'), PRONTOS, r => r.linhas.length + ' instrumentos, ' + r.tempos + ' tempos'); listaItens($('#prontos'), DE_FABRICA, () => 'de fábrica, pra partir dele'); }   // v3.0: + a função
+listaProntos();
 $('#colaOk').onclick = () => { if (abreTexto($('#cola').value)){ $('#cola').value = ''; $('#dlgAbrir').close(); } else $('#dlgAbrir').close(); };
 $('#arqBt').onclick = () => $('#arq').click(); $('#arq').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('#dlgAbrir').close(); abreTexto(await f.text()); };
 document.addEventListener('dragover', e => e.preventDefault()); document.addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) abreTexto(await f.text()); });
@@ -731,14 +933,27 @@ window.addEventListener('message', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && naRemote.on && !document.querySelector('dialog[open]')) fala({ tipo: 'fechar' }); });
 document.querySelectorAll('[data-fecha]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+/* v3.0 — os dois arquivos do site (o ritmos_fr.h e o timbres.json), por cima da cópia de dentro. Na primeira vez, sem nada mexido, a mesa acompanha */
+let mesaNova = false; const arq = { ritmos: 'dentro', timbres: 'dentro', erroR: '', erroT: '' };
+function leTimbres(texto, onde){ const x = arqLerTimbres(texto); arq.erroT = x.erro; if (!x.erro){ timbres = x; arq.timbres = onde; } }
+function leProntos(texto){
+  const x = arqLerRitmos(texto); arq.erroR = x.erro; if (x.erro) return; arq.ritmos = 'site';
+  const novos = comNotas(texto, x.ritmos); if (JSON.stringify(novos) === JSON.stringify(PRONTOS) || !novos.length) return;
+  const intacta = mesaNova && !passado.length && !futuro.length && !som.tocando && !sel && doc.ritmos.length === PRONTOS.length && doc.ritmos.every((r, i) => r.nome === PRONTOS[i].nome);
+  PRONTOS.splice(0, PRONTOS.length, ...novos); listaProntos(); PRONTOS.forEach(r => naRemote.comoVieram.add(chave(r)));
+  if (intacta){ doc = { ritmos: copia(PRONTOS), atual: Math.min(doc.atual, PRONTOS.length - 1) }; desenha(); if (R().bpm) $('#bpm').value = R().bpm; }
+}
+function arqDiz(){ const de = x => x === 'site' ? 'do site' : 'de dentro da página'; $('#arqDiz').textContent = 'Ritmos prontos ' + de(arq.ritmos) + ' (' + ARQ_RITMOS + ') · sons ' + de(arq.timbres) + ' (' + ARQ_TIMBRES + ')' + (arq.erroR ? ' · ERRO no ' + ARQ_RITMOS + ': ' + arq.erroR : '') + (arq.erroT ? ' · ERRO no ' + ARQ_TIMBRES + ': ' + arq.erroT : ''); }
+async function buscaArquivos(){ const [r, t] = await Promise.all([arqBusca(ARQ_RITMOS), arqBusca(ARQ_TIMBRES)]); if (r != null) leProntos(r); if (t != null) leTimbres(t, 'site'); arqDiz(); }
 /* ----- a abertura: o que estava na mesa (na primeira vez, os prontos) e, se veio um ritmo no endereço (da Remote), ele */
 function doEndereco(){ const m = location.hash.match(/^#ritmo=(.+)$/); if (!m) return; let t = ''; try { t = decodeURIComponent(m[1]); } catch(e){} history.replaceState(null, '', location.pathname + location.search); if (t) abreTexto(t); }
 { let d = null; try { d = JSON.parse(localStorage.getItem(CHAVE_DOC) || 'null'); } catch(e){} if (d && Array.isArray(d.ritmos)) d.ritmos = d.ritmos.filter(ehRitmo);
-  doc = d && d.ritmos && d.ritmos.length ? { ritmos: d.ritmos, atual: Math.min(Math.max(0, d.atual | 0), d.ritmos.length - 1) } : { ritmos: copia(PRONTOS), atual: 0 }; }
-$('#versao').textContent = 'StompBox Partitura ' + VERSAO + ' · casada com o firmware v70.1 e a Remote v39.3 · nada sai deste aparelho: o que você faz aqui fica guardado nele';
+  doc = d && d.ritmos && d.ritmos.length ? { ritmos: d.ritmos, atual: Math.min(Math.max(0, d.atual | 0), d.ritmos.length - 1) } : { ritmos: copia(PRONTOS), atual: 0 }; mesaNova = !(d && d.ritmos && d.ritmos.length); }
+$('#versao').textContent = 'StompBox Partitura ' + VERSAO + ' · casada com o firmware v70.1 e a Remote v40.0 · nada sai deste aparelho: o que você faz aqui fica guardado nele';
 doc.ritmos.forEach(r => naRemote.comoVieram.add(chave(r)));   // v2.0
 desenha(); doEndereco(); if (R().bpm) $('#bpm').value = R().bpm; window.addEventListener('hashchange', doEndereco);
 fala({ tipo: 'pronta', versao: VERSAO });   // v2.0
+leTimbres($('#timbresDeDentro').textContent, 'dentro'); arqDiz(); buscaArquivos();   // v3.0
 { let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w){ w = innerWidth; desenha(); } }); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(desenha);
 </script>
