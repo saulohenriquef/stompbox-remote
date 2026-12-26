@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v38.3 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v39.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v38.3_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v39.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -891,6 +891,12 @@ body.semInstrucoes .note:not([id]):not(.versaoNota),body.semInstrucoes #simNota,
 .sbar .chip.off{background:var(--purple);border-color:var(--purple);color:#12161b}
 .offlineSelo{position:absolute;left:2.2%;top:3.2%;font:700 10px/1 system-ui,sans-serif;letter-spacing:.8px;color:#12161b;background:var(--purple);border-radius:4px;padding:3px 6px;pointer-events:none}
 .offlineSelo[hidden]{display:none}
+/* v39.0 — o botão de som da simulada, no rebaixo da esquerda do gabinete (o dedo tem 44 px de altura; o desenho é menor) */
+.pedalSim .simSomBtn,.pedalSim .simSomBtn:active{position:absolute;left:4.7%;width:26%;top:30%;height:44px;min-height:0;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;border:0;background:none;box-shadow:none;padding:0;margin:0;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pedalSim .simSomBtn[hidden]{display:none}
+.pedalSim .simSomBtn span{font:700 9px/1 system-ui,sans-serif;letter-spacing:.3px;white-space:nowrap;padding:4px 5px;border-radius:4px;border:1px solid var(--purple);color:#cbb9ff}
+.pedalSim .simSomBtn[aria-pressed="true"] span{background:var(--purple);color:#12161b}
+.pedalSim .simSomBtn:focus-visible{outline:2px solid var(--purple);outline-offset:-4px}
 #offlineInfo{margin-top:10px}
 /* v6.2 — o botão de ligar a StompBox simulada, no rebaixo de baixo do gabinete.
    O desenho (aro, anel de LED, tampa) está no SVG; por cima, um botão de
@@ -2316,11 +2322,13 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
       <canvas id="visorMini" aria-hidden="true"></canvas>
     </div>
     <span class="offlineSelo" id="offlineSelo" hidden>MODO OFFLINE</span>
+    <button type="button" class="simSomBtn" id="simSomBtn" aria-pressed="true" hidden><span>SOM LIGADO</span></button>   <!-- v39.0 -->
     <button type="button" class="botaoLiga" id="btnLiga" aria-pressed="false" aria-label="Ligar a StompBox simulada (modo offline)" title="Ligar a StompBox simulada (modo offline)"></button>
     <button type="button" class="botaoPrender" id="simPrenderBtn" aria-pressed="false"></button>
   </div>
-  <p class="note" id="offlineInfo" hidden>A página está fazendo o papel da StompBox: cada comando aparece no visor como se ela estivesse conectada. Nada vai pro pedal e não sai som. Pra desligar, toque de novo no botão de ligar; conectar a StompBox também desliga.</p>
+  <p class="note" id="offlineInfo" hidden>A página está fazendo o papel da StompBox: cada comando aparece no visor como se ela estivesse conectada, e os disparos e os ritmos tocam com sons de mentira. Nada vai pro pedal. Pra desligar, toque de novo no botão de ligar; conectar a StompBox também desliga.</p>
 <div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>   <!-- v32.0: recolhido (ATÉ A v31.1, sempre à mostra) -->
+  <p class="note" id="simSomNota">O SOM DA SIMULADA (página v39.0): com ela ligada, os disparos, o Sampler, os ritmos do FR, o ritmo que você manda pro LOOPER e o click do MN saem pelo celular. São sons de mentira, os mesmos da partitura, só pra dar a noção do timbre. O botão SOM LIGADO, no gabinete, cala e volta. Só os timbres principais têm som próprio; os parecidos usam o do vizinho (os BUMBOS 22, 20 e FSA soam como o 24, por exemplo). Ficam mudos os dois violões, o LASER, o RELOAD, o CHICOTE e o NEXTEL. No MN, o click só sai com CLICK LR ou CLICK L, como no pedal.</p>
   <p class="note" id="simNota">O botão redondo embaixo, no meio do gabinete, liga a StompBox simulada (modo offline), sem o pedal. O botão pequeno embaixo do visor prende o gabinete embaixo da tela (anel verde) e solta, com ela ligada ou desligada. Toque no visor para ampliar; toque de novo para voltar. Ele é desenhado com o que o pedal manda pelo Bluetooth, com as mesmas letras e posições do firmware. Taps no pé, o passo do smart e a contagem do MUTE ficam só no pedal.</p>
 </details></div>
 </section>
@@ -2784,7 +2792,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v38.3 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v39.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -3022,7 +3030,7 @@ let dev=null, rx=null, tx=null, wl=null;
 // v6.2 — fase: 'splash' (o boot), 'pronto' (a tela do pedal, sem Bluetooth) e 'conectado'; tela: o que o visor mostra no boot
 const offline = { ativo: false, pedal: null, guardado: null, fase: null, timer: null, tela: null, t0: 0 };
 const rxOffline = { properties: { writeWithoutResponse: true },
-  async writeValueWithoutResponse(data){ if (offline.ativo && offline.pedal) offEntregar(pedalFalsoResponde(offline.pedal, new TextDecoder().decode(data))); } };
+  async writeValueWithoutResponse(data){ if (offline.ativo && offline.pedal){ offEntregar(pedalFalsoResponde(offline.pedal, new TextDecoder().decode(data))); simSom.anda(); } } };   // v39.0: + o som
 let wantConnected=false, retries=0;
 /* v18.0 (firmware v53.0) — O PIN DO BLUETOOTH. Guardado só neste celular, numa chave fora do backup (o
    backup leva as chaves "sb_..."). Nunca no arquivo da página, que é público. */
@@ -6114,7 +6122,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v38.3';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v39.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -6651,7 +6659,7 @@ let stressCopiar = '';
 try { localStorage.removeItem('sb_stressDevolver'); } catch(e){}   // v34.6: o que a v34.3 à v34.5 guardavam pra devolver (ia parar no backup)
 const stressId = nome => OLED_NOMES.indexOf(nome) + 1;   // a identidade: o send() troca pelo número do visor
 function stressImpede(){
-  if (offline.ativo) return 'Só com a StompBox de verdade: a simulada não toca som.';
+  if (offline.ativo) return 'Só com a StompBox de verdade: o som da simulada é do celular, não do pedal.';
   if (!rx) return 'Conecte a StompBox para fazer o teste.';
   if (!pedalV67()) return 'Precisa do firmware v67.0 ou mais novo.';
   if (pinBloqueado) return 'Salve o PIN do Bluetooth primeiro.';
@@ -7813,13 +7821,13 @@ function ledSimComando(cmd){
   if (!(d && (d.n === 0 || d.n === N_MUFFLE))) piscarLedSim(LED_DISPARO_MS);   // v33.0: nem o MUFFLE
 }
 
-/* ---------- v6.1 — MODO OFFLINE: SÓ A TELA ----------
+/* ---------- v6.1 — MODO OFFLINE: SÓ A TELA (ATÉ A v38.3; desde a v39.0, com som: ver o simSom) ----------
    Sem o pedal, a página responde a si mesma. Cada comando que ela mandaria
    vai pra uma StompBox de mentira (pedalFalsoResponde), que guarda o estado e
    devolve as MESMAS linhas que o firmware v41 devolve. Elas entram pelo
    caminho de sempre (handleLine), então os cartões, a grade, o balão do modo
    e o visor simulado mostram tudo como se a StompBox estivesse conectada.
-   Não roda firmware nem toca som: é só a tela. Os números abaixo vêm do
+   Não roda firmware nem toca som: é só a tela (ATÉ A v38.3; v39.0: toca, ver o simSom). Os números abaixo vêm do
    firmware v40 (presets, volumes da tabela, rota do click), iguais na v41. */
 const TEXTO_OFFLINE = 'Modo offline · a página faz o papel da StompBox';
 let OFF_NUM = 42, OFF_MUTE = 42;              // (v33.0: 42; ATÉ A v32.3: 40) timbres do firmware; o 00 MUTE é a posição depois do último (v9.0: let — o catálogo do pedal muda) · v27.0: 40 (eram 35)
@@ -8075,7 +8083,7 @@ function offAtNaCena(p){ clearTimeout(offAtTimer); offAtTimer = setTimeout(() =>
 // v11.0 — como o firmware v46: na posição AT (o AT e o LOOPER) a linha da volta. A mentira não toca a volta
 // (o hold não existe pela página), então é sempre a de quem está ouvindo, sem o verde.
 // const offLinhasLoop = () => ['LOOP=OUVE C0 S0000 V0', 'LPR=-'];   // (ATÉ A v35.1)
-// v36.0 (firmware v69.0) — a volta que a página mandou ("RP=L"), ela toca (sem som, como tudo aqui): é o Sampler, sem nada nos 4 slots
+// v36.0 (firmware v69.0) — a volta que a página mandou ("RP=L"), ela toca (sem som ATÉ A v38.3; v39.0: com som): é o Sampler, sem nada nos 4 slots
 const offLinhasLoop = p => p.volta ? ['LOOP=TOCA C' + Math.ceil(p.volta.notas.length / 32) + ' S0000 V0', 'LPR=-', 'LPA=1 ' + (p.volta.calado ? 1 : 0)] : ['LOOP=OUVE C0 S0000 V0', 'LPR=-'];
 /* v36.0 — O RITMO QUE A PÁGINA MANDA, como o receberRitmoDaPagina() do firmware v69.0: "RP=" começa, "RPT", "RPN" e "RPG" enchem, "RP FIM" responde e põe pra valer */
 function offRitmoQueChega(p, c){
@@ -8095,10 +8103,10 @@ function offRitmoQueChega(p, c){
     if (!e && ![...q.g].some((x, k) => x !== '0' && (q.d === 'L' || k % q.S === q.tap))) e = 'DADOS'; if (e) return ['ERR RP ' + e];
     if (q.d === 'L'){
       const notas = [...q.g].map((x, k) => ({ p: Math.floor(k / q.S), id: q.timbres[k % q.S], f: +x })).filter(x => x.f), pt = q.P / q.T;
-      p.volta = { P: q.P, us: q.us, div: pt > 4 && pt % 4 === 0 ? pt / 4 : pt > 3 && pt % 3 === 0 ? pt / 3 : 1, notas: notas, calado: false, t0: Date.now() + 20 }; p.bpm = q.bpm;
+      p.volta = { P: q.P, us: q.us, div: pt > 4 && pt % 4 === 0 ? pt / 4 : pt > 3 && pt % 3 === 0 ? pt / 3 : 1, notas: notas, calado: false, t0: Date.now() + 20, bpm: q.bpm }; p.bpm = q.bpm;
       return ['RP=OK ' + notas.length, 'BPM=' + Math.round(q.bpm)].concat(offLinhasLoop(p));
     }
-    p.pagina = { nome: q.nome, timbre: q.timbres[q.tap] }; const l = [];
+    p.pagina = { nome: q.nome, timbre: q.timbres[q.tap], P: q.P, S: q.S, T: q.T, sw: q.sw, timbres: q.timbres, g: q.g };   /* v39.0: + a grade, pro som */ const l = [];
     [1, 2].forEach(lado => { if (p.ritmoFR[lado - 1] === OFF_RITMO_DA_PAGINA){ offAplicarRitmo(p, lado, OFF_RITMO_DA_PAGINA); l.push(offLinhaT(lado === 2 ? 6 : 5, lado === 2 ? p.metro2 : p.metro)); } }); [1, 2].forEach(lado => { if (p.ritmoFR[lado - 1] === OFF_RITMO_DA_PAGINA) l.push(offLinhaRF(p, lado)); });
     return ['RP=OK ' + OFF_RITMO_DA_PAGINA].concat(l);
   }
@@ -8303,6 +8311,7 @@ function pedalFalsoRespondeId(p, bruto){
   // A mentira não mede taps nem tem looper: o hold mesmo (largar, gravar a camada, zerar) só o pedal faz.
   if (c0 === 'D' && /^D[1-6]S$/.test(c)) return [];
   if (c0 === 'D'){                                      // disparo: não responde (o visor e o LED já acompanham)
+    if (c1 >= '1' && c1 <= '6') simSom.disparo(p, +c1);   // v39.0
     if (c1 === '5' || c1 === '6') p.ultimoSlot = c1 === '5' ? 3 : 4;   // v29.5 — como o pedal: o "D5" é do slot 3, o "D6" do 4
     if (c1 >= '1' && c1 <= '4'){
       p.ultimoSlot = +c1;
@@ -8325,6 +8334,7 @@ function pedalFalsoRespondeId(p, bruto){
     if (c === 'AC0' || c === 'AC1') return ['ERR ' + c];   // v34.0 — a mentira não toca a volta: o sampler nunca está nela
     if (!(m = c.match(/^A(\d{1,2})P?$/)) || +m[1] < 1 || +m[1] > OFF_NUM || +m[1] === N_MUFFLE) return [];   // v33.0: nem o MUFFLE; v34.0: só Ann e AnnP (o AnnH não responde)
     // (ATÉ A v27.1: o conjunto não tocava. v28.0: toca a CONGA L e responde "A40 CONGA U".)
+    simSom.amostra(p, +m[1] - 1);   // v39.0
     return ['A' + pad(+m[1], 2) + ' ' + offNome(+m[1] - 1)];
   }
   if (c0 === 'C'){                                      // modo, camada do looper e cena na flash ("CS"/"CX"/"CS?", v48)
@@ -8447,6 +8457,100 @@ function offEntregar(linhas){
   setTimeout(() => { if (!offline.ativo) return; linhas.forEach(l => handleLine(l)); agendarVisor(); }, 25);
 }
 
+/* v39.0 — O SOM DA STOMPBOX SIMULADA. Os sons são os da StompBox Partitura: feitos na hora pelo navegador, sem amostra nenhuma.
+   SÓ OS PRINCIPAIS ("Não precisa ser todos os timbre não. Só alguns. Os principais."): 18 sons. O SIM_COMO empresta o mais parecido
+   a outros 10; os dois violões, o LASER, o RELOAD, o CHICOTE e o NEXTEL ficam mudos. Mix, smart, CONGA U e TRI D tocam as peças deles.
+   As regras de quem toca são as do firmware v70.1 (dispararSlot, proximoTimbreAux, PADROES, abafarVizinho). Só existe com a simulada
+   ligada: com o pedal de verdade, a página continua muda. */
+const SIM_COMO = { 2: 1, 3: 1, 20: 1, 8: 15, 18: 17, 19: 17, 23: 24, 25: 5, 37: 36, 38: 36 };
+const SIM_SMART = { 33: [11, 12], 34: [14, 14, 13, 14] };   // os passos do BLOCOS L/H e do TRI SMART
+const SIM_RITMOS = [null, [[0, '8..89...']], [[1, '8..89..8']], [[14, '87.787.7'], [13, '..9...9.']], [[14, '87.787.7'], [13, '..9...9.'], [12, '5.......'], [11, '....5...']],
+  [[12, '9.'], [11, '.8']], [[12, '9.'], [11, '.8'], [0, '98']]];   // VANEIRA, SAMBA, FORRO, FORRO 2, MODA e MODA B: um compasso de 2 tempos
+const simSom = (() => {
+  let c = null, saida = null, ruido = null, tri = null, alvo = null, nivel = -1, timer = null, chave = '', k = 0, prox = 0, hi = false, fila = [], canal = {}, passo = {}, ligado = true;
+  try { ligado = localStorage.getItem('sb_simSom') !== '0'; } catch(e){}
+  const ganho = (v, para) => { const g = c.createGain(); g.gain.value = v; g.connect(para); return g; };
+  const env = (t, v, atk, dur) => { const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + atk + dur); g.connect(alvo); return g; };
+  const pele = (t, v, f0, f1, dur) => { const o = c.createOscillator(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .55); o.connect(env(t, v, .002, dur)); o.start(t); o.stop(t + dur + .05); };
+  const chiado = (t, v, tipo, f, q, dur, atk) => { const s = c.createBufferSource(), b = c.createBiquadFilter(); s.buffer = ruido; b.type = tipo; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(env(t, v, atk || .001, dur)); s.start(t, Math.random() * .15); s.stop(t + dur + (atk || 0) + .05); };
+  const sino = (t, v, fs, dur, tipo) => { const g = env(t, v / fs.length, .001, dur); fs.forEach(f => { const o = c.createOscillator(); o.type = tipo || 'sine'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + dur + .05); }); };
+  const triangulo = (t, v, dur) => { if (tri) tri.gain.setTargetAtTime(0, t, .004); alvo = tri = ganho(1, alvo); sino(t, v * .8, [4120, 5480, 8240], dur); };   // uma voz só: o abafado corta o aberto
+  const SONS = {
+    0: (t, v) => { pele(t, v, 112, 56, .2); chiado(t, v * .25, 'lowpass', 1100, .7, .05); }, 1: (t, v) => pele(t, v * 1.1, 98, 42, .36), 4: (t, v) => pele(t, v * 1.1, 92, 36, .75),   // CAJON B, BUMBO 24, BUMBO 808
+    5: (t, v) => { for (let i = 0; i < 12; i++) sino(t + i * .045, v * .3, [2400 + i * 310], .5); }, 6: (t, v) => { chiado(t, v * .5, 'highpass', 7200, .7, .11); sino(t, v * .2, [6100, 7300], .1); },   // CARRILHAO, PANDEIROLA
+    7: (t, v) => sino(t, v * .55, [562, 845], .17, 'square'), 9: (t, v) => { sino(t, v * .8, [820, 1720], .035, 'triangle'); chiado(t, v * .5, 'bandpass', 2600, 1.2, .025); }, 10: (t, v) => chiado(t, v * .55, 'highpass', 8200, .7, .045),   // COWBELL, ARO, CHIMBAL
+    11: (t, v) => sino(t, v, [780], .07, 'triangle'), 12: (t, v) => sino(t, v, [1180], .06, 'triangle'), 13: (t, v) => triangulo(t, v, .85), 14: (t, v) => triangulo(t, v, .05), 15: (t, v) => chiado(t, v * .5, 'highpass', 6400, .8, .045, .006),   // BLOCO L, BLOCO H, TRI ABERTO, TRI ABAFADO, MARACA
+    16: (t, v) => pele(t, v * 1.1, 88, 60, .5), 17: (t, v) => chiado(t, v * .5, 'highpass', 4600, .5, 1.1), 24: (t, v) => { pele(t, v * .6, 205, 165, .09); chiado(t, v * .7, 'bandpass', 3100, .5, .16); },   // SURDO, CRASH 16, CAIXA
+    35: (t, v) => pele(t, v, 172, 156, .32), 36: (t, v) => pele(t, v, 244, 224, .25) };   // CONGA L, CONGA H
+  function acorda(){   // cria o som no toque que liga a simulada (os navegadores só deixam depois de um toque)
+    if (!ligado || !offline.ativo) return false;
+    if (!c){
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+      try { c = new C({ latencyHint: 'interactive' }); } catch(e){ c = null; return false; }
+      const lim = c.createDynamicsCompressor(); lim.connect(c.destination); saida = ganho(0, lim); nivel = -1;
+      ruido = c.createBuffer(1, c.sampleRate * 1.6, c.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (c.state !== 'running'){ const r = c.resume(); if (r && r.catch) r.catch(() => {}); }
+    volume(offline.pedal); return true;
+  }
+  function volume(p){ const v = p && p.nivel > 0 ? .62 * Math.pow(10, (p.nivel - 16) / 20) : 0; if (v === nivel) return; if (nivel < 0) saida.gain.value = v; else saida.gain.setTargetAtTime(v, c.currentTime, .008); nivel = v; }   // "VOL GERAL n/16": 1 dB por passo; o 0 é o MUTE
+  function peca(id, v, t, para){   // um som; o volume dele em relação ao de fábrica
+    const p = offline.pedal, som = SONS[SIM_COMO[id] != null ? SIM_COMO[id] : id]; if (!som) return;
+    alvo = para; som(t, v * (p.ajuste[id] || OFF_VOL[id] || 256) / (OFF_VOL[id] || 256));
+  }
+  function timbre(id, onde, slot, t, para){   // o que está no slot: comum, mix, smart (um passo por toque), CONGA U ou TRI D
+    if (id == null || id === OFF_MUTE || id === ID_MUFFLE) return;
+    const cj = conjuntoDe(id), sm = SIM_SMART[id]; let ids = tabelaPecas()[id] || [id];
+    if (cj) ids = [slot === 4 ? cj[1] : cj[0]]; else if (id === ID_TRI_D) ids = [13];
+    else if (sm){ let e = passo[onde]; if (!e || e.id !== id || (id === 34 && t - e.t > 1)) e = passo[onde] = { id: id, n: 0 }; ids = [sm[e.n % sm.length]]; e.n++; e.t = t; }   // o TRI SMART volta ao 1º passo depois de 1 s parado
+    ids.forEach(i => peca(i, .85, t, para));
+  }
+  const doSlot = s => canal[s] || (canal[s] = ganho(1, saida));
+  // o disparo ao vivo, ANTES de a simulada mudar de estado. No MN não sai timbre; no FR, o toque com TAP SOM ou POLI e, com o ritmo tocando, o pedal que não é o dono
+  function disparo(p, n){
+    if (offline.pedal !== p || p.modo === '01' || !acorda()) return; const t = c.currentTime + .003;
+    if (p.modo === '11'){ if (n <= 2 && (p.frDono ? n !== p.frDono : !(p.bpm > 0) && p.tapSom)) timbre(n === 2 ? p.metro2 : p.metro, 'f' + n, 0, t, saida); return; }
+    let s = n, id;
+    if (n > 4){ s = n - 2; const a = timbreDoAux(s); id = a == null || a === TIMBRE_MUTE_N ? null : a - 1; } else { if (n === 1 && oneVale()) s = one.slot; id = p.slots[s]; }
+    if (id === ID_MUFFLE){ const viz = ((s - 1) ^ 1) + 1; if (canal[viz]){ canal[viz].gain.setTargetAtTime(0, c.currentTime, .013); canal[viz] = null; } return; }   // 1 e 2, 3 e 4: abafa em uns 40 ms
+    timbre(id, 's' + s, s, t, doSlot(s));
+  }
+  function amostra(p, id){ if (offline.pedal === p && acorda()) timbre(id, 'a', 0, c.currentTime + .003, saida); }   // o Sampler
+  function click(t){ let para = saida; if (offline.pedal.rota === 2 && c.createStereoPanner){ para = c.createStereoPanner(); para.pan.value = -1; para.connect(alvo); alvo = para; } sino(t, .5, [hi ? 1600 : 1000], .03, 'square'); hi = false; }   // o primeiro é o click Hi; CLICK L sai só na esquerda
+  function oQueToca(p){   // { chave, n passos, d segundos por passo, pt passos por tempo, sw swing, nota(k, t, para) } ou null
+    const b = 60 / p.bpm;
+    if (p.volta && p.modo === '10') return { chave: 'lp' + p.volta.t0, n: p.volta.P, d: p.volta.us / 1e6 * p.volta.bpm / p.bpm, nota: (k, t, g) => { if (!p.volta.calado) p.volta.notas.forEach(x => { if (x.p === k) peca(x.id, x.f / 10, t, g); }); } };
+    if (!p.frDono || !(p.bpm > 0)) return null;
+    if (p.modo === '01') return { chave: 'mn', n: 1, d: b, nota: (k, t, g) => { if (p.rota){ alvo = g; click(t); } } };
+    if (p.modo !== '11') return null;
+    const r = p.ritmoFR[p.frDono - 1], pg = p.pagina, id = p.frDono === 2 ? p.metro2 : p.metro, ch = 'fr' + p.frDono + ' ' + r;
+    if (r === OFF_RITMO_DA_PAGINA && pg) return { chave: ch, n: pg.P, d: b * pg.T / pg.P, pt: pg.P / pg.T, sw: p.swing || pg.sw, nota: (k, t, g) => pg.timbres.forEach((i, s) => { const f = +pg.g[k * pg.S + s]; if (f) peca(i, f / 10, t, g); }) };
+    if (!SIM_RITMOS[r]) return { chave: ch, n: 1, d: b, nota: (k, t, g) => timbre(id, 'r', 0, t, g) };   // RETO
+    const l = SIM_RITMOS[r], n = l[0][1].length; return { chave: ch, n: n, d: b * 2 / n, pt: n / 2, sw: p.swing || 0, nota: (k, t, g) => l.forEach(x => { if (x[1][k] !== '.') peca(x[0], x[1][k] / 10, t, g); }) };
+  }
+  function para(){ clearInterval(timer); timer = null; chave = ''; if (c) fila.forEach(x => { if (x.t > c.currentTime) x.g.disconnect(); }); fila = []; }   // o que já soa termina; o que ia sair não sai
+  function anda(){   // depois de cada comando, e a cada 30 ms com um ritmo tocando: marca as notas dos próximos 120 ms
+    const p = offline.pedal, q = ligado && offline.ativo && p && offline.fase === 'conectado' ? oQueToca(p) : null;
+    if (c && p) volume(p);
+    if (!q){ if (chave) para(); return; }
+    if (!acorda()) return;
+    if (q.chave !== chave){ para(); chave = q.chave; k = 0; prox = c.currentTime + .005; hi = true; delete passo.r; timer = setInterval(anda, 30); }
+    const agora = c.currentTime; if (document.hidden || c.state !== 'running') return;
+    if (prox < agora - .06){ const f = Math.ceil((agora - prox) / q.d); k += f; prox += f * q.d; }   // a página ficou parada (outra tela): volta no lugar certo do compasso
+    for (;;){
+      k %= q.n; const t = prox + (k % 2 && (q.pt === 2 || q.pt === 4) ? q.d * q.sw / 100 : 0); if (t > agora + .12) break;
+      const g = ganho(1, saida); q.nota(k, Math.max(t, agora), g); fila.push({ t: t, g: g }); prox += q.d; k++;
+    }
+    fila = fila.filter(x => x.t > agora);
+  }
+  function fecha(){ para(); if (c){ saida.disconnect(); const r = c.close(); if (r && r.catch) r.catch(() => {}); } c = saida = ruido = tri = alvo = null; canal = {}; passo = {}; }
+  function pinta(){ const b = $('#simSomBtn'); if (!b) return; b.hidden = !offline.ativo; b.setAttribute('aria-pressed', ligado ? 'true' : 'false'); b.lastElementChild.textContent = ligado ? 'SOM LIGADO' : 'SEM SOM'; b.setAttribute('aria-label', (ligado ? 'Desligar' : 'Ligar') + ' o som da StompBox simulada'); }
+  function alterna(){ ligado = !ligado; try { localStorage.setItem('sb_simSom', ligado ? '1' : '0'); } catch(e){} if (ligado){ acorda(); anda(); } else fecha(); pinta(); }
+  ['click', 'touchend'].forEach(ev => document.addEventListener(ev, () => { if (c && c.state !== 'running') acorda(); }, { passive: true }));   // o celular calou o som (ligação, outra tela): o próximo toque acorda
+  return { acorda, disparo, amostra, anda, fecha, pinta, alterna };
+})();
+$('#simSomBtn').onclick = simSom.alterna;
+
 /* v6.2 — O BOTÃO DE LIGAR NO GABINETE E O BOOT DA STOMPBOX SIMULADA.
    O botão redondo no rebaixo de baixo do desenho liga e desliga. Ligar
    pergunta antes. Ligada, a página faz o que o setup() do firmware faz: o
@@ -8527,7 +8631,7 @@ function offConectar(){                               // a página conecta na St
   visor.bpmAoVivo = false; visor.bpmOuvindo = false;  // v11.2 — como ao conectar
   offStatus();
   visorAviso(oledAvisoBT, 1500);                      // como ao conectar: "BLUETOOTH CONECTADO"
-  log('— modo offline: conectada à StompBox simulada (só a tela) —');
+  log('— modo offline: conectada à StompBox simulada —');
   renderOffline();
   presetsLista = offline.pedal.presets.map(x => ({ nome: x.nome, slots: x.slots.slice() }));
   renderPresets();
@@ -8545,7 +8649,7 @@ function renderOffline(){
     b.setAttribute('aria-pressed', offline.ativo ? 'true' : 'false');
     b.setAttribute('aria-label', txt); b.title = txt;
   }
-  $('#offlineSelo').hidden = !offline.ativo;
+  $('#offlineSelo').hidden = !offline.ativo; simSom.pinta();   // v39.0: + o botão de som
   $('#offlineInfo').hidden = !offline.ativo;
   // prenderGabinete(offline.ativo || simPreso);   // v6.3 (v16.4: ou preso pela opção)   (ATÉ A v32.0)
   prenderGabinete(gabinetePreso()); pintarPrender();   // v32.1 — ligada, também solta pelo botão do gabinete
@@ -8626,7 +8730,7 @@ function alternarPrender(gravar){
 function ligarOffline(){
   if (offline.ativo) return;
   if (rx){ avisoStatus('Desconecte a StompBox para ligar a simulada', 'err', 4000); return; }
-  if (!confirm('Ligar a StompBox simulada?\n\nModo offline: sem o pedal, a página faz o papel da StompBox só pra mostrar a tela. Cada comando aparece no visor como se ela estivesse conectada. Nada vai pro pedal e não sai som.\n\nConectar a StompBox de verdade desliga o modo offline.')) return;
+  if (!confirm('Ligar a StompBox simulada?\n\nModo offline: sem o pedal, a página faz o papel da StompBox. Cada comando aparece no visor como se ela estivesse conectada, e o som sai do celular, de mentira. Nada vai pro pedal.\n\nConectar a StompBox de verdade desliga o modo offline.')) return;
   // o que a página mostrava antes, pra devolver ao sair
   offline.guardado = { slots: JSON.parse(JSON.stringify(state.slots)), bpm: state.bpm, preset: state.preset, master: state.master,
                        masterDb: state.masterDb, boot: state.boot, modoPedal, modoExtra, ultimoNivelGeral,
@@ -8635,6 +8739,7 @@ function ligarOffline(){
   if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v70.1 (42 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
   offline.pedal = pedalFalsoNovo();
   offline.ativo = true; offline.fase = 'splash'; offline.t0 = performance.now();
+  simSom.acorda();   // v39.0 — dentro do toque de ligar
   ordemAoVivo = null; if (recalcularOrdem()) renderDaOrdem();   // v17.0 — a ordem da simulada (v52.0)
   log('— modo offline: a StompBox simulada está ligando —');
   renderOffline(); offStatus();
@@ -8644,6 +8749,7 @@ function desligarOffline(paraConectar){
   if (!offline.ativo) return;
   clearTimeout(offline.timer); offline.timer = null;
   offline.ativo = false; offline.pedal = null; offline.fase = null; offline.tela = null;
+  simSom.fecha();   // v39.0
   ledSimCor('');
   if (rx === rxOffline) rx = null;
   limparPendentes();
