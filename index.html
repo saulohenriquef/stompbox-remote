@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v38.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v38.2 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v38.1_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v38.2_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -1333,8 +1333,8 @@ body.umaPagina{--menuAlt:0px}
 .abas button[aria-selected="true"] svg{background:#fff;color:#12161b}
 body.umaPagina .abas{display:none}
 body[data-aba]:not([data-aba="ajustes"]):not(.umaPagina) .secoesAviso,body[data-aba]:not([data-aba="ajustes"]):not(.umaPagina) .fimPagina{display:none}
-body[data-aba="volume"]:not(.umaPagina) .nudge,body[data-aba="ajustes"]:not(.umaPagina) .nudge,
-body[data-aba="volume"]:not(.umaPagina) #slotMetro,body[data-aba="ajustes"]:not(.umaPagina) #slotMetro{display:none !important}
+body[data-aba="volume"]:not(.umaPagina):not(.comSlots) .nudge,body[data-aba="ajustes"]:not(.umaPagina):not(.comSlots) .nudge,
+body[data-aba="volume"]:not(.umaPagina):not(.comSlots) #slotMetro,body[data-aba="ajustes"]:not(.umaPagina):not(.comSlots) #slotMetro{display:none !important}
 .abaVazia{margin:26px 2px;font-size:13px;color:var(--dim)}
 /* a StompBox simulada presa fica em cima das abas */
 .simDoca{bottom:calc(var(--menuAlt) + env(safe-area-inset-bottom,0px));padding-bottom:7px}
@@ -1382,7 +1382,7 @@ details.ajuda:has(#simNota[hidden]){display:none}
 /* (v32.2: a linha "Ordem e colunas", que só existiu na v32.1, saiu: a ordem e as colunas abrem com os três toques no título, da v26.1) */
 /* v32.2 — A ABA PESSOAL: o texto de quando está vazia e o botão que escolhe o que vai nela */
 .pessoalBox{display:none;margin:14px 0 4px}
-body[data-aba="pessoal"]:not(.umaPagina):not(.samplerSeco) .pessoalBox{display:block}
+body[data-aba]:not(.umaPagina):not(.samplerSeco) .pessoalBox{display:block}   /* v38.2: em todas as abas (ATÉ A v38.1, só na Pessoal) */
 .pessoalBox p{margin:0 2px 12px;font-size:14px;line-height:1.5;color:var(--dim)}
 .pessoalBox p b{display:block;margin-bottom:4px;font-size:17px;color:var(--ink)}
 .pessoalBox .btn{width:100%}
@@ -1731,8 +1731,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 .nudge .rotaMN{gap:5px;flex:none}
 .nudge button.tapSub,.nudge .rotaMN button,.modoMM button.tapSub,.modoMM .rotaMN button{font:700 16px/1 var(--fC);letter-spacing:0;padding:0 11px;border:0}
 button.tapSub[aria-pressed="true"],.rotaMN button[aria-pressed="true"]{color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--s1))}
-body[data-aba="volume"]:not(.umaPagina) .nudge,body[data-aba="ajustes"]:not(.umaPagina) .nudge,
-body[data-aba="volume"]:not(.umaPagina) #slotMetro,body[data-aba="ajustes"]:not(.umaPagina) #slotMetro{display:none !important}
+body[data-aba="volume"]:not(.umaPagina):not(.comSlots) .nudge,body[data-aba="ajustes"]:not(.umaPagina):not(.comSlots) .nudge,
+body[data-aba="volume"]:not(.umaPagina):not(.comSlots) #slotMetro,body[data-aba="ajustes"]:not(.umaPagina):not(.comSlots) #slotMetro{display:none !important}
 /* ---------- títulos ---------- */
 h2{font:700 24px/1.1 var(--fC);letter-spacing:0;text-transform:none;color:var(--ink);border:0;padding:0;margin:26px 2px 11px;gap:7px;min-height:36px}
 h2::before,h2::after{display:none}
@@ -2780,13 +2780,13 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v38.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v38.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
 <div id="fimDasSecoes" hidden></div>   <!-- v9.1 — as seções reordenadas ficam antes daqui -->
 <div class="pessoalBox" id="pessoalBox"><p id="pessoalTxt"><b>Esta aba é sua</b>Escolha as seções que você mais usa e a ordem delas. Elas aparecem aqui e continuam também nas abas de sempre.</p><button type="button" class="btn" id="pessoalAbrir">Escolher as seções</button></div>   <!-- v32.2 -->
-<p class="abaVazia" id="abaVazia" hidden>As seções desta aba estão ocultas. Em Ajustes, "mostrar ou organizar" traz de volta.</p>   <!-- v32.0 -->
+<p class="abaVazia" id="abaVazia" hidden>Esta aba está vazia. Toque em "Mudar as seções desta aba", aqui em cima.</p>   <!-- v32.0 -->
 <p class="secoesAviso" id="secoesAviso" hidden><span id="secoesAvisoTxt"></span><button type="button" id="secoesAvisoBtn">mostrar ou organizar</button></p>   <!-- v26.0 -->
 <div class="opcaoLinha fimPagina desenhoLinha"><span id="desenhoRot">Desenho da página</span><span class="desenhoBtns" id="desenhoBtns" role="radiogroup" aria-labelledby="desenhoRot"><button type="button" role="radio" data-desenho="classico" aria-checked="true">Clássico</button><button type="button" role="radio" data-desenho="novo" aria-checked="false">Novo</button></span></div>   <!-- v32.1 -->
 <label class="opcaoLinha fimPagina"><input type="checkbox" id="optSemTitulos"> Ocultar os títulos das seções (as fechadas somem; e a ordem e as colunas dos Timbres)</label>   <!-- v26.1 -->
@@ -2794,8 +2794,8 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 
 <dialog id="secoesDlg">
   <h3 id="secoesTitulo">Seções</h3>
-  <p class="note" id="secoesNotaPessoal" hidden>O olho põe ou tira a seção da aba Pessoal; ela continua também na aba de sempre. Arraste pela alça (≡) ou use as setas: esta ordem só vale na aba Pessoal. Fica guardado neste aparelho e vai junto no arquivo de backup.</p>   <!-- v32.2 -->
-  <p class="note" id="secoesNota">Arraste pela alça (≡) ou use as setas. O olho mostra ou oculta a seção (o Console fica sempre: é nele que está este botão). O topo (barra, cartões dos slots e o – / +) fica sempre em cima. A ordem e as ocultas ficam guardadas neste aparelho e vão junto no arquivo de backup.</p>
+  <p class="note" id="secoesNotaPessoal" hidden>O olho põe ou tira a seção desta aba, sem mexer nas outras. Arraste pela alça (≡) ou use as setas: esta ordem só vale nesta aba. A mesma seção pode estar em várias. Fica guardado neste aparelho e vai junto no arquivo de backup.</p>   <!-- v32.2 -->
+  <p class="note" id="secoesNota">Vale pras abas que você ainda não mudou, e pra página única. Pra mudar uma aba só, use o botão no fim dela. Arraste pela alça (≡) ou use as setas. O olho mostra ou oculta a seção (o Console fica sempre: é nele que está este botão). O topo (barra, cartões dos slots e o – / +) fica sempre em cima. A ordem e as ocultas ficam guardadas neste aparelho e vão junto no arquivo de backup.</p>
   <div id="secoesLista"></div>
   <div class="dlgbar">
     <button class="btn" id="secoesPadrao">Como veio</button>
@@ -6110,7 +6110,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v38.1';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v38.2';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -8599,7 +8599,7 @@ function alternarPrender(gravar){
   const h = document.querySelector('h2[data-rec="simulacao"]'), sec = $('#simPedal');
   abrirSecao(h);   // v38.1 (ATÉ A v38.0: if (h.classList.contains('fechado')) h.click();)
   if (h.classList.contains('secaoOculta')) avisoStatus('Gabinete solto: a seção dele está oculta', null, 5000);
-  else if (sec.classList.contains('foraDaAba')) avisoStatus('Gabinete solto: está na aba Tocar', null, 5000);
+  else if (sec.classList.contains('foraDaAba')) avisoStatus('Gabinete solto: está na aba ' + nomeDaAba(abaDaSecao('simulacao')), null, 5000);
   else sec.scrollIntoView({ block: 'nearest' });
 }
 (function(){
@@ -8717,20 +8717,26 @@ try { timbresOpcoes = localStorage.getItem(CHAVE_TIMBRES_OPCOES) === '1'; } catc
 /* v38.1 — A ABA PESSOAL TEM O RECOLHIDO DELA. Saulo: "Quando eu ocultar uma seção na pagina, não é pra ocultar a cópia dela na seção própria dela e vice versa.
    Deixar independente." A seção continua uma só na página; o que muda é qual das duas listas vale: a da Pessoal (sb_recolhidosPessoal, sb_timbresOpcoesPessoal) ou a de
    sempre. Os nomes recolhidos, timbresOpcoes e recolhidosMN são sempre os da aba aberta; os da outra esperam no recOutra. A da Pessoal começa igual à de sempre. */
-let recPessoal = false;
-const recOutra = { rec: recolhidos.slice(), op: timbresOpcoes, mn: null };
-try { const l = JSON.parse(localStorage.getItem('sb_recolhidosPessoal') || 'null'); if (Array.isArray(l)) recOutra.rec = l; else localStorage.setItem('sb_recolhidosPessoal', JSON.stringify(recOutra.rec)); } catch(e){}
-try { const o = localStorage.getItem('sb_timbresOpcoesPessoal'); if (o != null) recOutra.op = o === '1'; else localStorage.setItem('sb_timbresOpcoesPessoal', timbresOpcoes ? '1' : '0'); } catch(e){}
-function guardarRecolhidos(){ try { localStorage.setItem(recPessoal ? 'sb_recolhidosPessoal' : CHAVE_RECOLHIDOS, JSON.stringify(recolhidos)); } catch(_){} }
-function trocarRecolhidos(pessoal){   // entrou na Pessoal, ou saiu dela
-  if (pessoal === recPessoal) return;
-  const o = Object.assign({}, recOutra); recOutra.rec = recolhidos; recOutra.op = timbresOpcoes; recOutra.mn = recolhidosMN;
-  recolhidos = o.rec; timbresOpcoes = o.op; recolhidosMN = o.mn; recPessoal = pessoal;
+/* v38.2 — TODA ABA MUDADA POR ELE TEM O RECOLHIDO DELA, como a Pessoal: a mesma seção pode estar em várias. As abas de fábrica continuam com a lista de sempre ('geral').
+   (ATÉ A v38.1 eram duas: a de sempre e a da Pessoal.) */
+let recNome = 'geral'; const recs = {};   // recs: as listas que esperam; a da aba aberta está em recolhidos, timbresOpcoes e recolhidosMN
+const recChaves = n => n === 'geral' ? [CHAVE_RECOLHIDOS, CHAVE_TIMBRES_OPCOES] : n === 'pessoal' ? ['sb_recolhidosPessoal', 'sb_timbresOpcoesPessoal'] : ['sb_recolhidos_' + n, 'sb_timbresOpcoes_' + n];
+function gravarRec(n, r){ const [a, b] = recChaves(n); try { localStorage.setItem(a, JSON.stringify(r.rec)); localStorage.setItem(b, r.op ? '1' : '0'); } catch(_){} }
+function lerRec(n){   // a primeira vez de uma aba começa igual a como ela estava
+  if (recs[n]) return recs[n]; const g = recNome === 'geral' ? { rec: recolhidos, op: timbresOpcoes } : recs.geral || { rec: recolhidos, op: timbresOpcoes }, r = { rec: g.rec.slice(), op: g.op, mn: recolhidosMN ? new Map(RECOLHE_NO_MN.map(k => [k, true])) : null }, [a, b] = recChaves(n);
+  try { const l = JSON.parse(localStorage.getItem(a) || 'null'), o = localStorage.getItem(b); if (Array.isArray(l)) r.rec = l; if (o != null) r.op = o === '1'; if (!Array.isArray(l) || o == null) gravarRec(n, r); } catch(_){}
+  return recs[n] = r;
+}
+function guardarRecolhidos(){ gravarRec(recNome, { rec: recolhidos, op: timbresOpcoes }); }
+function trocarRecolhidos(n){
+  if (n === recNome) return; const r = lerRec(n);
+  recs[recNome] = { rec: recolhidos, op: timbresOpcoes, mn: recolhidosMN }; recolhidos = r.rec; timbresOpcoes = r.op; recolhidosMN = r.mn; recNome = n; delete recs[n];
   document.querySelectorAll('h2[data-rec]').forEach(aplicarRecolhido);
 }
+function esquecerRec(n){ if (recNome === n) trocarRecolhidos('geral'); delete recs[n]; try { recChaves(n).forEach(k => localStorage.removeItem(k)); } catch(_){} }   // a aba voltou a ser a de fábrica
 function abrirSecao(h){   // a página abre uma seção sozinha: na aba em que ela aparece
   const k = h.dataset.rec;
-  if (recPessoal && !ABAS.pessoal.includes(k)){ recOutra.rec = recOutra.rec.filter(x => x !== k); try { localStorage.setItem(CHAVE_RECOLHIDOS, JSON.stringify(recOutra.rec)); } catch(_){} return; }
+  if (!paginaUnica && !secaoNaAba(k)){ const n = nomeDoRec(abaDaSecao(k)); if (n !== recNome){ const r = lerRec(n); r.rec = r.rec.filter(x => x !== k); gravarRec(n, r); return; } }
   if (h.classList.contains('fechado')) h.click();
 }
 function aplicarOpcoesTimbres(h, fechado){
@@ -8744,7 +8750,7 @@ function recolherNoMN(){
   const noMN = modoPedal === '01';
   if (noMN === !!recolhidosMN) return;
   recolhidosMN = noMN ? new Map(RECOLHE_NO_MN.map(k => [k, true])) : null;
-  recOutra.mn = noMN ? new Map(recolhidosMN) : null;   // v38.1
+  for (const n in recs) recs[n].mn = noMN ? new Map(recolhidosMN) : null;   // v38.1; v38.2: todas
   document.querySelectorAll('h2[data-rec]').forEach(h => { if (RECOLHE_NO_MN.includes(h.dataset.rec)) aplicarRecolhido(h); });
 }
 function aplicarRecolhido(h){
@@ -8774,7 +8780,7 @@ document.querySelectorAll('h2[data-rec]').forEach(h => {
           guardarRecolhidos();
         }
       }
-      try { localStorage.setItem(recPessoal ? 'sb_timbresOpcoesPessoal' : CHAVE_TIMBRES_OPCOES, timbresOpcoes ? '1' : '0'); } catch(_){}
+      guardarRecolhidos();
       aplicarRecolhido(h);
       return;
     }
@@ -9698,25 +9704,37 @@ const ABAS = { pessoal: secoesValidas(lerJSON(CHAVE_PESSOAL, [])),
                tocar: ['painel', 'favoritos', 'disparo', 'simulacao'], timbres: ['timbres', 'presets'], ritmo: ['modo', 'andamento', 'ritmos'],
                volume: ['volumegeral', 'volumetimbre'], ajustes: ['pinos', 'cena', 'calibracao', 'console'] };
 let abaAtual = 'tocar', paginaUnica = PAGINA_UNICA_PADRAO;
+/* v38.2 — TODAS AS ABAS SÃO PERSONALIZÁVEIS. Saulo: "Vamos deixar todas as abas personalizaveis. Pode manter hoje como está." O ABAS continua sendo o de fábrica; a aba em que ele
+   mexeu tem a lista dela em minhasAbas (sb_abas, no backup), com as seções e a ordem que ele escolheu, como a Pessoal. A que ele não mudou segue a ordem e as ocultas gerais.
+   O Console não sai de Ajustes: é por ele que se arruma o resto. */
+const CHAVE_ABAS = 'sb_abas', minhasAbas = {};
+{ const m = lerJSON(CHAVE_ABAS, {}) || {}; for (const a in ABAS) if (a !== 'pessoal' && Array.isArray(m[a])){ minhasAbas[a] = secoesValidas(m[a]); if (a === 'ajustes' && !minhasAbas[a].includes('console')) minhasAbas[a].push('console'); } }
+const nomeDaAba = a => { const b = document.querySelector('#abas [data-ir="' + a + '"]'); return b ? b.textContent.trim() : a; };
+const listaPropria = a => a === 'pessoal' ? ABAS.pessoal : minhasAbas[a] || null, nomeDoRec = a => a === 'pessoal' || minhasAbas[a] ? a : 'geral';
+const abaDeFabrica = a => ordemSecoes.filter(k => ABAS[a].includes(k) && !secoesOcultas.includes(k));   // o que ela mostra sem ele mudar
 const rolagemDaAba = {};
-function abaDaSecao(k){ return Object.keys(ABAS).find(a => a !== 'pessoal' && ABAS[a].includes(k)) || 'ajustes'; }   // a de sempre (v32.2: a Pessoal não conta)
-function secaoNaAba(k){ return abaAtual === 'pessoal' ? ABAS.pessoal.includes(k) : abaDaSecao(k) === abaAtual; }   // v32.2
+function abaDaSecao(k){   // onde ela mora: a de fábrica, se ainda está lá; senão, outra que a tenha (a Pessoal por último)
+  const tem = a => (minhasAbas[a] || ABAS[a]).includes(k), f = Object.keys(ABAS).filter(a => a !== 'pessoal'); return f.find(a => ABAS[a].includes(k) && tem(a)) || f.find(tem) || (ABAS.pessoal.includes(k) ? 'pessoal' : 'ajustes');
+}
+function secaoNaAba(k){ return (listaPropria(abaAtual) || ABAS[abaAtual]).includes(k); }   // v32.2; v38.2: a lista dela
 function aplicarAbas(){
   document.body.dataset.aba = abaAtual;
   document.body.classList.toggle('umaPagina', paginaUnica);
   let alguma = false;
   const pessoal = abaAtual === 'pessoal' && !paginaUnica;   // v32.2
-  trocarRecolhidos(pessoal);   // v38.1
-  const ordem = pessoal ? ABAS.pessoal.concat(ordemSecoes.filter(k => !ABAS.pessoal.includes(k))) : ordemSecoes;
+  const propria = paginaUnica ? null : listaPropria(abaAtual);   // v38.2 (ATÉ A v38.1, só a Pessoal)
+  trocarRecolhidos(paginaUnica ? 'geral' : nomeDoRec(abaAtual));   // v38.1
+  const ordem = propria ? propria.concat(ordemSecoes.filter(k => !propria.includes(k))) : ordemSecoes;
   if (chavesDasSecoesNoDOM().join() !== ordem.join()) aplicarOrdemSecoes(ordem);
   ORDEM_PADRAO_SECOES.forEach(k => {
-    const fora = !paginaUnica && !secaoNaAba(k), oculta = secoesOcultas.includes(k) && !(pessoal && !fora);
+    const fora = !paginaUnica && !secaoNaAba(k), oculta = secoesOcultas.includes(k) && !(propria && !fora);
     blocoDaSecao(k).forEach(el => { el.classList.toggle('foraDaAba', fora); el.classList.toggle('secaoOculta', oculta); });
     if (!fora && !oculta) alguma = true;
   });
   $('#abaVazia').hidden = alguma || pessoal;
-  $('#pessoalTxt').hidden = ABAS.pessoal.length > 0;
-  $('#pessoalAbrir').textContent = ABAS.pessoal.length ? 'Mudar as seções desta aba' : 'Escolher as seções';
+  document.body.classList.toggle('comSlots', !!(propria && propria.some(k => !['volumegeral', 'volumetimbre', 'pinos', 'cena', 'calibracao', 'console'].includes(k))));   // v38.2
+  $('#pessoalTxt').hidden = !pessoal || ABAS.pessoal.length > 0;
+  $('#pessoalAbrir').textContent = !pessoal || ABAS.pessoal.length ? 'Mudar as seções desta aba' : 'Escolher as seções';
   document.querySelectorAll('#abas [data-ir]').forEach(b => b.setAttribute('aria-selected', b.dataset.ir === abaAtual ? 'true' : 'false'));
   const c = $('#optUmaPagina'); if (c) c.checked = paginaUnica;
   folgaDaDoca(); agendarVisor(); agendarAjusteNomes();
@@ -9848,7 +9866,8 @@ const PLACA_DIR = ['GND', 43, 44, 1, 2, 42, 41, 40, 39, 38, 37, 36, 35, 0, 45, 4
 }
 
 const secoesDlg = $('#secoesDlg');
-let secoesTrabalho = [], secoesPessoal = false;   // v32.2: a mesma janela escolhe as seções da aba Pessoal
+let secoesTrabalho = [], secoesPessoal = null;   // v38.2: o nome da aba, ou null na janela geral
+//   // v32.2: a mesma janela escolhe as seções da aba Pessoal
 function renderSecoesLista(){
   const wrap = $('#secoesLista');
   wrap.innerHTML = '';
@@ -9866,7 +9885,7 @@ function renderSecoesLista(){
     olho.innerHTML = oculta ? OLHO_FECHADO : OLHO_ABERTO;
     olho.setAttribute('aria-pressed', oculta ? 'false' : 'true');
     olho.setAttribute('aria-label', (oculta ? 'Mostrar ' : 'Ocultar ') + (NOMES_SECOES[k] || k));
-    if (k === 'console' && !secoesPessoal){ olho.disabled = true; olho.title = 'O Console fica sempre: é nele que está este botão'; }
+    if (k === 'console' && (!secoesPessoal || secoesPessoal === 'ajustes')){ olho.disabled = true; olho.title = 'O Console fica sempre: é nele que está este botão'; }
     olho.onclick = () => { ocultasTrabalho = oculta ? ocultasTrabalho.filter(x => x !== k) : ocultasTrabalho.concat(k); renderSecoesLista(); };
     const up = row.querySelector('[data-dir="up"]'), down = row.querySelector('[data-dir="down"]');
     up.disabled = (pos === 0);
@@ -9906,21 +9925,28 @@ function renderSecoesLista(){
   window.addEventListener('pointerup', soltar);
   window.addEventListener('pointercancel', soltar);
 })();
-function abrirSecoes(pessoal){   // v32.2
-  secoesPessoal = pessoal; secoesDlg.classList.toggle('pessoal', pessoal);
-  $('#secoesTitulo').textContent = pessoal ? 'Aba Pessoal' : 'Seções';
-  $('#secoesNotaPessoal').hidden = !pessoal; $('#secoesNota').hidden = pessoal;
-  $('#secoesPadrao').textContent = pessoal ? 'Esvaziar' : 'Como veio';
-  const resto = ordemSecoes.filter(k => !ABAS.pessoal.includes(k));
-  secoesTrabalho = pessoal ? ABAS.pessoal.concat(resto) : ordemSecoes.slice();
-  ocultasTrabalho = pessoal ? resto : secoesOcultas.slice();
+function abrirSecoes(aba){   // v32.2; v38.2: a aba que ele vai mudar, ou null = a ordem e as ocultas gerais
+  secoesPessoal = aba; secoesDlg.classList.toggle('pessoal', !!aba);
+  $('#secoesTitulo').textContent = aba ? 'Aba ' + nomeDaAba(aba) : 'Seções';
+  $('#secoesNotaPessoal').hidden = !aba; $('#secoesNota').hidden = !!aba;
+  $('#secoesPadrao').textContent = aba === 'pessoal' ? 'Esvaziar' : 'Como veio';
+  const tem = aba ? listaPropria(aba) || abaDeFabrica(aba) : [], resto = ordemSecoes.filter(k => !tem.includes(k));
+  secoesTrabalho = aba ? tem.concat(resto) : ordemSecoes.slice();
+  ocultasTrabalho = aba ? resto : secoesOcultas.slice();
   renderSecoesLista(); secoesDlg.showModal(); $('#secoesLista').scrollTop = 0;
 }
-$('#pessoalAbrir').onclick = () => abrirSecoes(true);
-$('#secoesAbrir').onclick = () => abrirSecoes(false);   // v26.0: + as ocultas
-$('#secoesPadrao').onclick = () => { secoesTrabalho = ORDEM_PADRAO_SECOES.slice(); ocultasTrabalho = secoesPessoal ? secoesTrabalho.slice() : []; renderSecoesLista(); };   // v26.0: "Como veio" = a ordem original e todas à mostra
+$('#pessoalAbrir').onclick = () => abrirSecoes(abaAtual);
+$('#secoesAbrir').onclick = () => abrirSecoes(null);   // v26.0: + as ocultas
+$('#secoesPadrao').onclick = () => { const f = secoesPessoal && secoesPessoal !== 'pessoal' ? abaDeFabrica(secoesPessoal) : null; secoesTrabalho = f ? f.concat(ordemSecoes.filter(k => !f.includes(k))) : ORDEM_PADRAO_SECOES.slice(); ocultasTrabalho = secoesPessoal ? secoesTrabalho.filter(k => !f || !f.includes(k)) : []; renderSecoesLista(); };   // v26.0: "Como veio" = a ordem original e todas à mostra
 $('#secoesCancelar').onclick = () => secoesDlg.close();
 $('#secoesSalvar').onclick = () => {
+  if (secoesPessoal && secoesPessoal !== 'pessoal'){   // v38.2
+    const a = secoesPessoal, l = secoesTrabalho.filter(k => !ocultasTrabalho.includes(k)), volta = l.join() === abaDeFabrica(a).join();
+    if (volta){ delete minhasAbas[a]; esquecerRec(a); } else minhasAbas[a] = l;
+    try { if (Object.keys(minhasAbas).length) localStorage.setItem(CHAVE_ABAS, JSON.stringify(minhasAbas)); else localStorage.removeItem(CHAVE_ABAS); } catch(e){}
+    aplicarAbas(); secoesDlg.close(); window.scrollTo(0, 0); agendarVisor();
+    avisoStatus('Aba ' + nomeDaAba(a) + (volta ? ' como veio' : ' salva · ' + l.length + (l.length === 1 ? ' seção' : ' seções'))); return;
+  }
   if (secoesPessoal){   // v32.2
     ABAS.pessoal = secoesTrabalho.filter(k => !ocultasTrabalho.includes(k));
     try { if (ABAS.pessoal.length) localStorage.setItem(CHAVE_PESSOAL, JSON.stringify(ABAS.pessoal)); else localStorage.removeItem(CHAVE_PESSOAL); } catch(e){}
