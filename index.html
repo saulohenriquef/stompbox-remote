@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v40.3 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v40.4 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v40.3_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v40.4_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2343,7 +2343,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <p id="simArqErro" hidden style="margin:10px 0 0;padding:9px 11px;border-radius:9px;border:1px solid #ff6b5e;background:rgba(255,107,94,.12);color:var(--ink);font-size:14px;line-height:1.4"></p>   <!-- v40.0: à vista, fora do "como funciona" -->
   <p class="note" id="offlineInfo" hidden>A página está fazendo o papel da StompBox: cada comando aparece no visor como se ela estivesse conectada, e os disparos e os ritmos tocam com sons de mentira. Nada vai pro pedal. Pra desligar, toque de novo no botão de ligar; conectar a StompBox também desliga.</p>
 <div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>   <!-- v32.0: recolhido (ATÉ A v31.1, sempre à mostra) -->
-  <p class="note" id="simSomNota">O SOM DA SIMULADA (página v39.0): com ela ligada, os disparos, o Sampler, os ritmos do FR, o ritmo que você manda pro LOOPER e o click do MN saem pelo celular. São sons de mentira, os mesmos da partitura, só pra dar a noção do timbre. O botão do alto-falante, no gabinete, ao lado do visor, cala e volta (anel verde: com som). Os timbres principais e os quatro efeitos (LASER, RELOAD, CHICOTE e NEXTEL) têm som próprio; os parecidos usam o do vizinho (os BUMBOS 22, 20 e FSA soam como o 24, por exemplo). Ficam mudos só os dois violões. No MN, o click só sai com CLICK LR ou CLICK L, como no pedal.</p>
+  <p class="note" id="simSomNota">O SOM DA SIMULADA (página v39.0): com ela ligada, os disparos, o Sampler, os ritmos do FR, o ritmo que você manda pro LOOPER e o click do MN saem pelo celular. São sons de mentira, os mesmos da partitura, só pra dar a noção do timbre. O botão do alto-falante, no gabinete, ao lado do visor, cala e volta (anel verde: com som). Os timbres principais, os quatro efeitos (LASER, RELOAD, CHICOTE e NEXTEL) e os dois violões têm som próprio; os parecidos usam o do vizinho (os BUMBOS 22, 20 e FSA soam como o 24, por exemplo). Nenhum fica mudo. No MN, o click só sai com CLICK LR ou CLICK L, como no pedal.</p>
   <p class="note" id="simTapNota">O TAP NA SIMULADA (página v39.1): no MN e no FR, bata o andamento no próprio disparo, com três toques ou mais. Espere o BPM aparecer e pise de novo: essa pisada é a largada. Se preferir largar na hora, sem esperar, use o outro disparo (no MN, o 2). O hold da largada só existe no pedal. No FR estão os 7 ritmos de fábrica e os 6 do ritmos_fr.h.</p>
   <p class="note" id="simArqNota"></p>   <!-- v40.0 -->
   <p class="note" id="simNota">O botão redondo embaixo, no meio do gabinete, liga a StompBox simulada (modo offline), sem o pedal. O botão pequeno embaixo do visor prende o gabinete embaixo da tela (anel verde) e solta, com ela ligada ou desligada. Toque no visor para ampliar; toque de novo para voltar. Ele é desenhado com o que o pedal manda pelo Bluetooth, com as mesmas letras e posições do firmware. Taps no pé, o passo do smart e a contagem do MUTE ficam só no pedal.</p>
@@ -2809,7 +2809,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v40.3 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v40.4 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -3141,7 +3141,7 @@ constexpr RitmoGravado RITMOS_GRAVADOS[] = {
 </script>
 <script type="text/plain" id="timbresDeDentro">
 {
-  "versao": "28/12/2026 12:59",
+  "versao": "28/12/2026 13:19",
   "leia": [
     "OS TIMBRES DE MENTIRA da StompBox simulada (na Remote) e da Partitura. Os sons de verdade estão no pedal: nada daqui muda ele.",
     "Cada timbre tem o nome que o firmware usa (sem o IDX_), o nome do visor e as peças do som, que tocam juntas. A força 1 é o normal; 0.5 é a metade.",
@@ -3200,12 +3200,16 @@ constexpr RitmoGravado RITMOS_GRAVADOS[] = {
     "B_FSA": { "nome": "BUMBO FSA", "simulada": "BB24", "som": [
       { "tipo": "pele", "forca": 1, "de": 134, "ate": 62, "dura": 0.19 },
       { "tipo": "chiado", "forca": 0.2, "filtro": "lowpass", "corte": 1500, "q": 0.7, "dura": 0.03 } ] },
-    "VIOLAO_B": { "nome": "VIOLAO B", "simulada": "mudo", "som": [
-      { "tipo": "pele", "forca": 1, "de": 142, "ate": 96, "dura": 0.15 },
-      { "tipo": "chiado", "forca": 0.3, "filtro": "lowpass", "corte": 1300, "q": 0.7, "dura": 0.04 } ] },
-    "VIOLAO_A": { "nome": "VIOLAO A", "simulada": "mudo", "som": [
-      { "tipo": "pele", "forca": 0.8, "de": 320, "ate": 215, "dura": 0.09 },
-      { "tipo": "chiado", "forca": 0.35, "filtro": "bandpass", "corte": 1900, "q": 0.8, "dura": 0.04 } ] },
+    "VIOLAO_B": { "nome": "VIOLAO B", "som": [
+      { "tipo": "pele", "forca": 0.78, "de": 58, "ate": 25, "dura": 0.11, "desce": 0.3, "segura": 0.011 },
+      { "tipo": "pele", "forca": 0.065, "de": 125, "ate": 85, "dura": 0.35, "desce": 0.2 },
+      { "tipo": "pele", "forca": 0.163, "de": 350, "ate": 235, "dura": 0.11, "desce": 0.25 },
+      { "tipo": "chiado", "forca": 0.213, "filtro": "bandpass", "corte": 500, "q": 1, "dura": 0.12, "ataque": 0.006 } ] },
+    "VIOLAO_A": { "nome": "VIOLAO A", "som": [
+      { "tipo": "pele", "forca": 0.74, "de": 45, "ate": 24, "dura": 0.21, "desce": 0.21, "segura": 0.005 },
+      { "tipo": "pele", "forca": 0.025, "de": 114, "ate": 100, "dura": 0.36, "desce": 0.66 },
+      { "tipo": "pele", "forca": 0.19, "de": 300, "ate": 680, "dura": 0.027, "desce": 0.22 },
+      { "tipo": "chiado", "forca": 0.293, "filtro": "bandpass", "corte": 900, "q": 0.9, "dura": 0.055, "ataque": 0.002 } ] },
     "CAIXA_REVERB": { "nome": "CAIXA REVERB", "simulada": "CAIXA_ZEZE", "som": [
       { "tipo": "pele", "forca": 0.6, "de": 212, "ate": 172, "dura": 0.1 },
       { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 2500, "q": 0.5, "dura": 0.42 } ] },
@@ -6402,7 +6406,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v40.3';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v40.4';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -8784,7 +8788,7 @@ function offEntregar(linhas){
 /* v39.0 — O SOM DA STOMPBOX SIMULADA. Os sons são os da StompBox Partitura: feitos na hora pelo navegador, sem amostra nenhuma.
    v40.0: AS RECEITAS VÊM DO timbres.json (simTimbres), com os mesmos números; as de antes ficaram guardadas em SONS_ATE_V39_4 e SIM_COMO_ATE_V39_4.
    SÓ OS PRINCIPAIS ("Não precisa ser todos os timbre não. Só alguns. Os principais."): 18 sons. O SIM_COMO empresta o mais parecido
-   a outros 10; os dois violões ficam mudos. v40.3: + os quatro efeitos (LASER, RELOAD, CHICOTE e NEXTEL), mudos ATÉ A v40.2; o "segura" é o volume cheio antes de sumir. Mix, smart, CONGA U e TRI D tocam as peças deles.
+   a outros 10. v40.4: + os dois violões, mudos ATÉ A v40.3. v40.3: + os quatro efeitos (LASER, RELOAD, CHICOTE e NEXTEL), mudos ATÉ A v40.2; o "segura" é o volume cheio antes de sumir. Mix, smart, CONGA U e TRI D tocam as peças deles.
    As regras de quem toca são as do firmware v70.1 (dispararSlot, proximoTimbreAux, PADROES, abafarVizinho). Só existe com a simulada
    ligada: com o pedal de verdade, a página continua muda. */
 let simTimbres = { receitas: [], como: [] };   // v40.0

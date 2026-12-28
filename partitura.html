@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX PARTITURA — v3.1 (28/12/2026 12:59)   (a v1.0 é de 23/12/2026 18:59)
+ STOMPBOX PARTITURA — v3.2 (28/12/2026 13:19)   (a v1.0 é de 23/12/2026 18:59)
  ============================================================
  O HTML auxiliar da Gravação de ritmos. Mostra um ritmo do FR como partitura, uma pauta por instrumento, deixa editar nota por nota, toca com
  sons de mentira pra conferir, e entrega a tabela pronta pro ritmos_fr.h do firmware v68.0 em diante.
@@ -14,7 +14,8 @@
  v2.3 — A GUARANIA, a GUARANIA2 e a PRIMAVERA nos ritmos prontos.
  v3.0 — Os ritmos prontos vêm do ritmos_fr.h e os sons do timbres.json, ao lado da página no site: os mesmos dois arquivos da Remote v40.0.
  v3.1 — O LASER GUN, o GUN RELOAD, o CHICOTE e o NEXTEL com os sons novos, os mesmos da Remote v40.3.
- O changelog vai num arquivo próprio, o StompBox_Partitura_v3.1_CHANGELOG.md.
+ v3.2 — O VIOLAO A e o VIOLAO B com os sons novos, os mesmos da Remote v40.4.
+ O changelog vai num arquivo próprio, o StompBox_Partitura_v3.2_CHANGELOG.md.
  ============================================================
 -->
 <html lang="pt-BR">
@@ -350,7 +351,7 @@ constexpr RitmoGravado RITMOS_GRAVADOS[] = {
 </script>
 <script type="text/plain" id="timbresDeDentro">
 {
-  "versao": "28/12/2026 12:59",
+  "versao": "28/12/2026 13:19",
   "leia": [
     "OS TIMBRES DE MENTIRA da StompBox simulada (na Remote) e da Partitura. Os sons de verdade estão no pedal: nada daqui muda ele.",
     "Cada timbre tem o nome que o firmware usa (sem o IDX_), o nome do visor e as peças do som, que tocam juntas. A força 1 é o normal; 0.5 é a metade.",
@@ -409,12 +410,16 @@ constexpr RitmoGravado RITMOS_GRAVADOS[] = {
     "B_FSA": { "nome": "BUMBO FSA", "simulada": "BB24", "som": [
       { "tipo": "pele", "forca": 1, "de": 134, "ate": 62, "dura": 0.19 },
       { "tipo": "chiado", "forca": 0.2, "filtro": "lowpass", "corte": 1500, "q": 0.7, "dura": 0.03 } ] },
-    "VIOLAO_B": { "nome": "VIOLAO B", "simulada": "mudo", "som": [
-      { "tipo": "pele", "forca": 1, "de": 142, "ate": 96, "dura": 0.15 },
-      { "tipo": "chiado", "forca": 0.3, "filtro": "lowpass", "corte": 1300, "q": 0.7, "dura": 0.04 } ] },
-    "VIOLAO_A": { "nome": "VIOLAO A", "simulada": "mudo", "som": [
-      { "tipo": "pele", "forca": 0.8, "de": 320, "ate": 215, "dura": 0.09 },
-      { "tipo": "chiado", "forca": 0.35, "filtro": "bandpass", "corte": 1900, "q": 0.8, "dura": 0.04 } ] },
+    "VIOLAO_B": { "nome": "VIOLAO B", "som": [
+      { "tipo": "pele", "forca": 0.78, "de": 58, "ate": 25, "dura": 0.11, "desce": 0.3, "segura": 0.011 },
+      { "tipo": "pele", "forca": 0.065, "de": 125, "ate": 85, "dura": 0.35, "desce": 0.2 },
+      { "tipo": "pele", "forca": 0.163, "de": 350, "ate": 235, "dura": 0.11, "desce": 0.25 },
+      { "tipo": "chiado", "forca": 0.213, "filtro": "bandpass", "corte": 500, "q": 1, "dura": 0.12, "ataque": 0.006 } ] },
+    "VIOLAO_A": { "nome": "VIOLAO A", "som": [
+      { "tipo": "pele", "forca": 0.74, "de": 45, "ate": 24, "dura": 0.21, "desce": 0.21, "segura": 0.005 },
+      { "tipo": "pele", "forca": 0.025, "de": 114, "ate": 100, "dura": 0.36, "desce": 0.66 },
+      { "tipo": "pele", "forca": 0.19, "de": 300, "ate": 680, "dura": 0.027, "desce": 0.22 },
+      { "tipo": "chiado", "forca": 0.293, "filtro": "bandpass", "corte": 900, "q": 0.9, "dura": 0.055, "ataque": 0.002 } ] },
     "CAIXA_REVERB": { "nome": "CAIXA REVERB", "simulada": "CAIXA_ZEZE", "som": [
       { "tipo": "pele", "forca": 0.6, "de": 212, "ate": 172, "dura": 0.1 },
       { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 2500, "q": 0.5, "dura": 0.42 } ] },
@@ -636,7 +641,7 @@ function tocaReceita(som, t, v, m){   // m: as peças da página { pele, chiado,
   }
 }
 /* ---------- A PARTITURA ---------- */
-const VERSAO = 'v3.1', CHAVE_DOC = 'sb_partitura', CHAVE_RITMOS = 'sb_ritmos';   // a sb_ritmos é a lista de guardados da Remote (no mesmo endereço, é a mesma)
+const VERSAO = 'v3.2', CHAVE_DOC = 'sb_partitura', CHAVE_RITMOS = 'sb_ritmos';   // a sb_ritmos é a lista de guardados da Remote (no mesmo endereço, é a mesma)
 const $ = s => document.querySelector(s), pad = (n, t) => String(n).padStart(t, '0');
 const NOMES = ['CAJON B', 'BUMBO 24', 'BUMBO 22', 'BUMBO 20', 'BUMBO 808', 'CARRILHAO', 'PANDEIROLA', 'COWBELL', 'AFOXE', 'ARO DE CAIXA', 'CHIMBAL', 'BLOCO L', 'BLOCO H', 'TRI ABERTO', 'TRI ABAFADO',
   'MARACA', 'SURDO', 'CRASH 16', 'SPLASH 10', 'CRASH 18', 'BUMBO FSA', 'VIOLAO B', 'VIOLAO A', 'CAIXA REVERB', 'CAIXA ZEZE', 'CARRILHAO 2', 'LASER GUN', 'GUN RELOAD', 'CHICOTE', 'NEXTEL', 'CAJON+CR16', 'CAJON+CR18',
@@ -967,7 +972,7 @@ async function buscaArquivos(){ const [r, t] = await Promise.all([arqBusca(ARQ_R
 function doEndereco(){ const m = location.hash.match(/^#ritmo=(.+)$/); if (!m) return; let t = ''; try { t = decodeURIComponent(m[1]); } catch(e){} history.replaceState(null, '', location.pathname + location.search); if (t) abreTexto(t); }
 { let d = null; try { d = JSON.parse(localStorage.getItem(CHAVE_DOC) || 'null'); } catch(e){} if (d && Array.isArray(d.ritmos)) d.ritmos = d.ritmos.filter(ehRitmo);
   doc = d && d.ritmos && d.ritmos.length ? { ritmos: d.ritmos, atual: Math.min(Math.max(0, d.atual | 0), d.ritmos.length - 1) } : { ritmos: copia(PRONTOS), atual: 0 }; mesaNova = !(d && d.ritmos && d.ritmos.length); }
-$('#versao').textContent = 'StompBox Partitura ' + VERSAO + ' · casada com o firmware v70.1 e a Remote v40.3 · nada sai deste aparelho: o que você faz aqui fica guardado nele';
+$('#versao').textContent = 'StompBox Partitura ' + VERSAO + ' · casada com o firmware v70.1 e a Remote v40.4 · nada sai deste aparelho: o que você faz aqui fica guardado nele';
 doc.ritmos.forEach(r => naRemote.comoVieram.add(chave(r)));   // v2.0
 desenha(); doEndereco(); if (R().bpm) $('#bpm').value = R().bpm; window.addEventListener('hashchange', doEndereco);
 fala({ tipo: 'pronta', versao: VERSAO });   // v2.0
