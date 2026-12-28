@@ -1,12 +1,12 @@
 {
-  "versao": "26/12/2026 14:30",
+  "versao": "28/12/2026 12:59",
   "leia": [
     "OS TIMBRES DE MENTIRA da StompBox simulada (na Remote) e da Partitura. Os sons de verdade estão no pedal: nada daqui muda ele.",
     "Cada timbre tem o nome que o firmware usa (sem o IDX_), o nome do visor e as peças do som, que tocam juntas. A força 1 é o normal; 0.5 é a metade.",
     "pele: um tambor. O tom desce de 'de' até 'ate' (em Hz), e o som dura 'dura' segundos.",
     "chiado: ruído com filtro. highpass deixa passar só o agudo, acima do 'corte'; lowpass, só o grave, abaixo; bandpass, só perto dele. Com 'ataque', ele entra aos poucos.",
     "sino: uma ou mais 'notas' (em Hz) ao mesmo tempo. A 'onda' muda a cor: sine (lisa), triangle, square ou sawtooth.",
-    "Pra qualquer peça: 'espera' (segundos até começar), 'vezes' com 'cada' (repete, de tantos em tantos segundos) e 'sobe' (Hz a mais a cada vez).",
+    "Pra qualquer peça: 'espera' (segundos até começar), 'vezes' com 'cada' (repete, de tantos em tantos segundos), 'sobe' (Hz a mais a cada vez) e 'segura' (segundos no volume cheio, antes de começar a sumir).",
     "voz triangulo: um toque corta o anterior, como no pedal.",
     "simulada: na StompBox simulada, esse timbre usa o som de outro, ou fica mudo. Tire isso pra ele tocar o próprio som. Na Partitura todos tocam o próprio.",
     "Errou alguma coisa? A página avisa e usa os timbres que vieram dentro dela."
@@ -72,17 +72,34 @@
       { "tipo": "chiado", "forca": 0.7, "filtro": "bandpass", "corte": 3100, "q": 0.5, "dura": 0.16 } ] },
     "CARRILHAO_2": { "nome": "CARRILHAO 2", "simulada": "CARRILHAO", "som": [
       { "tipo": "sino", "forca": 0.3, "notas": [5900], "dura": 0.5, "vezes": 12, "cada": 0.045, "sobe": -310 } ] },
-    "LASER_GUN": { "nome": "LASER GUN", "simulada": "mudo", "som": [
-      { "tipo": "pele", "forca": 0.35, "de": 1900, "ate": 120, "dura": 0.24, "onda": "sawtooth", "desce": 1 } ] },
-    "GUN_RELOAD": { "nome": "GUN RELOAD", "simulada": "mudo", "som": [
-      { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 2100, "q": 3, "dura": 0.04 },
-      { "tipo": "chiado", "forca": 0.7, "filtro": "bandpass", "corte": 1500, "q": 3, "dura": 0.05, "espera": 0.12 } ] },
-    "CHICOTE": { "nome": "CHICOTE", "simulada": "mudo", "som": [
-      { "tipo": "chiado", "forca": 0.3, "filtro": "highpass", "corte": 2600, "q": 0.7, "dura": 0.05, "ataque": 0.04 },
-      { "tipo": "chiado", "forca": 1, "filtro": "highpass", "corte": 1800, "q": 0.7, "dura": 0.05, "espera": 0.05 } ] },
-    "NEXTEL": { "nome": "NEXTEL", "simulada": "mudo", "som": [
-      { "tipo": "sino", "forca": 0.5, "notas": [1800], "dura": 0.05, "onda": "square" },
-      { "tipo": "sino", "forca": 0.5, "notas": [1800], "dura": 0.05, "onda": "square", "espera": 0.09 } ] },
+    "LASER_GUN": { "nome": "LASER GUN", "som": [
+      { "tipo": "pele", "forca": 0.7, "de": 11000, "ate": 165, "desce": 0.6, "segura": 0.05, "dura": 0.05 },
+      { "tipo": "pele", "forca": 0.31, "de": 11000, "ate": 165, "desce": 0.6, "segura": 0.05, "dura": 0.05, "espera": 0.114 },
+      { "tipo": "pele", "forca": 0.14, "de": 11000, "ate": 165, "desce": 0.6, "segura": 0.05, "dura": 0.05, "espera": 0.227 },
+      { "tipo": "pele", "forca": 0.065, "de": 11000, "ate": 165, "desce": 0.6, "segura": 0.05, "dura": 0.05, "espera": 0.341 },
+      { "tipo": "pele", "forca": 0.03, "de": 11000, "ate": 165, "desce": 0.6, "segura": 0.05, "dura": 0.05, "espera": 0.454 } ] },
+    "GUN_RELOAD": { "nome": "GUN RELOAD", "som": [
+      { "tipo": "chiado", "forca": 1, "filtro": "bandpass", "corte": 1350, "q": 1.2, "dura": 0.07 },
+      { "tipo": "chiado", "forca": 0.8, "filtro": "bandpass", "corte": 3000, "q": 0.5, "dura": 0.1, "espera": 0.025 },
+      { "tipo": "chiado", "forca": 0.64, "filtro": "bandpass", "corte": 1650, "q": 0.8, "dura": 0.3, "segura": 0.015, "espera": 0.086 },
+      { "tipo": "chiado", "forca": 0.77, "filtro": "bandpass", "corte": 3600, "q": 0.8, "dura": 0.08, "segura": 0.025, "ataque": 0.007, "espera": 0.092 },
+      { "tipo": "sino", "forca": 0.16, "notas": [1916, 4340], "dura": 0.16, "espera": 0.118 },
+      { "tipo": "chiado", "forca": 0.17, "filtro": "bandpass", "corte": 1900, "q": 0.5, "dura": 0.14, "segura": 0.024, "espera": 0.35 },
+      { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 1500, "q": 1, "dura": 0.065, "segura": 0.007, "espera": 0.404 },
+      { "tipo": "chiado", "forca": 0.23, "filtro": "bandpass", "corte": 1400, "q": 1, "dura": 0.1, "segura": 0.03, "espera": 0.435 },
+      { "tipo": "chiado", "forca": 0.61, "filtro": "bandpass", "corte": 4500, "q": 0.75, "dura": 0.1, "segura": 0.03, "espera": 0.478 },
+      { "tipo": "chiado", "forca": 1.1, "filtro": "bandpass", "corte": 1300, "q": 1.5, "dura": 0.2, "segura": 0.016, "espera": 0.483 },
+      { "tipo": "chiado", "forca": 0.64, "filtro": "bandpass", "corte": 1300, "q": 0.3, "dura": 0.2, "segura": 0.003, "espera": 0.538 },
+      { "tipo": "chiado", "forca": 0.73, "filtro": "bandpass", "corte": 4900, "q": 0.8, "dura": 0.055, "segura": 0.003, "espera": 0.537 } ] },
+    "CHICOTE": { "nome": "CHICOTE", "som": [
+      { "tipo": "chiado", "forca": 2.5, "filtro": "bandpass", "corte": 540, "q": 1.8, "dura": 0.3, "segura": 0.03, "ataque": 0.036, "espera": 0.015 },
+      { "tipo": "chiado", "forca": 0.97, "filtro": "bandpass", "corte": 3200, "q": 1.7, "dura": 0.3, "segura": 0.04, "ataque": 0.048 },
+      { "tipo": "chiado", "forca": 1.4, "filtro": "bandpass", "corte": 4000, "q": 1.8, "dura": 0.59, "segura": 0.08, "ataque": 0.013, "espera": 0.21 },
+      { "tipo": "chiado", "forca": 0.42, "filtro": "bandpass", "corte": 410, "q": 0.3, "dura": 0.7, "segura": 0.06, "espera": 0.225 } ] },
+    "NEXTEL": { "nome": "NEXTEL", "som": [
+      { "tipo": "sino", "forca": 0.5, "notas": [1800], "segura": 0.024, "dura": 0.008 },
+      { "tipo": "sino", "forca": 0.5, "notas": [1800], "segura": 0.024, "dura": 0.008, "espera": 0.047 },
+      { "tipo": "sino", "forca": 0.5, "notas": [1800], "segura": 0.048, "dura": 0.03, "espera": 0.096 } ] },
     "CONGA_L": { "nome": "CONGA L", "som": [
       { "tipo": "pele", "forca": 1, "de": 172, "ate": 156, "dura": 0.32 } ] },
     "CONGA_H": { "nome": "CONGA H", "som": [
