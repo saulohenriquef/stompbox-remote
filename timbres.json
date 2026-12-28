@@ -1,5 +1,5 @@
 {
-  "versao": "28/12/2026 13:19",
+  "versao": "28/12/2026 13:33",
   "leia": [
     "OS TIMBRES DE MENTIRA da StompBox simulada (na Remote) e da Partitura. Os sons de verdade estão no pedal: nada daqui muda ele.",
     "Cada timbre tem o nome que o firmware usa (sem o IDX_), o nome do visor e as peças do som, que tocam juntas. A força 1 é o normal; 0.5 é a metade.",
@@ -16,13 +16,19 @@
       { "tipo": "pele", "forca": 1, "de": 112, "ate": 56, "dura": 0.2 },
       { "tipo": "chiado", "forca": 0.25, "filtro": "lowpass", "corte": 1100, "q": 0.7, "dura": 0.05 } ] },
     "BB24": { "nome": "BUMBO 24", "som": [
-      { "tipo": "pele", "forca": 1.1, "de": 98, "ate": 42, "dura": 0.36 } ] },
-    "BB22": { "nome": "BUMBO 22", "simulada": "BB24", "som": [
-      { "tipo": "pele", "forca": 1.05, "de": 108, "ate": 46, "dura": 0.32 } ] },
-    "BB20": { "nome": "BUMBO 20", "simulada": "BB24", "som": [
-      { "tipo": "pele", "forca": 1, "de": 124, "ate": 54, "dura": 0.28 } ] },
+      { "tipo": "pele", "forca": 1.1, "de": 98, "ate": 42, "dura": 0.36 },
+      { "tipo": "chiado", "forca": 0.5, "filtro": "bandpass", "corte": 2600, "q": 0.8, "dura": 0.025 } ] },
+    "BB22": { "nome": "BUMBO 22", "som": [
+      { "tipo": "pele", "forca": 1.05, "de": 120, "ate": 52, "dura": 0.32 },
+      { "tipo": "pele", "forca": 0.36, "de": 620, "ate": 210, "dura": 0.07 } ] },
+    "BB20": { "nome": "BUMBO 20", "som": [
+      { "tipo": "pele", "forca": 1.05, "de": 156, "ate": 67, "dura": 0.24 },
+      { "tipo": "pele", "forca": 0.34, "de": 1000, "ate": 340, "dura": 0.045 },
+      { "tipo": "chiado", "forca": 0.8, "filtro": "bandpass", "corte": 3300, "q": 0.5, "dura": 0.05 } ] },
     "B808": { "nome": "BUMBO 808", "som": [
-      { "tipo": "pele", "forca": 1.1, "de": 92, "ate": 36, "dura": 0.75 } ] },
+      { "tipo": "pele", "forca": 1.1, "de": 92, "ate": 36, "dura": 0.75 },
+      { "tipo": "pele", "forca": 0.14, "de": 276, "ate": 108, "dura": 0.7 },
+      { "tipo": "chiado", "forca": 0.4, "filtro": "bandpass", "corte": 6500, "q": 0.7, "dura": 0.015 } ] },
     "CARRILHAO": { "nome": "CARRILHAO", "som": [
       { "tipo": "sino", "forca": 0.3, "notas": [2400], "dura": 0.5, "vezes": 12, "cada": 0.045, "sobe": 310 } ] },
     "PANDEIROLA": { "nome": "PANDEIROLA", "som": [
@@ -30,7 +36,7 @@
       { "tipo": "sino", "forca": 0.2, "notas": [6100, 7300], "dura": 0.1 } ] },
     "COWBELL": { "nome": "COWBELL", "som": [
       { "tipo": "sino", "forca": 0.55, "notas": [562, 845], "dura": 0.17, "onda": "square" } ] },
-    "AFOXE": { "nome": "AFOXE", "simulada": "MARACA", "som": [
+    "AFOXE": { "nome": "AFOXE", "som": [
       { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 5200, "q": 1, "dura": 0.07, "ataque": 0.012 } ] },
     "ARO_CX": { "nome": "ARO DE CAIXA", "som": [
       { "tipo": "sino", "forca": 0.8, "notas": [820, 1720], "dura": 0.035, "onda": "triangle" },
@@ -51,13 +57,15 @@
       { "tipo": "pele", "forca": 1.1, "de": 88, "ate": 60, "dura": 0.5 } ] },
     "CRASH16": { "nome": "CRASH 16", "som": [
       { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 4600, "q": 0.5, "dura": 1.1 } ] },
-    "SPLASH": { "nome": "SPLASH 10", "simulada": "CRASH16", "som": [
-      { "tipo": "chiado", "forca": 0.5, "filtro": "highpass", "corte": 6200, "q": 0.5, "dura": 0.38 } ] },
-    "CRASH18": { "nome": "CRASH 18", "simulada": "CRASH16", "som": [
-      { "tipo": "chiado", "forca": 0.52, "filtro": "highpass", "corte": 3700, "q": 0.5, "dura": 1.4 } ] },
-    "B_FSA": { "nome": "BUMBO FSA", "simulada": "BB24", "som": [
-      { "tipo": "pele", "forca": 1, "de": 134, "ate": 62, "dura": 0.19 },
-      { "tipo": "chiado", "forca": 0.2, "filtro": "lowpass", "corte": 1500, "q": 0.7, "dura": 0.03 } ] },
+    "SPLASH": { "nome": "SPLASH 10", "som": [
+      { "tipo": "chiado", "forca": 0.95, "filtro": "bandpass", "corte": 7000, "q": 0.8, "dura": 0.27 },
+      { "tipo": "sino", "forca": 0.15, "notas": [5230, 7840], "dura": 0.35 } ] },
+    "CRASH18": { "nome": "CRASH 18", "som": [
+      { "tipo": "chiado", "forca": 1, "filtro": "bandpass", "corte": 2600, "q": 0.5, "dura": 1.6 },
+      { "tipo": "chiado", "forca": 0.17, "filtro": "highpass", "corte": 4400, "q": 0.5, "dura": 0.5 } ] },
+    "B_FSA": { "nome": "BUMBO FSA", "som": [
+      { "tipo": "pele", "forca": 1.25, "de": 200, "ate": 98, "dura": 0.13 },
+      { "tipo": "chiado", "forca": 0.8, "filtro": "bandpass", "corte": 600, "q": 1.2, "dura": 0.06 } ] },
     "VIOLAO_B": { "nome": "VIOLAO B", "som": [
       { "tipo": "pele", "forca": 0.78, "de": 58, "ate": 25, "dura": 0.11, "desce": 0.3, "segura": 0.011 },
       { "tipo": "pele", "forca": 0.065, "de": 125, "ate": 85, "dura": 0.35, "desce": 0.2 },
@@ -68,13 +76,13 @@
       { "tipo": "pele", "forca": 0.025, "de": 114, "ate": 100, "dura": 0.36, "desce": 0.66 },
       { "tipo": "pele", "forca": 0.19, "de": 300, "ate": 680, "dura": 0.027, "desce": 0.22 },
       { "tipo": "chiado", "forca": 0.293, "filtro": "bandpass", "corte": 900, "q": 0.9, "dura": 0.055, "ataque": 0.002 } ] },
-    "CAIXA_REVERB": { "nome": "CAIXA REVERB", "simulada": "CAIXA_ZEZE", "som": [
+    "CAIXA_REVERB": { "nome": "CAIXA REVERB", "som": [
       { "tipo": "pele", "forca": 0.6, "de": 212, "ate": 172, "dura": 0.1 },
       { "tipo": "chiado", "forca": 0.6, "filtro": "bandpass", "corte": 2500, "q": 0.5, "dura": 0.42 } ] },
     "CAIXA_ZEZE": { "nome": "CAIXA ZEZE", "som": [
       { "tipo": "pele", "forca": 0.6, "de": 205, "ate": 165, "dura": 0.09 },
       { "tipo": "chiado", "forca": 0.7, "filtro": "bandpass", "corte": 3100, "q": 0.5, "dura": 0.16 } ] },
-    "CARRILHAO_2": { "nome": "CARRILHAO 2", "simulada": "CARRILHAO", "som": [
+    "CARRILHAO_2": { "nome": "CARRILHAO 2", "som": [
       { "tipo": "sino", "forca": 0.3, "notas": [5900], "dura": 0.5, "vezes": 12, "cada": 0.045, "sobe": -310 } ] },
     "LASER_GUN": { "nome": "LASER GUN", "som": [
       { "tipo": "pele", "forca": 0.7, "de": 11000, "ate": 165, "desce": 0.6, "segura": 0.05, "dura": 0.05 },
@@ -108,9 +116,9 @@
       { "tipo": "pele", "forca": 1, "de": 172, "ate": 156, "dura": 0.32 } ] },
     "CONGA_H": { "nome": "CONGA H", "som": [
       { "tipo": "pele", "forca": 1, "de": 244, "ate": 224, "dura": 0.25 } ] },
-    "CONGA_HM": { "nome": "CONGA H M", "simulada": "CONGA_H", "som": [
+    "CONGA_HM": { "nome": "CONGA H M", "som": [
       { "tipo": "pele", "forca": 0.9, "de": 236, "ate": 214, "dura": 0.07 } ] },
-    "CONGA_SLAP": { "nome": "CONGA H SLAP", "simulada": "CONGA_H", "som": [
+    "CONGA_SLAP": { "nome": "CONGA H SLAP", "som": [
       { "tipo": "chiado", "forca": 0.75, "filtro": "bandpass", "corte": 2300, "q": 0.9, "dura": 0.05 },
       { "tipo": "pele", "forca": 0.5, "de": 340, "ate": 300, "dura": 0.05 } ] }
   }
