@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v41.1 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v41.2 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v41.1_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v41.2_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2289,7 +2289,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <section class="instr" id="instr"></section>
 <div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>
 <p class="note fireNota">OS INSTRUMENTOS (página v41.0) são os mesmos disparos da seção Disparo, com o desenho do timbre que está em cada um: trocou o timbre, troca o desenho. Cada um fica no lugar do botão dele: o pedal 2 na ponta esquerda, o slot 3 e o auxiliar dele numa coluna, o slot 4 e o dele na outra, e o pedal 1 na ponta direita. O toque, o hold, o verde-limão e o ■ da volta são iguais aos de lá.</p>
-<p class="note fireNota">Os parecidos usam o mesmo desenho: os cinco bumbos, os dois crash (o splash é um prato pequeno), os blocos, as congas, os triângulos. Os efeitos (LASER, RELOAD, CHICOTE e NEXTEL) usam o logo do raio. No MN, o pedal 1 vira um pedal e a largada, um metrônomo. Pra rolar a página, passe o dedo nos nomes ou entre os desenhos.</p>
+<p class="note fireNota">Os parecidos usam o mesmo desenho: os quatro bumbos acústicos (o 808 é o pad da bateria eletrônica), os dois crash (o splash é um prato pequeno), os blocos, as congas, os triângulos. Os efeitos (LASER, RELOAD, CHICOTE e NEXTEL) usam o logo do raio. No MN, o pedal 1 vira um pedal e a largada, um metrônomo. Pra rolar a página, passe o dedo nos nomes ou entre os desenhos.</p>
 </details></div>
 
 <h2 data-rec="simulacao">Simulação do Pedal</h2>
@@ -2853,7 +2853,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <div class="row f5Linha"><span>Atualizar a página</span><button class="btn" id="atualizarPagina" title="Atualizar a página" aria-label="Atualizar a página">F5</button></div>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1; v41.1: pequeno (até a v41.0, da largura toda) -->
-    <p class="note versaoNota">StompBox Remote v41.1 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v41.2 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -5951,6 +5951,16 @@ const IN_DESENHOS = (() => {
       ci(80, 70, 60, '#3d070c') + ci(80, 70, 59, G('Sparkle')) + ci(80, 70, 52.5, '#1a0406') + ci(80, 70, 51, G('Pele')) + ci(80, 70, 45, 'none', 'stroke="#b9ab8b" stroke-width="1" opacity=".55"') +
       vezes(8, i => `<g transform="rotate(${22.5 + i * 45} 80 70)"><rect x="75.5" y="7" width="9" height="15" rx="3" fill="${G('Cromo')}"/><rect x="78" y="20" width="4" height="6" rx="1.6" fill="#8b9299"/></g>`) +
       ci(103, 92, 12.5, '#c9bfa8') + ci(103, 92, 11, '#121114') + pa('M94.5 86A11 11 0 0 1 106 81.6', 'none', 'stroke="#5e5a63" stroke-width="2" stroke-linecap="round"') + pa('M40 54A44 44 0 0 1 70 27.5', 'none', 'stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"'),
+    // v41.2: o pad de bumbo da bateria eletrônica (o BUMBO 808): o hexágono em pé, vermelho, com a borda cromada, as garras e as pernas dobradas
+    pad808: (() => {
+      const h = (cx, cy, a, b, c) => `M${cx} ${cy - b}L${cx + a} ${cy - c}V${cy + c}L${cx} ${cy + b}L${cx - a} ${cy + c}V${cy - c}Z`;
+      const perna = s => { const d = `M${80 + s * 46} 47H${80 + s * 57}Q${80 + s * 64} 47 ${80 + s * 65} 55L${80 + s * 72} 125`; return tr(d, '#4d545b', 6.6) + tr(d, '#b9c1c8', 4.2) + tr(d, '#fff', 1.3, 'opacity=".85"') + tr(`M${80 + s * 71.4} 119L${80 + s * 72} 127`, '#17181b', 8); };
+      const garra = s => `<rect x="${s < 0 ? 26 : 122}" y="39" width="12" height="16" rx="3" fill="#17181b"/><rect x="${s < 0 ? 28 : 124}" y="41" width="8" height="3" rx="1.5" fill="#6a7078"/>`;
+      return sombra(80, 50) + perna(-1) + perna(1) + tr('M62 118L56 128M98 118L104 128', '#17181b', 5) +
+        tr(h(77.5, 67, 45, 56, 30), '#33070a', 6) + pa(h(77.5, 67, 45, 56, 30), '#33070a') + tr(h(79, 67, 45, 56, 30), '#eef1f4', 5) + pa(h(79, 67, 45, 56, 30), '#eef1f4') +
+        tr(h(81.5, 68, 45, 56, 30), '#8f0d12', 5) + pa(h(81.5, 68, 45, 56, 30), G('Pad')) + tr(h(81.5, 68, 45, 56, 30), '#c3151a', 2.4) + tr(h(81.5, 68, 38, 47.5, 25.4), '#7d090e', 2.2, 'opacity=".55"') + tr(h(82.2, 69, 38, 47.5, 25.4), '#ff8a80', 1, 'opacity=".6"') +
+        pa('M43.5 42.6L81.5 20.5L119.5 42.6V52Q84 46 43.5 74Z', '#fff', 'opacity=".2"') + tr('M46 41L81.5 20.4', '#fff', 2.4, 'opacity=".75"') + garra(-1) + garra(1);
+    })(),
     surdo: sombra(80, 46) + tambor(80, 36, 116, 44, 12, G('Cromo'), { n: 6, meio: pa('M36 68A44 12 0 0 0 124 68V82A44 12 0 0 1 36 82Z', '#1f6fb2', 'opacity=".88"') }) + tr('M150 14L104 30', '#6d3f17', 6) + tr('M150 13L104 29', '#e6b673', 3.4) + ci(98, 31, 10, '#e9e2d2') + ci(95.5, 28.5, 5.5, '#fffdf6'),
     cajon: sombra(84, 50) + pa('M112 20L132 12V116L112 128Z', '#6a3b14') + pa('M112 20L132 12V116L112 128Z', G('Volume')) + pa('M38 20L60 12H132L112 20Z', '#efc58a') + `<rect x="38" y="20" width="74" height="108" rx="1.5" fill="${G('Tampo')}"/>` +
       vezes(7, i => pa(`M${44 + i * 10} 21Q${41 + i * 10 + (i % 3) * 4} 70 ${45 + i * 10} 127`, 'none', 'stroke="#8a5220" stroke-width="1.1" opacity=".38"')) + ci(75, 78, 18.5, '#7a4517') + ci(75, 78, 17, '#1a0e06') + pa('M60 71A17 17 0 0 1 78 61.3', 'none', 'stroke="#6b3c14" stroke-width="2.4" stroke-linecap="round"') +
@@ -5987,10 +5997,10 @@ const IN_DESENHOS = (() => {
     g('Volume', [[0, '#000', .38], [.25, '#fff', .16], [.5, '#fff', 0], [1, '#000', .5]]) + g('Latao', [[0, '#fff0ae'], [.35, '#e8bd4c'], [.6, '#c48f22'], [.8, '#f3d27a'], [1, '#94661a']], diag) + g('Latao2', [[0, '#8a6118'], [.35, '#ffeeb0'], [.7, '#d0a03a'], [1, '#80570f']]) +
     g('Azul', [[0, '#0d3f7c'], [.3, '#4fa3ec'], [.6, '#1c63b0'], [1, '#0a2a55']]) + ra('Verm', [[0, '#ff7f72'], [.45, '#d8323c'], [1, '#7a0f18']]) + ra('Sparkle', [[0, '#ff6a5e'], [.55, '#c91f2c'], [1, '#6d0a14']]) + g('Vermelhinha', [[0, '#d9764a'], [.5, '#b5482a'], [1, '#7f2b14']], diag) +
     ra('Pele', [[0, '#fffefa'], [.6, '#f1e9d8'], [1, '#cdbf9f']]) + ra('Bola', [[0, '#fff'], [.5, '#b7bec4'], [1, '#5b6269']]) + ra('Brilho', [[0, '#fff', .5], [.35, '#fff', 0], [1, '#000', .35]]) + g('Aco', [[0, '#5a616b'], [.45, '#383d45'], [1, '#1f2227']], diag) +
-    ra('Roxo', [[0, '#8b3df0'], [.6, '#4b1a9a'], [1, '#22094c']], 'cx=".5" cy=".4" r=".7"') + g('Raio', [[0, '#fff7a8'], [.6, '#ffcf2e'], [1, '#ff9a1f']], 'x1="0" y1="0" x2="0" y2="1"') + ra('Feltro', [[0, '#9aa3b0'], [1, '#59616d']]);
+    ra('Roxo', [[0, '#8b3df0'], [.6, '#4b1a9a'], [1, '#22094c']], 'cx=".5" cy=".4" r=".7"') + g('Raio', [[0, '#fff7a8'], [.6, '#ffcf2e'], [1, '#ff9a1f']], 'x1="0" y1="0" x2="0" y2="1"') + g('Pad', [[0, '#ff4a3f'], [.5, '#e81f22'], [1, '#a80d14']], 'x1=".2" y1="0" x2=".8" y2="1"') + ra('Feltro', [[0, '#9aa3b0'], [1, '#59616d']]);
   return { nomes: Object.keys(D), svg: '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' + defs + Object.keys(D).map(k => `<symbol id="in_${k}" viewBox="0 0 160 140">${D[k]}</symbol>`).join('') + '</defs></svg>' };
 })();
-const IN_DO_TIMBRE = ['cajon', 'bumbo', 'bumbo', 'bumbo', 'bumbo', 'carrilhao', 'pandeirola', 'cowbell', 'afoxe', 'aro', 'chimbal', 'bloco', 'bloco', 'triangulo', 'triangulo',
+const IN_DO_TIMBRE = ['cajon', 'bumbo', 'bumbo', 'bumbo', 'pad808', 'carrilhao', 'pandeirola', 'cowbell', 'afoxe', 'aro', 'chimbal', 'bloco', 'bloco', 'triangulo', 'triangulo',
   'maraca', 'surdo', 'prato', 'splash', 'prato', 'bumbo', 'violao', 'violao', 'caixa', 'caixa', 'carrilhao', 'efeitos', 'efeitos', 'efeitos', 'efeitos',
   'cajon prato', 'cajon prato', 'cajon pandeirola', 'bloco', 'triangulo', 'conga', 'conga', 'conga', 'conga', 'congas', 'triangulo', 'abafa'];
 const IN_BALANCA = ['prato', 'splash', 'chimbal', 'triangulo', 'carrilhao', 'pandeirola', 'maraca', 'afoxe'];   // estes balançam no toque; os outros afundam
@@ -6580,7 +6590,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v41.1';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v41.2';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
