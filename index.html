@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v40.5 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v41.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v40.5_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v41.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2147,6 +2147,41 @@ body[data-aba]:not([data-aba="ajustes"]):not(.umaPagina) .secoesAviso,body[data-
   .fire2 .fireBtn{width:56px;height:56px}.fire2 .fireBtn.ped{width:62px;height:62px}
 }
 </style>
+<style>
+/* v41.0 — OS INSTRUMENTOS (Saulo: "Ao invés dos botões simples vai ser o próprio instrumento desenhado"). Os mesmos seis disparos da seção Disparo, com o desenho
+   do timbre que está em cada um. Leve de propósito: cada desenho existe uma vez só (<symbol>), sem foto e sem filtro, e o toque só mexe em transform e opacity. */
+.instr{position:relative}
+.instrPalco{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"i3 i4" "i5 i6" "i2 i1";gap:8px 14px;padding:12px 12px 12px;border-radius:16px;
+  background:radial-gradient(120% 60% at 50% 0,#4a4555 0,#2d2934 55%,#1f1c25 100%)}
+.instrItem{display:flex;flex-direction:column;align-items:center;min-width:0}
+.instrBtn{--cor:#6b7178;position:relative;display:block;width:100%;max-width:152px;padding:4px;border:0;border-radius:18px;background:none;color:#fff}
+.instrBtn.d1{--cor:var(--slot1)}.instrBtn.d2{--cor:var(--slot2)}.instrBtn.d3,.instrBtn.d5{--cor:var(--slot3)}.instrBtn.d4,.instrBtn.d6{--cor:var(--slot4)}
+.instrBtn.aux{max-width:98px}
+.instrBtn::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(closest-side,var(--cor),transparent);opacity:0;transition:opacity .22s}
+.instrBtn svg{position:relative;display:block;width:100%;height:auto;aspect-ratio:8/7;pointer-events:none;transition:transform .16s cubic-bezier(.3,1.9,.5,1)}
+.instrBtn.pisado::before{opacity:.75;transition:none}
+.instrBtn.pisado svg{transform:translateY(3px) scale(.93);transition:transform .04s}
+.instrBtn.balanca.pisado svg{transform:translateY(2px) rotate(-5deg) scale(.96)}
+.instrBtn.segurando{box-shadow:0 0 0 2px var(--cor),inset 0 0 0 2px #fff}
+.instrBtn.entendeu::before{opacity:.8;background:radial-gradient(closest-side,var(--limao),transparent)}
+.instrBtn i{position:absolute;right:8px;top:6px;display:none;font:700 15px/26px system-ui,sans-serif;width:26px;height:26px;border-radius:50%;background:#d8323c;color:#fff;text-align:center}
+.instrBtn.para i{display:block}
+.instrItem.fora{opacity:.35;filter:grayscale(1)}
+.instrNome{font-size:13px;font-weight:700;color:#fff;max-width:100%;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.instrSlot{font-size:10.5px;color:#b9b3c4;max-width:100%;text-align:center;line-height:1.2;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.instrSlot::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--cor,#6b7178)}
+.instrItem.c1{--cor:var(--slot1)}.instrItem.c2{--cor:var(--slot2)}.instrItem.c3,.instrItem.c5{--cor:var(--slot3)}.instrItem.c4,.instrItem.c6{--cor:var(--slot4)}
+.instrItem:has(.segurando) .instrSlot{color:#fff;font-weight:700}
+.instrItem.para .instrSlot{color:#ff8a8a}
+.instrItem:has(.entendeu) .instrSlot{color:var(--limao)}
+html.desenhoNovo .instrPalco{border-radius:20px}
+html.desenhoNovo .instrNome{font:700 18px/1.1 var(--fC)}
+html.desenhoNovo .instrSlot{font:500 13.5px/1.15 var(--fC)}
+/* no MN e no FR com ritmo só os pedais valem: os quatro cinzas saem, e os pedais sobem e crescem */
+.instrPalco.soPedais{grid-template-areas:"i2 i1"}.instrPalco.soPedais .c3,.instrPalco.soPedais .c4,.instrPalco.soPedais .c5,.instrPalco.soPedais .c6{display:none}.instrPalco.soPedais .instrBtn{max-width:190px}
+@media (min-width:640px){.instrBtn{max-width:190px}.instrBtn.aux{max-width:118px}.instrPalco:not(.soPedais){grid-template-columns:repeat(4,1fr);grid-template-areas:"i2 i3 i4 i1" "i2 i5 i6 i1";align-items:center}}
+@media (prefers-reduced-motion:reduce){.instrBtn svg,.instrBtn::before{transition:none}.instrBtn.pisado svg,.instrBtn.balanca.pisado svg{transform:none}}
+</style>
 <script>
 /* v4.3 — tema antes de pintar ("escuro" é o padrão).
    v9.0 — a folha é uma só: o tema é só a classe "escuro" no <html>, que troca
@@ -2246,6 +2281,14 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <p class="note fireNota">O 8888 larga o metrônomo (ou reseta, com ele tocando) no MN — e no FR, com firmware anterior à v45. No FR da v45 ele é o TAP/Start do slot 2, como o D2. No 00 e no 10, dispara o Pedal 2.</p>
 <p class="note fireNota">OS DISPAROS (página v29.4) ficam como na StompBox: o pedal 2 na ponta esquerda, o slot 3 e o auxiliar dele numa coluna, o slot 4 e o dele na outra, e o pedal 1 na ponta direita. O espaço em volta dos botões redondos rola a página.</p>
 <p class="note fireNota">O HOLD PELA PÁGINA (firmware v62): os botões de disparo (estes, os de baixo dos cartões e os auxiliares) funcionam como o pé no pedal — o som sai quando o dedo desce, e segurar faz o que o hold do pé faz: no MN e no FR, os taps e o último segurado largam (1 s segurado zera); no AT e no LOOPER, com o verde aceso, segurar o último toque larga a volta e grava a camada; um slot em MUTE segurado também larga. Passados os 300 ms o botão mostra SEGURANDO. Quem decide é o pedal, com as mesmas regras do pé. Com firmware anterior à v62, o toque dispara como antes, sem hold. Desde a página v29.1, no SB (onde o pé não tem hold) e na LARGADA do MN o toque manda uma mensagem só, o "Dn" de sempre, e o som sai quando o dedo desce em qualquer firmware; o sampler também toca na descida do dedo. Desde a v29.2 o Sampler é seco: ligado, a página mostra só os cartões, os favoritos e os timbres, sem rolar (desligar volta tudo).</p>
+</details></div>
+
+<!-- v41.0 — os mesmos seis disparos, com o instrumento desenhado (a seção Disparo, a de cima, continua igual) -->
+<h2 data-rec="instrumentos">Instrumentos</h2>
+<section class="instr" id="instr"></section>
+<div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>
+<p class="note fireNota">OS INSTRUMENTOS (página v41.0) são os mesmos disparos da seção Disparo, com o desenho do timbre que está em cada um: trocou o timbre, troca o desenho. Em cima, os slots 3 e 4; no meio, menores, os auxiliares deles; embaixo, o pedal 2 e o pedal 1. O toque, o hold, o verde-limão e o ■ da volta são iguais aos de lá.</p>
+<p class="note fireNota">Os parecidos usam o mesmo desenho: os cinco bumbos, os três pratos, os blocos, as congas, os triângulos. Os efeitos (LASER, RELOAD, CHICOTE e NEXTEL) usam o logo do raio. No MN, o pedal 1 vira um pedal e a largada, um metrônomo. Pra rolar a página, passe o dedo nos nomes ou entre os desenhos.</p>
 </details></div>
 
 <h2 data-rec="simulacao">Simulação do Pedal</h2>
@@ -2809,7 +2852,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <button class="btn" id="atualizarPagina" style="width:100%">Atualizar a página</button>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1 -->
-    <p class="note versaoNota">StompBox Remote v40.5 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v41.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -5871,7 +5914,129 @@ function renderFire(){
   l.className = 'wide'; l.textContent = frDois() ? 'TAP/Start do FR 2 (8888)' : 'Largada / reset do metrônomo (8888)';
   l.onclick = () => send('8888');
   wrap.appendChild(l);
+  renderInstr();   // v41.0
 }
+/* ---------- v41.0 — OS INSTRUMENTOS ----------
+   Os seis disparos com o instrumento desenhado. A seção Disparo continua sendo a que decide: depois de cada renderFire, daqui se lê o nome, o texto do slot, o que não
+   vale e o ■ de lá, e o botão é ligado pelo mesmo ligarDisparo (o "Dn", o "DnP"/"DnS" e o hold são os mesmos). Os botões nascem uma vez só e depois só muda o que mudou.
+   IN_DO_TIMBRE: a identidade do timbre (a ordem dos IDX_ do firmware) -> o desenho; dois nomes = um mix. TIMBRE NOVO NO FIRMWARE? Ponha o desenho dele no fim da lista;
+   sem isso ele aparece com o logo dos efeitos. Pra desenho novo, uma linha no D do IN_DESENHOS (tela de 160 x 140). */
+const IN_DESENHOS = (() => {
+  const vezes = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join(''), r = v => Math.round(v * 10) / 10;
+  const el = (cx, cy, rx, ry, f, x) => `<ellipse cx="${r(cx)}" cy="${r(cy)}" rx="${r(rx)}" ry="${r(ry)}" fill="${f}"${x ? ' ' + x : ''}/>`;
+  const ci = (cx, cy, raio, f, x) => `<circle cx="${r(cx)}" cy="${r(cy)}" r="${r(raio)}" fill="${f}"${x ? ' ' + x : ''}/>`;
+  const pa = (d, f, x) => `<path d="${d}" fill="${f || 'none'}"${x ? ' ' + x : ''}/>`;
+  const tr = (d, cor, w, x) => pa(d, 'none', `stroke="${cor}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${x ? ' ' + x : ''}`);
+  const G = n => `url(#in${n})`, sombra = (cx, rx, y) => el(cx, y || 130, rx, 6, '#000', 'opacity=".38"');
+  // um tambor visto de cima: corpo, aros, afinadores e pele. y1/y2: o centro das elipses de cima e de baixo; b: quanto a barriga abre
+  const tambor = (cx, y1, y2, rx, ry, corpo, o = {}) => {
+    const rb = o.rb || rx, b = o.b || 0, m = (y1 + y2) / 2, n = o.n || 5;
+    const lado = `M${r(cx - rx)} ${y1}Q${r(cx - Math.max(rx, rb) - b)} ${r(m)} ${r(cx - rb)} ${y2}A${r(rb)} ${r(ry * rb / rx)} 0 0 0 ${r(cx + rb)} ${y2}Q${r(cx + Math.max(rx, rb) + b)} ${r(m)} ${r(cx + rx)} ${y1}Z`;
+    const hastes = vezes(n, i => { const a = Math.PI * (.14 + .72 * i / (n - 1)), x = cx - Math.cos(a) * (rx + .5), y = y1 + Math.sin(a) * ry, f = o.haste || (y2 - y1), xb = cx - Math.cos(a) * (rx + (o.haste ? b * .35 : (rb - rx)) + .5);
+      return tr(`M${r(x)} ${r(y + 3)}L${r(xb)} ${r(y + f)}`, '#d9dee3', 2.2) + `<rect x="${r(xb - 2.6)}" y="${r(y + f - (o.haste ? 6 : f * .56))}" width="5.2" height="9" rx="2" fill="${G('Cromo')}"/>`; });
+    const aro = (y, a, bb) => pa(`M${r(cx - a)} ${y}A${r(a)} ${r(bb)} 0 0 0 ${r(cx + a)} ${y}V${y + 5.5}A${r(a)} ${r(bb)} 0 0 1 ${r(cx - a)} ${y + 5.5}Z`, G('Cromo'));
+    return pa(lado, corpo) + (o.meio || '') + pa(lado, G('Volume')) + (o.semBaixo ? '' : aro(y2 - 4, rb + 2, ry * rb / rx + 1)) + hastes + el(cx, y1, rx + 2.5, ry + 1.8, G('Cromo')) + aro(y1, rx + 2.5, ry + 1.8) + el(cx, y1 - .5, rx - 1.5, ry - 1.6, G('Pele')) + pa(`M${r(cx - rx + 8)} ${y1 - 2}A${r(rx - 8)} ${r(ry - 5)} 0 0 1 ${r(cx + rx * .2)} ${r(y1 - ry + 4.6)}`, 'none', 'stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"');
+  };
+  const baqueta = (x1, y1, x2, y2) => tr(`M${x1} ${y1}L${x2} ${y2}`, '#6d3f17', 6.4) + tr(`M${x1} ${y1 - .8}L${x2} ${y2 - .8}`, '#e6b673', 4) + ci(x2, y2, 4.2, '#f2cf97');
+  const prato = (cx, cy, rx, ry, giro) => `<g transform="rotate(${giro} ${cx} ${cy})">` + el(cx, cy + 2.6, rx, ry, '#6b4710') + el(cx, cy, rx, ry, G('Latao')) + vezes(6, i => el(cx, cy, rx * (.9 - i * .11), ry * (.9 - i * .11), 'none', `stroke="${i % 2 ? '#fff3c4' : '#8a5f14'}" stroke-width=".9" opacity=".55"`)) +
+    pa(`M${cx} ${cy}L${r(cx - rx * .93)} ${r(cy - ry * .36)}A${rx} ${ry} 0 0 1 ${r(cx - rx * .62)} ${r(cy - ry * .78)}Z`, '#fffbe0', 'opacity=".5"') + pa(`M${cx} ${cy}L${r(cx + rx * .93)} ${r(cy + ry * .36)}A${rx} ${ry} 0 0 1 ${r(cx + rx * .7)} ${r(cy + ry * .71)}Z`, '#fffbe0', 'opacity=".4"') +
+    el(cx, cy - 1.5, rx * .2, ry * .34, '#8a5f14') + el(cx, cy - 4, rx * .19, ry * .36, G('Latao')) + '</g>';
+  const cano = (x, y1, y2, w = 4) => `<rect x="${r(x - w / 2)}" y="${y1}" width="${w}" height="${y2 - y1}" rx="1.5" fill="${G('Cromo')}"/>`;
+  const tripe = (x, y, a) => tr(`M${x} ${y}L${x - a} 128M${x} ${y}L${x + a} 128M${x} ${y}V129`, '#5b6269', 4.6) + tr(`M${x} ${y}L${x - a} 128M${x} ${y}L${x + a} 128`, '#cdd3d8', 1.6) + ci(x - a, 128, 3.4, '#1b1c20') + ci(x + a, 128, 3.4, '#1b1c20');
+  const conga = (cx, s) => `<g transform="translate(${cx} 0) scale(${s} 1)">` + tambor(0, 30, 124, 31, 9, G('Madeira'), { rb: 21, b: 17, haste: 30, n: 5, semBaixo: 1, meio: vezes(6, i => pa(`M${-25 + i * 10} 34Q${r((-25 + i * 10) * 1.75)} 74 ${r((-25 + i * 10) * .72)} 130`, 'none', 'stroke="#5a2c10" stroke-width="1" opacity=".5"')) + pa('M-35.2 89Q0 102 35.2 89L33.2 96.5Q0 109 -33.2 96.5Z', G('Cromo'), 'opacity=".95"') }) + '</g>';
+  const alto = pa('M44 56H62L88 34V108L62 86H44Z', G('Cromo')) + pa('M44 56H62L88 34V48L64 68H44Z', '#fff', 'opacity=".35"');
+  const D = {
+    bumbo: sombra(80, 58) + tr('M34 104L18 128M126 104L142 128', '#4d545b', 5) + tr('M34 104L18 128M126 104L142 128', '#dfe4e8', 2) + ci(18, 128, 3.6, '#17181b') + ci(142, 128, 3.6, '#17181b') +
+      ci(80, 70, 60, '#3d070c') + ci(80, 70, 59, G('Sparkle')) + ci(80, 70, 52.5, '#1a0406') + ci(80, 70, 51, G('Pele')) + ci(80, 70, 45, 'none', 'stroke="#b9ab8b" stroke-width="1" opacity=".55"') +
+      vezes(8, i => `<g transform="rotate(${22.5 + i * 45} 80 70)"><rect x="75.5" y="7" width="9" height="15" rx="3" fill="${G('Cromo')}"/><rect x="78" y="20" width="4" height="6" rx="1.6" fill="#8b9299"/></g>`) +
+      ci(103, 92, 12.5, '#c9bfa8') + ci(103, 92, 11, '#121114') + pa('M94.5 86A11 11 0 0 1 106 81.6', 'none', 'stroke="#5e5a63" stroke-width="2" stroke-linecap="round"') + pa('M40 54A44 44 0 0 1 70 27.5', 'none', 'stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"'),
+    surdo: sombra(80, 46) + tambor(80, 36, 116, 44, 12, G('Cromo'), { n: 6, meio: pa('M36 68A44 12 0 0 0 124 68V82A44 12 0 0 1 36 82Z', '#1f6fb2', 'opacity=".88"') }) + tr('M150 14L104 30', '#6d3f17', 6) + tr('M150 13L104 29', '#e6b673', 3.4) + ci(98, 31, 10, '#e9e2d2') + ci(95.5, 28.5, 5.5, '#fffdf6'),
+    cajon: sombra(84, 50) + pa('M112 20L132 12V116L112 128Z', '#6a3b14') + pa('M112 20L132 12V116L112 128Z', G('Volume')) + pa('M38 20L60 12H132L112 20Z', '#efc58a') + `<rect x="38" y="20" width="74" height="108" rx="1.5" fill="${G('Tampo')}"/>` +
+      vezes(7, i => pa(`M${44 + i * 10} 21Q${41 + i * 10 + (i % 3) * 4} 70 ${45 + i * 10} 127`, 'none', 'stroke="#8a5220" stroke-width="1.1" opacity=".38"')) + ci(75, 78, 18.5, '#7a4517') + ci(75, 78, 17, '#1a0e06') + pa('M60 71A17 17 0 0 1 78 61.3', 'none', 'stroke="#6b3c14" stroke-width="2.4" stroke-linecap="round"') +
+      [[43, 25], [107, 25], [43, 74], [107, 74], [43, 123], [107, 123], [75, 25], [75, 123]].map(p => ci(p[0], p[1], 2.3, '#4b2a0e') + ci(p[0] - .5, p[1] - .6, 1.3, '#e8e2d6')).join('') + pa('M40 22H62L42 74Z', '#fff', 'opacity=".16"'),
+    caixa: sombra(80, 58) + tambor(80, 56, 104, 58, 19, G('Azul'), { n: 6 }) + baqueta(26, 10, 82, 52) + baqueta(140, 14, 90, 60),
+    aro: sombra(80, 58) + tambor(80, 56, 104, 58, 19, G('Azul'), { n: 6 }) + baqueta(158, 40, 48, 56) + ci(136, 43.4, 9, 'none', 'stroke="#ffe08a" stroke-width="2" opacity=".9"') + tr('M136 28V22M147 32L151 27M125 32L121 27', '#ffe08a', 2.4),
+    chimbal: sombra(80, 40) + tripe(80, 98, 32) + cano(80, 14, 108) + `<g transform="translate(0 3)">${prato(80, 62, 58, 11, 0)}</g>` + prato(80, 49, 58, 11, -3) + `<rect x="75" y="28" width="10" height="13" rx="3" fill="${G('Cromo')}"/>` + tr('M85 34H92', '#cfd5da', 4),
+    prato: sombra(80, 38) + tripe(80, 98, 30) + cano(80, 40, 108) + prato(80, 50, 70, 24, -13) + `<rect x="76" y="29" width="8" height="12" rx="3" fill="${G('Cromo')}"/>` + ci(80, 42, 6, '#26272b'),
+    triangulo: tr('M80 4V26', '#e7e2d4', 2.4) + tr('M96 116H26L80 28L128 106', '#4f565d', 11) + tr('M96 116H26L80 28L128 106', '#aeb5bb', 8) + tr('M94 114H30L80 31.5L126 104.6', '#fff', 2.4, 'opacity=".9"') + tr('M150 60L112 88', '#4f565d', 7) + tr('M150 59L112 87', '#dfe4e8', 4) + sombra(76, 50),
+    maraca: sombra(80, 54) + [[-1, 58, 'Verm'], [1, 102, 'Madeira']].map(([s, x, cor]) => `<g transform="rotate(${s * 24} ${x} 60)"><rect x="${x - 4.5}" y="66" width="9" height="62" rx="4.5" fill="${G('Madeira')}"/><rect x="${x - 7}" y="72" width="14" height="6" rx="3" fill="#3d2410"/>` + el(x, 44, 25, 32, G(cor)) + pa(`M${x - 25} 42Q${x} 54 ${x + 25} 42L${x + 24} 52Q${x} 64 ${x - 24} 52Z`, '#ffd36b') + vezes(4, i => ci(x - 15 + i * 10, 51.5 + (i === 1 || i === 2 ? 3 : 0), 2.4, '#1f6fb2')) + el(x, 44, 25, 32, G('Brilho')) + '</g>').join(''),
+    afoxe: sombra(80, 42) + `<rect x="73" y="86" width="14" height="44" rx="7" fill="${G('Madeira')}"/><rect x="69" y="84" width="22" height="7" rx="3" fill="#3d2410"/>` + `<rect x="34" y="26" width="92" height="56" rx="7" fill="#3c4147"/>` +
+      vezes(5, l => vezes(14, i => { const a = (i + .5) / 14 * Math.PI, x = 80 - Math.cos(a) * 46; return el(x, 32.5 + l * 11, Math.max(1.1, 5 * Math.sin(a)), 5, G('Bola')); })) + el(80, 24, 48, 9, '#5b3214') + el(80, 21.5, 48, 9, G('Tampo')) + el(80, 21.5, 7, 2, '#3d2410'),
+    pandeirola: sombra(84, 46) + tr('M108 22A50 50 0 1 0 108 116', '#6b1016', 17) + tr('M108 22A50 50 0 1 0 108 116', '#d8323c', 13) + tr('M106 18.5A52.5 52.5 0 0 0 38 40', '#ff8f8f', 2.6, 'opacity=".9"') + tr('M108 24V114', '#17181b', 15) + tr('M105 28V110', '#4c4f57', 3) +
+      [198, 162, 234, 126, 270].map(g => { const a = g * Math.PI / 180, x = 88 + Math.cos(a) * 49, y = 69 + Math.sin(a) * 49; return `<g transform="translate(${r(x)} ${r(y)}) rotate(${g})"><rect x="-6" y="-11" width="12" height="22" rx="4" fill="#3a0b0f"/>` + el(-3, 0, 3.4, 12.5, G('Latao')) + el(3.4, 0, 3.4, 12.5, G('Latao')) + '</g>'; }).join(''),
+    cowbell: sombra(82, 54) + `<rect x="68" y="6" width="24" height="16" rx="4" fill="${G('Cromo')}"/>` + ci(80, 13, 4, '#33363c') + pa('M50 20H110L136 104H24Z', '#111318') + pa('M50 20H110L136 104H24Z', G('Aco')) + pa('M50 20H60L42 104H24Z', '#fff', 'opacity=".28"') + pa('M110 20L136 104H126L104 20Z', '#000', 'opacity=".35"') + el(80, 105, 56, 15, '#8d959c') + el(80, 105.5, 52, 12, '#0e0f12') + pa('M34 109A52 12 0 0 0 126 109A54 9 0 0 1 34 109Z', '#5a6168'),
+    bloco: sombra(80, 60) + pa('M20 58Q20 40 40 38H132Q144 38 144 50V96L128 114H34Q20 114 20 98Z', '#5a2a0c') + pa('M20 58Q20 48 32 48H118Q130 48 130 60V102Q130 114 118 114H32Q20 114 20 102Z', G('Vermelhinha')) + pa('M22 54Q24 38 42 38H132Q142 38 144 48L128 54Q126 48 118 48H32Q26 48 22 54Z', '#f0b27a') + pa('M20 74H112A5 5 0 0 1 112 86H20Z', '#1c0a03') + pa('M20 86H112L114 88.5H20Z', '#f3b98a', 'opacity=".55"') + vezes(4, i => pa(`M28 ${56 + i * 4}Q74 ${52 + i * 5} 126 ${57 + i * 4}`, 'none', 'stroke="#5a2a0c" stroke-width="1" opacity=".35"')) + baqueta(152, 8, 88, 36),
+    carrilhao: `<rect x="8" y="16" width="144" height="13" rx="5" fill="${G('Tampo')}"/><rect x="8" y="24" width="144" height="5" rx="2.5" fill="#5a2c10" opacity=".55"/>` + vezes(17, i => { const x = 15 + i * 8.1, h = 94 - i * 4.2; return tr(`M${r(x)} 28V36`, '#d8d2c0', 1) + `<rect x="${r(x - 2.7)}" y="35" width="5.4" height="${r(h)}" rx="2.4" fill="${G(i % 2 ? 'Latao2' : 'Cromo')}"/>`; }),
+    violao: sombra(74, 46) + `<g transform="translate(4 23) scale(.8) rotate(38 80 70)"><rect x="73" y="-32" width="14" height="62" fill="#2b1a10"/><path d="M71 -30L69 -56Q80 -60 91 -56L89 -30Z" fill="#7a3f17"/>` + [-50, -43, -36].map(y => ci(67, y, 3, G('Cromo')) + ci(93, y, 3, G('Cromo'))).join('') + vezes(5, i => `<rect x="73" y="${-22 + i * 12}" width="14" height="1.6" fill="#d9dee3"/>`) + pa('M80 20C56 20 46 34 52 52C56 64 38 72 38 96C38 120 58 130 80 130C102 130 122 120 122 96C122 72 104 64 108 52C114 34 104 20 80 20Z', '#5a2c10') + pa('M80 23C59 23 49.500 35 55 52C59 66 41.500 73 41.500 96C41.500 117 60 126.500 80 126.500C100 126.500 118.500 117 118.500 96C118.500 73 101 66 105 52C110.500 35 101 23 80 23Z', G('Tampo')) +
+      ci(80, 68, 16.5, '#7a4517') + ci(80, 68, 14.5, '#f2d6a4') + ci(80, 68, 13, '#1a0e06') + `<rect x="73" y="20" width="14" height="36" fill="#2b1a10"/>` + '<rect x="60" y="103" width="40" height="7" rx="2.500" fill="#2b1a10"/><rect x="68" y="103" width="24" height="2" fill="#efe6d0"/>' + vezes(6, i => tr(`M${75 + i * 2} -44V104`, i < 3 ? '#e2c58a' : '#f4f1ea', .9)) + pa('M50 88C46 104 56 118 72 122', 'none', 'stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"') + '</g>',
+    conga: sombra(80, 32) + conga(80, 1.12), congas: sombra(80, 60) + conga(44, .96) + conga(117, .96),
+    efeitos: ci(80, 70, 58, '#12091f') + ci(80, 70, 55, G('Roxo')) + ci(80, 70, 55, 'none', 'stroke="#ff5fd2" stroke-width="3"') + pa('M38 44A50 50 0 0 1 78 20', 'none', 'stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35"') +
+      tr('M47 58Q41 70 47 82M113 58Q119 70 113 82', '#5ff0ff', 4) + tr('M37 50Q26 70 37 90M123 50Q134 70 123 90', '#5ff0ff', 4, 'opacity=".55"') + pa('M88 28L52 76H74L68 114L108 62H85Z', '#2a0f47', 'transform="translate(3 3)"') + pa('M88 28L52 76H74L68 114L108 62H85Z', G('Raio')),
+    pedal: sombra(80, 54) + pa('M36 30Q36 20 46 20H114Q124 20 124 30L136 112Q137 124 126 124H34Q23 124 24 112Z', '#15161a') + pa('M36 30Q36 20 46 20H114Q124 20 124 30L135 106Q136 116 126 116H34Q24 116 25 106Z', G('Aco')) + vezes(7, i => `<rect x="${44 - i * 1.6}" y="${34 + i * 10}" width="${72 + i * 3.2}" height="4.600" rx="2.300" fill="#0d0e11" opacity=".75"/>`) + pa('M40 28Q40 23.500 47 23.500H108', 'none', 'stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"') + ci(80, 109, 3.2, '#4da3ff'),
+    metronomo: sombra(80, 50) + pa('M62 10H98L126 124H34Z', '#4a230b') + pa('M62 10H98L124 118H36Z', G('Madeira')) + pa('M66 20H94L108 88H52Z', '#f4ead2') + vezes(7, i => `<rect x="${72 - (i % 2) * 3}" y="${30 + i * 8}" width="${16 + (i % 2) * 6}" height="1.600" fill="#8a7650"/>`) + tr('M80 96L104 18', '#4f565d', 4.4) + tr('M80 96L104 18', '#e9edf0', 2) + `<rect x="88" y="38" width="15" height="13" rx="2" transform="rotate(17 95 44)" fill="${G('Latao')}"/>` + ci(80, 97, 6, G('Latao')) + '<rect x="30" y="116" width="100" height="10" rx="3" fill="#4a230b"/>',
+    mudo: alto + tr('M104 56L132 86M132 56L104 86', '#ff6b6b', 8),
+    abafa: el(80, 122, 50, 6, '#000', 'opacity=".38"') + `<g transform="translate(22.400 28) scale(.72)">${tambor(80, 56, 104, 58, 19, G('Azul'), { n: 6 })}</g>` + pa('M34 60Q30 38 52 40Q80 32 108 40Q130 38 126 60Q130 80 108 76Q80 84 52 76Q30 80 34 60Z', '#3b4048') + pa('M36 58Q33 41 53 43Q80 36 107 43Q127 41 124 58Q126 72 107 70Q80 77 53 70Q34 72 36 58Z', G('Feltro')) + tr('M52 48Q80 41 108 48', '#fff', 2.4, 'opacity=".35"'),
+    vazio: ci(80, 70, 44, 'none', 'stroke="#8d8899" stroke-width="4" stroke-dasharray="9 9" stroke-linecap="round"') + tr('M66 70H94', '#8d8899', 6)
+  };
+  const g = (id, cores, x) => `<linearGradient id="in${id}" ${x || 'x1="0" y1="0" x2="1" y2="0"'}>` + cores.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('') + '</linearGradient>';
+  const ra = (id, cores, x) => `<radialGradient id="in${id}" ${x || 'cx=".4" cy=".32" r=".8"'}>` + cores.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('') + '</radialGradient>';
+  const diag = 'x1="0" y1="0" x2="1" y2="1"';
+  const defs = g('Cromo', [[0, '#767d85'], [.18, '#f8fafb'], [.42, '#aab1b8'], [.6, '#eef1f3'], [.85, '#8a9199'], [1, '#5b6269']]) + g('Madeira', [[0, '#7a3f17'], [.28, '#dc9b55'], [.6, '#b8712f'], [1, '#5f2d0e']]) + g('Tampo', [[0, '#f0c284'], [.5, '#d99a55'], [1, '#b87434']], diag) +
+    g('Volume', [[0, '#000', .38], [.25, '#fff', .16], [.5, '#fff', 0], [1, '#000', .5]]) + g('Latao', [[0, '#fff0ae'], [.35, '#e8bd4c'], [.6, '#c48f22'], [.8, '#f3d27a'], [1, '#94661a']], diag) + g('Latao2', [[0, '#8a6118'], [.35, '#ffeeb0'], [.7, '#d0a03a'], [1, '#80570f']]) +
+    g('Azul', [[0, '#0d3f7c'], [.3, '#4fa3ec'], [.6, '#1c63b0'], [1, '#0a2a55']]) + ra('Verm', [[0, '#ff7f72'], [.45, '#d8323c'], [1, '#7a0f18']]) + ra('Sparkle', [[0, '#ff6a5e'], [.55, '#c91f2c'], [1, '#6d0a14']]) + g('Vermelhinha', [[0, '#d9764a'], [.5, '#b5482a'], [1, '#7f2b14']], diag) +
+    ra('Pele', [[0, '#fffefa'], [.6, '#f1e9d8'], [1, '#cdbf9f']]) + ra('Bola', [[0, '#fff'], [.5, '#b7bec4'], [1, '#5b6269']]) + ra('Brilho', [[0, '#fff', .5], [.35, '#fff', 0], [1, '#000', .35]]) + g('Aco', [[0, '#5a616b'], [.45, '#383d45'], [1, '#1f2227']], diag) +
+    ra('Roxo', [[0, '#8b3df0'], [.6, '#4b1a9a'], [1, '#22094c']], 'cx=".5" cy=".4" r=".7"') + g('Raio', [[0, '#fff7a8'], [.6, '#ffcf2e'], [1, '#ff9a1f']], 'x1="0" y1="0" x2="0" y2="1"') + ra('Feltro', [[0, '#9aa3b0'], [1, '#59616d']]);
+  return { nomes: Object.keys(D), svg: '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' + defs + Object.keys(D).map(k => `<symbol id="in_${k}" viewBox="0 0 160 140">${D[k]}</symbol>`).join('') + '</defs></svg>' };
+})();
+const IN_DO_TIMBRE = ['cajon', 'bumbo', 'bumbo', 'bumbo', 'bumbo', 'carrilhao', 'pandeirola', 'cowbell', 'afoxe', 'aro', 'chimbal', 'bloco', 'bloco', 'triangulo', 'triangulo',
+  'maraca', 'surdo', 'prato', 'prato', 'prato', 'bumbo', 'violao', 'violao', 'caixa', 'caixa', 'carrilhao', 'efeitos', 'efeitos', 'efeitos', 'efeitos',
+  'cajon prato', 'cajon prato', 'cajon pandeirola', 'bloco', 'triangulo', 'conga', 'conga', 'conga', 'conga', 'congas', 'triangulo', 'abafa'];
+const IN_BALANCA = ['prato', 'chimbal', 'triangulo', 'carrilhao', 'pandeirola', 'maraca', 'afoxe'];   // estes balançam no toque; os outros afundam
+const inBotoes = {};
+function desenhoDoDisparo(n){
+  if (n <= 2 && modoPedal === '01') return n === 1 ? 'pedal' : 'metronomo';   // no MN, o tap e a largada
+  let t;
+  if (n > 4) t = timbreDoAux(n - 2);
+  else { const d = n === 1 && oneVale() && one.slot !== 1 ? state.slots[one.slot] : dadosDoSlot(n); t = d ? d.n : null; }
+  if (t == null) return 'vazio';
+  if (t === TIMBRE_MUTE_N) return 'mudo';
+  return IN_DO_TIMBRE[t - 1] || 'efeitos';
+}
+function inMontar(){
+  const wrap = $('#instr'), palco = document.createElement('div');
+  wrap.innerHTML = IN_DESENHOS.svg; palco.className = 'instrPalco';
+  [3, 4, 5, 6, 2, 1].forEach(n => {
+    const it = document.createElement('div'), b = document.createElement('button'), nm = document.createElement('span'), sl = document.createElement('span');
+    it.className = 'instrItem c' + n; it.style.gridArea = 'i' + n;
+    b.type = 'button'; b.className = 'instrBtn d' + n + (n > 4 ? ' aux' : '');
+    b.innerHTML = '<svg viewBox="0 0 160 140" aria-hidden="true"></svg><i aria-hidden="true">■</i>';
+    nm.className = 'instrNome'; sl.className = 'instrSlot';
+    it.append(b, nm, sl); palco.appendChild(it);
+    ligarDisparo(b, n, n <= 4 ? () => dispararSlot(n) : () => send('D' + n));
+    inBotoes[n] = { it, b, nm, sl, svg: b.querySelector('svg'), des: null };
+  });
+  wrap.appendChild(palco);
+}
+function renderInstr(){
+  if (!inBotoes[1]) inMontar();
+  const poe = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  for (let n = 1; n <= 6; n++){
+    const o = inBotoes[n], v = document.querySelector('#fire .fireBtn.d' + n); if (!v) continue;
+    const des = desenhoDoDisparo(n), para = v.classList.contains('para');
+    if (o.des !== des){
+      o.des = des; const p = des.split(' ');
+      o.svg.innerHTML = p.length === 1 ? '<use href="#in_' + p[0] + '"/>'
+        : '<use href="#in_' + p[1] + '" x="62" y="-4" width="100" height="87.500"/><use href="#in_' + p[0] + '" x="-6" y="28" width="126" height="110"/>';   // um mix: os dois juntos
+      o.b.classList.toggle('balanca', IN_BALANCA.includes(des));
+    }
+    poe(o.nm, v.parentNode.querySelector('.fnome').textContent); poe(o.sl, v.parentNode.querySelector('.fslot').textContent);
+    o.b.disabled = v.disabled; o.b.setAttribute('aria-label', v.getAttribute('aria-label') || '');
+    o.it.classList.toggle('fora', v.disabled); o.it.classList.toggle('para', para); o.b.classList.toggle('para', para);
+    o.b.classList.toggle('entendeu', !para && disparoEntendido(n));
+  }
+  inBotoes[1].it.parentNode.classList.toggle('soPedais', [3, 4, 5, 6].every(n => inBotoes[n].b.disabled) && !inBotoes[1].b.disabled);
+}
+
 // (ATÉ A v29.3) os disparos em cartões, 2 por linha — sem uso desde a v29.4
 function renderFireAteV29_3(){
   const wrap = $('#fire');
@@ -6414,7 +6579,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v40.5';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v41.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -10147,7 +10312,7 @@ rgRenderLista();
 const CHAVE_ORDEM_SECOES = 'sb_ordemSecoes';
 const NOMES_SECOES = { painel: 'Painel', favoritos: 'Favoritos', timbres: 'Timbres', presets: 'Presets',
   simulacao: 'Simulação do Pedal', modo: 'Modo da StompBox', ritmos: 'Gravação de ritmos', volumegeral: 'Volume geral', andamento: 'Andamento',
-  disparo: 'Disparo', volumetimbre: 'Volume por timbre', console: 'Console e ajustes', cena: 'Cena', calibracao: 'Calibração do pad', pinos: 'Mapa de pinos' };
+  disparo: 'Disparo', instrumentos: 'Instrumentos', volumetimbre: 'Volume por timbre', console: 'Console e ajustes', cena: 'Cena', calibracao: 'Calibração do pad', pinos: 'Mapa de pinos' };
 function chavesDasSecoesNoDOM(){
   const ks = [];
   for (const el of document.body.children){
@@ -10234,7 +10399,7 @@ const CHAVE_ABA = 'sb_aba', CHAVE_PAGINA_UNICA = 'sb_paginaUnica';
 const CHAVE_PESSOAL = 'sb_pessoal';   // v32.2
 const secoesValidas = l => (Array.isArray(l) ? l : []).filter((k, i, a) => ORDEM_PADRAO_SECOES.includes(k) && a.indexOf(k) === i);
 const ABAS = { pessoal: secoesValidas(lerJSON(CHAVE_PESSOAL, [])),
-               tocar: ['painel', 'favoritos', 'disparo', 'simulacao'], timbres: ['timbres', 'presets'], ritmo: ['modo', 'andamento', 'ritmos'],
+               tocar: ['painel', 'favoritos', 'disparo', 'instrumentos', 'simulacao'], timbres: ['timbres', 'presets'], ritmo: ['modo', 'andamento', 'ritmos'],
                volume: ['volumegeral', 'volumetimbre'], ajustes: ['pinos', 'cena', 'calibracao', 'console'] };
 let abaAtual = 'tocar', paginaUnica = PAGINA_UNICA_PADRAO;
 /* v38.2 — TODAS AS ABAS SÃO PERSONALIZÁVEIS. Saulo: "Vamos deixar todas as abas personalizaveis. Pode manter hoje como está." O ABAS continua sendo o de fábrica; a aba em que ele
