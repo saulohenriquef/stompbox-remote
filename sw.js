@@ -1,6 +1,7 @@
 // StompBox Remote — cache offline.
 // Ao publicar uma versão nova, mude o número do CACHE para forçar a atualização.
 //
+// v41.1 (28/12/2026 14:16) — só o número (os instrumentos no lugar dos botões, o Splash e o F5).
 // v41.0 (28/12/2026 14:02) — só o número (a seção Instrumentos).
 // v40.5 (28/12/2026 13:33) — o número, e o partitura.html da v3.3 (os bumbos e os pratos, cada um com a afinação dele).
 // v40.4 (28/12/2026 13:19) — o número, e o partitura.html da v3.2 (os dois violões com som).
@@ -65,7 +66,7 @@
 //  5) Offline, uma navegação que não bate exatamente com o que está
 //     guardado (ex.: endereço com ?parâmetro) recebe o index.html do
 //     cache, em vez da página de erro do navegador.
-const CACHE = 'stompbox-v41.0';
+const CACHE = 'stompbox-v41.1';
 const ARQUIVOS = ['./', './index.html', './partitura.html', './manifest.json', './icon.svg'];   // v40.2: + a partitura
 const DADOS = ['./ritmos_fr.h', './timbres.json'];   // v40.0 (se um faltar, a instalação segue: a página tem a cópia de dentro)
 const ehDado = u => DADOS.some(d => new URL(d, self.location).pathname === new URL(u).pathname);
