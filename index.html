@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v43.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v44.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -87,7 +87,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v43.0_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v44.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2892,7 +2892,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <div class="row f5Linha"><span>Atualizar a página</span><button class="btn" id="atualizarPagina" title="Atualizar a página" aria-label="Atualizar a página">F5</button></div>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1; v41.1: pequeno (até a v41.0, da largura toda) -->
-    <p class="note versaoNota">StompBox Remote v43.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v44.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -2901,6 +2901,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <p class="abaVazia" id="abaVazia" hidden>Esta aba está vazia. Toque em "Mudar as seções desta aba", aqui em cima.</p>   <!-- v32.0 -->
 <p class="secoesAviso" id="secoesAviso" hidden><span id="secoesAvisoTxt"></span><button type="button" id="secoesAvisoBtn">mostrar ou organizar</button></p>   <!-- v26.0 -->
 <div class="opcaoLinha fimPagina desenhoLinha"><span id="desenhoRot">Desenho da página</span><span class="desenhoBtns" id="desenhoBtns" role="radiogroup" aria-labelledby="desenhoRot"><button type="button" role="radio" data-desenho="classico" aria-checked="true">Clássico</button><button type="button" role="radio" data-desenho="novo" aria-checked="false">Novo</button></span></div>   <!-- v32.1 -->
+<label class="opcaoLinha fimPagina"><input type="checkbox" id="optSlotTimbres"> Tocar num slot, lá em cima, abre a aba Timbres</label>   <!-- v44.0 -->
 <label class="opcaoLinha fimPagina"><input type="checkbox" id="optSemTitulos"> Ocultar os títulos das seções (as fechadas somem; e a ordem e as colunas dos Timbres, e o botão de mudar as seções da aba)</label>   <!-- v26.1 -->
 <label class="opcaoLinha fimPagina"><input type="checkbox" id="optUmaPagina"> Tudo numa página só, sem as abas (como até a v31.1)</label>   <!-- v32.0 -->
 
@@ -4947,6 +4948,7 @@ function renderSlots(){
       toqueCartao = duplo ? { s: 0, t: 0 } : { s: s, t: agora };
       modoSampler = false; state.active = s; renderSlots(); renderGrid();   // v3.17: slot desliga o sampler
       if (!soEdita && oneVale() && oneMostrado().slot !== s) pedirOne(s);   // v24.0: um toque (ATÉ A v23.0: só no segundo, o "duplo"); v25.0: fora da faixa EDITAR
+      if (slotAbreTimbres && !paginaUnica && abaAtual !== 'timbres') irParaAba('timbres');   // v44.0 — a opção de Ajustes; já na aba Timbres, a página não sai do lugar
     };
     wrap.appendChild(b);
   });
@@ -6689,7 +6691,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v43.0';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v44.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -10582,6 +10584,11 @@ function aplicarSemTitulos(on){
 const PAGINA_UNICA_PADRAO = false;
 const CHAVE_ABA = 'sb_aba', CHAVE_PAGINA_UNICA = 'sb_paginaUnica';
 const CHAVE_PESSOAL = 'sb_pessoal';   // v32.2
+// v44.0 — Saulo: "Quando eu clicar num dos slots é para já mudar pra aba de timbres." Uma caixinha em Ajustes, desmarcada de fábrica; fica no aparelho e vai no backup
+const CHAVE_SLOT_TIMBRES = 'sb_slotAbreTimbres'; let slotAbreTimbres = false;
+try { slotAbreTimbres = localStorage.getItem(CHAVE_SLOT_TIMBRES) === '1'; } catch(e){}
+$('#optSlotTimbres').checked = slotAbreTimbres;
+$('#optSlotTimbres').onchange = e => { slotAbreTimbres = e.target.checked; try { localStorage.setItem(CHAVE_SLOT_TIMBRES, slotAbreTimbres ? '1' : '0'); } catch(_){} };
 const secoesValidas = l => (Array.isArray(l) ? l : []).filter((k, i, a) => ORDEM_PADRAO_SECOES.includes(k) && a.indexOf(k) === i);
 const ABAS = { pessoal: secoesValidas(lerJSON(CHAVE_PESSOAL, [])),
                tocar: ['painel', 'favoritos', 'disparo', 'dinamica', 'simulacao'], timbres: ['timbres', 'presets'], ritmo: ['modo', 'andamento', 'ritmos'],
@@ -10632,6 +10639,7 @@ function aplicarAbas(){
   $('#pessoalAbrir').textContent = !pessoal || ABAS.pessoal.length ? 'Mudar as seções desta aba' : 'Escolher as seções';
   document.querySelectorAll('#abas [data-ir]').forEach(b => b.setAttribute('aria-selected', b.dataset.ir === abaAtual ? 'true' : 'false'));
   const c = $('#optUmaPagina'); if (c) c.checked = paginaUnica;
+  $('#optSlotTimbres').disabled = paginaUnica;   // v44.0 — sem as abas, não há pra onde ir
   folgaDaDoca(); agendarVisor(); agendarAjusteNomes();
 }
 function irParaAba(a){
