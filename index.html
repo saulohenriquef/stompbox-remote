@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v41.3 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v42.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -86,7 +86,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v41.3_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v42.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2151,6 +2151,7 @@ body[data-aba]:not([data-aba="ajustes"]):not(.umaPagina) .secoesAviso,body[data-
 /* v41.0 — OS INSTRUMENTOS (Saulo: "Ao invés dos botões simples vai ser o próprio instrumento desenhado"). Os mesmos seis disparos da seção Disparo, com o desenho
    do timbre que está em cada um. Leve de propósito: cada desenho existe uma vez só (<symbol>), sem foto e sem filtro, e o toque só mexe em transform e opacity. */
 .instr{position:relative}
+#fire.soLargada .fireLinha{display:none}#fire.soLargada .wide{margin-top:8px}   /* v42.0: com os instrumentos à mostra, dos botões fica só o 8888 */
 /* v41.1 — cada instrumento no lugar do botão dele na seção Disparo: o pedal 2, a coluna do 3, a do 4 e o pedal 1 (na v41.0 eram duas colunas e três linhas) */
 .instrPalco{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"i2 i3 i4 i1" "i2 i5 i6 i1";align-items:center;gap:12px 2px;padding:12px 4px 10px;border-radius:12px;
   background:radial-gradient(120% 60% at 50% 0,#4a4555 0,#2d2934 55%,#1f1c25 100%)}
@@ -2173,6 +2174,7 @@ body[data-aba]:not([data-aba="ajustes"]):not(.umaPagina) .secoesAviso,body[data-
 .instrSlot::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--cor,#6b7178)}
 .instrItem.c1{--cor:var(--slot1)}.instrItem.c2{--cor:var(--slot2)}.instrItem.c3,.instrItem.c5{--cor:var(--slot3)}.instrItem.c4,.instrItem.c6{--cor:var(--slot4)}
 .instrItem:has(.segurando) .instrSlot{color:#fff;font-weight:700}
+.instrItem:has(.segurando) .instrSlot::before{content:'SEGURANDO · ';display:inline;width:auto;height:auto;margin:0;border-radius:0;background:none;color:#fff}   /* v42.0: a palavra, como nos botões (ATÉ A v41.3, só a moldura) */
 .instrItem.para .instrSlot{color:#ff8a8a}
 .instrItem:has(.entendeu) .instrSlot{color:var(--limao)}
 html.desenhoNovo .instrPalco{border-radius:20px}
@@ -2277,19 +2279,15 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <!-- v32.0 — a ordem de fábrica segue a das abas: o Disparo e a Simulação do Pedal vieram pra cá, e o Andamento passou pra antes do Modo
      (ATÉ A v31.1: Presets, Simulação do Pedal, Modo, Volume geral, Andamento, Disparo) -->
 <h2 data-rec="disparo">Disparo</h2>
+<section class="instr" id="instr"></section>   <!-- v41.0: os instrumentos desenhados; v42.0: dentro desta seção (ATÉ A v41.3, uma seção à parte, embaixo desta) -->
 <section class="fire2" id="fire"></section><!-- v29.4: fire2, os botões redondos como na StompBox (ATÉ A v29.3: class="fire") -->
 <div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>   <!-- v32.0: recolhido (ATÉ A v31.1, sempre à mostra) -->
+<p class="note fireNota">O TÍTULO ANDA EM TRÊS TOQUES (página v42.0), como o dos Timbres: os botões, os instrumentos desenhados e fechada. A página lembra o que ficou, aba por aba.</p>
+<p class="note fireNota">OS INSTRUMENTOS são os mesmos disparos, com o desenho do timbre que está em cada um: trocou o timbre, troca o desenho. Cada um fica no lugar do botão dele: o pedal 2 na ponta esquerda, o slot 3 e o auxiliar dele numa coluna, o slot 4 e o dele na outra, e o pedal 1 na ponta direita. O toque, o hold, o verde-limão e o ■ da volta são os mesmos dos botões.</p>
+<p class="note fireNota">Os parecidos usam o mesmo desenho: os três bumbos de bateria (o 808 é o pad da bateria eletrônica), o B Cajon e o Bumbo FSA (que é um cajon), os dois crash (o splash é um prato pequeno), os blocos, as congas, os triângulos. Os efeitos (LASER, RELOAD, CHICOTE e NEXTEL) usam o logo do raio. No MN, o pedal 1 vira um pedal e a largada, um metrônomo. No FR, cada pedal mostra o instrumento dele. Pra rolar a página, passe o dedo nos nomes ou entre os desenhos.</p>
 <p class="note fireNota">O 8888 larga o metrônomo (ou reseta, com ele tocando) no MN — e no FR, com firmware anterior à v45. No FR da v45 ele é o TAP/Start do slot 2, como o D2. No 00 e no 10, dispara o Pedal 2.</p>
 <p class="note fireNota">OS DISPAROS (página v29.4) ficam como na StompBox: o pedal 2 na ponta esquerda, o slot 3 e o auxiliar dele numa coluna, o slot 4 e o dele na outra, e o pedal 1 na ponta direita. O espaço em volta dos botões redondos rola a página.</p>
 <p class="note fireNota">O HOLD PELA PÁGINA (firmware v62): os botões de disparo (estes, os de baixo dos cartões e os auxiliares) funcionam como o pé no pedal — o som sai quando o dedo desce, e segurar faz o que o hold do pé faz: no MN e no FR, os taps e o último segurado largam (1 s segurado zera); no AT e no LOOPER, com o verde aceso, segurar o último toque larga a volta e grava a camada; um slot em MUTE segurado também larga. Passados os 300 ms o botão mostra SEGURANDO. Quem decide é o pedal, com as mesmas regras do pé. Com firmware anterior à v62, o toque dispara como antes, sem hold. Desde a página v29.1, no SB (onde o pé não tem hold) e na LARGADA do MN o toque manda uma mensagem só, o "Dn" de sempre, e o som sai quando o dedo desce em qualquer firmware; o sampler também toca na descida do dedo. Desde a v29.2 o Sampler é seco: ligado, a página mostra só os cartões, os favoritos e os timbres, sem rolar (desligar volta tudo).</p>
-</details></div>
-
-<!-- v41.0 — os mesmos seis disparos, com o instrumento desenhado (a seção Disparo, a de cima, continua igual) -->
-<h2 data-rec="instrumentos">Instrumentos</h2>
-<section class="instr" id="instr"></section>
-<div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>
-<p class="note fireNota">OS INSTRUMENTOS (página v41.0) são os mesmos disparos da seção Disparo, com o desenho do timbre que está em cada um: trocou o timbre, troca o desenho. Cada um fica no lugar do botão dele: o pedal 2 na ponta esquerda, o slot 3 e o auxiliar dele numa coluna, o slot 4 e o dele na outra, e o pedal 1 na ponta direita. O toque, o hold, o verde-limão e o ■ da volta são iguais aos de lá.</p>
-<p class="note fireNota">Os parecidos usam o mesmo desenho: os três bumbos de bateria (o 808 é o pad da bateria eletrônica), o B Cajon e o Bumbo FSA (que é um cajon), os dois crash (o splash é um prato pequeno), os blocos, as congas, os triângulos. Os efeitos (LASER, RELOAD, CHICOTE e NEXTEL) usam o logo do raio. No MN, o pedal 1 vira um pedal e a largada, um metrônomo. Pra rolar a página, passe o dedo nos nomes ou entre os desenhos.</p>
 </details></div>
 
 <h2 data-rec="simulacao">Simulação do Pedal</h2>
@@ -2388,7 +2386,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
   <p class="note" id="offlineInfo" hidden>A página está fazendo o papel da StompBox: cada comando aparece no visor como se ela estivesse conectada, e os disparos e os ritmos tocam com sons de mentira. Nada vai pro pedal. Pra desligar, toque de novo no botão de ligar; conectar a StompBox também desliga.</p>
 <div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>   <!-- v32.0: recolhido (ATÉ A v31.1, sempre à mostra) -->
   <p class="note" id="simSomNota">O SOM DA SIMULADA (página v39.0): com ela ligada, os disparos, o Sampler, os ritmos do FR, o ritmo que você manda pro LOOPER e o click do MN saem pelo celular. São sons de mentira, os mesmos da partitura, só pra dar a noção do timbre. O botão do alto-falante, no gabinete, ao lado do visor, cala e volta (anel verde: com som). Cada timbre tem o som próprio: os bumbos e os pratos vão do mais grave ao mais agudo, e nenhum usa o do vizinho. No MN, o click só sai com CLICK LR ou CLICK L, como no pedal.</p>
-  <p class="note" id="simTapNota">O TAP NA SIMULADA (página v39.1): no MN e no FR, bata o andamento no próprio disparo, com três toques ou mais. Espere o BPM aparecer e pise de novo: essa pisada é a largada. Se preferir largar na hora, sem esperar, use o outro disparo (no MN, o 2). O hold da largada só existe no pedal. No FR estão os 7 ritmos de fábrica e os 6 do ritmos_fr.h.</p>
+  <p class="note" id="simTapNota">O TAP NA SIMULADA (página v39.1): no MN e no FR, bata o andamento no próprio disparo, com três toques ou mais. Espere o BPM aparecer e pise de novo: essa pisada é a largada. Se preferir largar na hora, sem esperar, use o outro disparo (no MN, o 2). O hold da largada só existe no pedal. No FR estão os 7 ritmos de fábrica e os seus, do ritmos_fr.h.</p>
   <p class="note" id="simArqNota"></p>   <!-- v40.0 -->
   <p class="note" id="simNota">O botão redondo embaixo, no meio do gabinete, liga a StompBox simulada (modo offline), sem o pedal. O botão pequeno embaixo do visor prende o gabinete embaixo da tela (anel verde) e solta, com ela ligada ou desligada. Toque no visor para ampliar; toque de novo para voltar. Ele é desenhado com o que o pedal manda pelo Bluetooth, com as mesmas letras e posições do firmware. Taps no pé, o passo do smart e a contagem do MUTE ficam só no pedal.</p>
 </details></div>
@@ -2853,7 +2851,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <div class="row f5Linha"><span>Atualizar a página</span><button class="btn" id="atualizarPagina" title="Atualizar a página" aria-label="Atualizar a página">F5</button></div>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1; v41.1: pequeno (até a v41.0, da largura toda) -->
-    <p class="note versaoNota">StompBox Remote v41.3 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v42.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -5918,7 +5916,7 @@ function renderFire(){
   renderInstr();   // v41.0
 }
 /* ---------- v41.0 — OS INSTRUMENTOS ----------
-   Os seis disparos com o instrumento desenhado. A seção Disparo continua sendo a que decide: depois de cada renderFire, daqui se lê o nome, o texto do slot, o que não
+   Os seis disparos com o instrumento desenhado. (v42.0: na mesma seção dos botões, no segundo toque do título; ver disparoInstr.) Os botões redondos continuam sendo os que decidem: depois de cada renderFire, daqui se lê o nome, o texto do slot, o que não
    vale e o ■ de lá, e o botão é ligado pelo mesmo ligarDisparo (o "Dn", o "DnP"/"DnS" e o hold são os mesmos). Os botões nascem uma vez só e depois só muda o que mudou.
    IN_DO_TIMBRE: a identidade do timbre (a ordem dos IDX_ do firmware) -> o desenho; dois nomes = um mix. TIMBRE NOVO NO FIRMWARE? Ponha o desenho dele no fim da lista;
    sem isso ele aparece com o logo dos efeitos. Pra desenho novo, uma linha no D do IN_DESENHOS (tela de 160 x 140). */
@@ -6008,7 +6006,8 @@ const inBotoes = {};
 function desenhoDoDisparo(n){
   if (n <= 2 && modoPedal === '01') return n === 1 ? 'pedal' : 'metronomo';   // no MN, o tap e a largada
   let t;
-  if (n > 4) t = timbreDoAux(n - 2);
+  if (n <= 2 && frRitmo()){ const d = state.slots[n === 1 ? 5 : 6]; t = d ? d.n : null; if (t == null) return 'pedal'; }   // v42.0: no FR, o timbre de cada pedal é o T5 e o T6 (ATÉ A v41.3 vinha o círculo vazio: ali o dadosDoSlot do 1 e do 2 é o ritmo, sem timbre)
+  else if (n > 4) t = timbreDoAux(n - 2);
   else { const d = n === 1 && oneVale() && one.slot !== 1 ? state.slots[one.slot] : dadosDoSlot(n); t = d ? d.n : null; }
   if (t == null) return 'vazio';
   if (t === TIMBRE_MUTE_N) return 'mudo';
@@ -6590,7 +6589,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v41.3';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v42.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -9319,6 +9318,35 @@ function desligarOffline(paraConectar){
    o que vem depois do título até o próximo título (ou o painel do console,
    ou as janelas). Os botões dentro do título continuam só botões. O estado
    fica no aparelho, por balão (data-rec). */
+/* v42.0 — DISPARO EM TRÊS TOQUES. Saulo: "Eu clico lá na seção para abrir ou fecha, aí vai andar, os botões, os instrumentos bonitos e depois fecha tudo. Abre de novo na sequencia, igual é na
+   parte de timbres que abre a opção das colunas." O disparoInstr diz se são os instrumentos que aparecem; fica no aparelho, por aba, ao lado das opções dos timbres (sb_disparoInstr, no backup).
+   A MUDANÇA DE UMA VEZ, abaixo: da v41.0 à v41.3 a Instrumentos era uma seção à parte. Onde só ela estava (ou só ela estava aberta), a Disparo entra no lugar, já nos instrumentos. */
+(() => {
+  try {
+    if (localStorage.getItem('sb_disparoInstr') != null) return;
+    const le = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } }, poe = (k, v) => localStorage.setItem(k, JSON.stringify(v)), fim = {};
+    const funde = l => l.includes('disparo') ? l.filter(k => k !== 'instrumentos') : l.map(k => k === 'instrumentos' ? 'disparo' : k);
+    const uma = (n, temD, temI) => {   // n: a lista ('geral', 'pessoal' ou a aba); o que ela mostrava das duas
+      const c = n === 'geral' ? 'sb_recolhidos' : n === 'pessoal' ? 'sb_recolhidosPessoal' : 'sb_recolhidos_' + n, l = le(c), rec = Array.isArray(l) ? l : [], D = temD && !rec.includes('disparo'), I = temI && !rec.includes('instrumentos');
+      if (Array.isArray(l)) poe(c, l.filter(k => k !== 'disparo' && k !== 'instrumentos').concat(D || I ? [] : ['disparo']));
+      fim[n === 'geral' ? 'sb_disparoInstr' : n === 'pessoal' ? 'sb_disparoInstrPessoal' : 'sb_disparoInstr_' + n] = !D && (I || !temD && temI) ? '1' : '0';
+    };
+    const abas = le('sb_abas'), pes = le('sb_pessoal'), oc = le('sb_secoesOcultas'), ocultas = Array.isArray(oc) ? oc : [];
+    if (abas && typeof abas === 'object'){ for (const a in abas) if (Array.isArray(abas[a])){ uma(a, abas[a].includes('disparo'), abas[a].includes('instrumentos')); abas[a] = funde(abas[a]); } poe('sb_abas', abas); }
+    if (Array.isArray(pes)){ uma('pessoal', pes.includes('disparo'), pes.includes('instrumentos')); poe('sb_pessoal', funde(pes)); }
+    uma('geral', !ocultas.includes('disparo'), !ocultas.includes('instrumentos'));
+    if (Array.isArray(oc)) poe('sb_secoesOcultas', oc.filter(k => k !== 'instrumentos' && !(k === 'disparo' && !oc.includes('instrumentos'))));
+    { const o = le('sb_ordemSecoes'); if (Array.isArray(o)) poe('sb_ordemSecoes', funde(o)); }
+    for (const k in fim) if (k !== 'sb_disparoInstr') localStorage.setItem(k, fim[k]);
+    localStorage.setItem('sb_disparoInstr', fim.sb_disparoInstr);   // por último: é ela que diz que já foi feito
+  } catch(e){}
+})();
+let disparoInstr = false; try { disparoInstr = localStorage.getItem('sb_disparoInstr') === '1'; } catch(e){}
+function aplicarDisparoInstr(h, fechado){
+  $('#instr').classList.toggle('opcaoOculta', !disparoInstr); $('#fire').classList.toggle('soLargada', disparoInstr);
+  h.classList.toggle('compacto', !fechado && !disparoInstr); h.classList.toggle('completo', !fechado && disparoInstr);
+  h.title = fechado ? 'Tocar abre os botões' : disparoInstr ? 'Tocar fecha' : 'Tocar mostra os instrumentos';
+}
 const CHAVE_RECOLHIDOS = 'sb_recolhidos';
 let recolhidos = [];
 try { recolhidos = JSON.parse(localStorage.getItem(CHAVE_RECOLHIDOS) || '[]') || []; } catch(e){ recolhidos = []; }
@@ -9353,17 +9381,17 @@ try { timbresOpcoes = localStorage.getItem(CHAVE_TIMBRES_OPCOES) === '1'; } catc
 /* v38.2 — TODA ABA MUDADA POR ELE TEM O RECOLHIDO DELA, como a Pessoal: a mesma seção pode estar em várias. As abas de fábrica continuam com a lista de sempre ('geral').
    (ATÉ A v38.1 eram duas: a de sempre e a da Pessoal.) */
 let recNome = 'geral'; const recs = {};   // recs: as listas que esperam; a da aba aberta está em recolhidos, timbresOpcoes e recolhidosMN
-const recChaves = n => n === 'geral' ? [CHAVE_RECOLHIDOS, CHAVE_TIMBRES_OPCOES] : n === 'pessoal' ? ['sb_recolhidosPessoal', 'sb_timbresOpcoesPessoal'] : ['sb_recolhidos_' + n, 'sb_timbresOpcoes_' + n];
-function gravarRec(n, r){ const [a, b] = recChaves(n); try { localStorage.setItem(a, JSON.stringify(r.rec)); localStorage.setItem(b, r.op ? '1' : '0'); } catch(_){} }
+const recChaves = n => n === 'geral' ? [CHAVE_RECOLHIDOS, CHAVE_TIMBRES_OPCOES, 'sb_disparoInstr'] : n === 'pessoal' ? ['sb_recolhidosPessoal', 'sb_timbresOpcoesPessoal', 'sb_disparoInstrPessoal'] : ['sb_recolhidos_' + n, 'sb_timbresOpcoes_' + n, 'sb_disparoInstr_' + n];   // v42.0: + o disparoInstr (o di dos recs)
+function gravarRec(n, r){ const [a, b, c] = recChaves(n); try { localStorage.setItem(a, JSON.stringify(r.rec)); localStorage.setItem(b, r.op ? '1' : '0'); localStorage.setItem(c, r.di ? '1' : '0'); } catch(_){} }
 function lerRec(n){   // a primeira vez de uma aba começa igual a como ela estava
-  if (recs[n]) return recs[n]; const g = recNome === 'geral' ? { rec: recolhidos, op: timbresOpcoes } : recs.geral || { rec: recolhidos, op: timbresOpcoes }, r = { rec: g.rec.slice(), op: g.op, mn: recolhidosMN ? new Map(RECOLHE_NO_MN.map(k => [k, true])) : null }, [a, b] = recChaves(n);
-  try { const l = JSON.parse(localStorage.getItem(a) || 'null'), o = localStorage.getItem(b); if (Array.isArray(l)) r.rec = l; if (o != null) r.op = o === '1'; if (!Array.isArray(l) || o == null) gravarRec(n, r); } catch(_){}
+  if (recs[n]) return recs[n]; const g = recNome === 'geral' ? { rec: recolhidos, op: timbresOpcoes, di: disparoInstr } : recs.geral || { rec: recolhidos, op: timbresOpcoes, di: disparoInstr }, r = { rec: g.rec.slice(), op: g.op, di: g.di, mn: recolhidosMN ? new Map(RECOLHE_NO_MN.map(k => [k, true])) : null }, [a, b, c] = recChaves(n);
+  try { const l = JSON.parse(localStorage.getItem(a) || 'null'), o = localStorage.getItem(b), i = localStorage.getItem(c); if (Array.isArray(l)) r.rec = l; if (o != null) r.op = o === '1'; if (i != null) r.di = i === '1'; if (!Array.isArray(l) || o == null || i == null) gravarRec(n, r); } catch(_){}
   return recs[n] = r;
 }
-function guardarRecolhidos(){ gravarRec(recNome, { rec: recolhidos, op: timbresOpcoes }); }
+function guardarRecolhidos(){ gravarRec(recNome, { rec: recolhidos, op: timbresOpcoes, di: disparoInstr }); }
 function trocarRecolhidos(n){
   if (n === recNome) return; const r = lerRec(n);
-  recs[recNome] = { rec: recolhidos, op: timbresOpcoes, mn: recolhidosMN }; recolhidos = r.rec; timbresOpcoes = r.op; recolhidosMN = r.mn; recNome = n; delete recs[n];
+  recs[recNome] = { rec: recolhidos, op: timbresOpcoes, di: disparoInstr, mn: recolhidosMN }; recolhidos = r.rec; timbresOpcoes = r.op; disparoInstr = r.di; recolhidosMN = r.mn; recNome = n; delete recs[n];
   document.querySelectorAll('h2[data-rec]').forEach(aplicarRecolhido);
 }
 function esquecerRec(n){ if (recNome === n) trocarRecolhidos('geral'); delete recs[n]; try { recChaves(n).forEach(k => localStorage.removeItem(k)); } catch(_){} }   // a aba voltou a ser a de fábrica
@@ -9394,6 +9422,7 @@ function aplicarRecolhido(h){
   conteudoDoBalao(h).forEach(el => el.classList.toggle('recolhido', fechado));
   if (k === 'simulacao' && !fechado) agendarVisor();   // v5.0 — abriu: pinta o visor
   if (k === 'timbres') aplicarOpcoesTimbres(h, fechado);   // v26.1 — só a grade, ou tudo
+  if (k === 'disparo') aplicarDisparoInstr(h, fechado);   // v42.0 — os botões, ou os instrumentos
 }
 document.querySelectorAll('h2[data-rec]').forEach(h => {
   const seta = document.createElement('span');
@@ -9416,6 +9445,11 @@ document.querySelectorAll('h2[data-rec]').forEach(h => {
       guardarRecolhidos();
       aplicarRecolhido(h);
       return;
+    }
+    if (k === 'disparo'){   // v42.0 — três toques: fechada -> os botões -> os instrumentos -> fechada
+      const fechado = h.classList.contains('fechado'), fechar = !fechado && disparoInstr; disparoInstr = !fechado && !disparoInstr;
+      if (fechado || fechar) recolhidos = recolhidos.filter(x => x !== k).concat(fechar ? [k] : []);
+      guardarRecolhidos(); aplicarRecolhido(h); return;
     }
     if (recolhidosMN && recolhidosMN.has(k)){ recolhidosMN.set(k, !recolhidosMN.get(k)); aplicarRecolhido(h); return; }   // v4.7 — só enquanto durar o MN
     recolhidos = recolhidos.includes(k) ? recolhidos.filter(x => x !== k) : recolhidos.concat(k);
@@ -9662,9 +9696,24 @@ async function arqBusca(nome){   // o texto do arquivo do site; null = não veio
   const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
   try { const r = await fetch('./' + nome, { cache: 'no-cache', signal: c.signal }); return r.ok ? await r.text() : null; } catch(e){ return null; } finally { clearTimeout(t); }
 }
+/* A TABELA INTEIRA (Remote v42.0 e Partitura v3.4): as chaves abrem e fecham certo, cada ritmo tem a { dele, e o fim está lá. Antes, um arquivo cortado, ou com um ritmo colado sem a
+   primeira chave, entrava pela metade sem avisar. Recebe o texto do arqLimpa; devolve o erro, ou '' */
+const arqLimpa = texto => String(texto).replace(/"(?:[^"\\\n]|\\.)*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, x => x[0] === '"' ? x : ' ');
+function arqTabela(limpo){
+  const t = limpo.replace(/"[^"\n]*"/g, x => x.replace(/[{}]/g, '_')), m = /\bRITMOS_GRAVADOS\s*\[[^\]]*\]\s*=\s*\{/.exec(t); if (!m) return 'não achei o começo da tabela (RITMOS_GRAVADOS[] = {)';
+  const de = m.index + m[0].length, re = /"([^"\n]*)"\s*,\s*-?\d+\s*,\s*-?\d+\s*,|[{}]/g; let prof = 1, ultimo = '', x; re.lastIndex = de;
+  while (prof && (x = re.exec(t))){
+    if (x[0] === '{') prof++; else if (x[0] === '}') prof--;
+    else { if (prof !== 2) return (prof < 2 ? 'falta uma { (ou sobra uma }) antes do "' : 'falta uma } antes do "') + x[1] + '"'; ultimo = x[1]; }
+  }
+  if (prof) return 'a tabela não fecha: o arquivo está cortado, ou falta uma } ' + (ultimo ? 'depois do "' + ultimo + '"' : 'no fim');
+  if (!/\{\s*\}\s*,?\s*$/.test(t.slice(de, re.lastIndex - 1))) return (ultimo ? 'depois do "' + ultimo + '", ' : '') + 'sobra uma }, ou falta a linha {} do fim da tabela';
+  return /^\s*;/.test(t.slice(re.lastIndex)) ? '' : 'falta o ; depois da última }';
+}
 function arqLerRitmos(texto){   // o ritmos_fr.h inteiro -> { ritmos, erro }
-  const limpo = String(texto).replace(/"(?:[^"\\\n]|\\.)*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, x => x[0] === '"' ? x : ' '), falha = e => ({ ritmos: [], erro: e });
+  const limpo = arqLimpa(texto), falha = e => ({ ritmos: [], erro: e });
   if (!/\bRITMOS_GRAVADOS\b/.test(limpo)) return falha('não parece o arquivo dos ritmos');
+  { const e = arqTabela(limpo); if (e) return falha(e); }   // a tabela inteira
   const l = ritLerCodigo(texto), quantos = (limpo.match(/\{\s*"/g) || []).length;
   if (l.erros.length) return falha(l.erros[0]);
   if (l.ritmos.length !== quantos) return falha('são ' + quantos + ' ritmos, e só entendi ' + l.ritmos.length + ': confira as vírgulas e as chaves');
@@ -9696,6 +9745,10 @@ function arqLerTimbres(texto){   // o timbres.json -> { receitas, como, erro }, 
   }
   return { receitas: receitas, como: como, erro: '' };
 }
+function arqCompleta(x, dentro){   // Remote v42.0 e Partitura v3.4: o timbre que faltar no arquivo toca com o som que veio dentro da página, e o rodapé avisa (antes, ficava mudo)
+  x.faltam = []; if (dentro) dentro.receitas.forEach((s, i) => { if (x.receitas[i]) return; x.receitas[i] = s; if (dentro.como[i] != null) x.como[i] = dentro.como[i]; x.faltam.push(RIT_IDX[i]); }); return x;
+}
+const arqFaltam = l => l && l.length ? ' No ' + ARQ_TIMBRES + ' do site ' + (l.length === 1 ? 'falta o timbre ' : 'faltam os timbres ') + l.join(', ') + ': usei o som de dentro da página.' : '';
 function tocaReceita(som, t, v, m){   // m: as peças da página { pele, chiado, sino, triangulo } · v40.3: + o segura (segundos no volume cheio)
   for (const s of som || []) for (let i = 0; i < (s.vezes || 1); i++){
     const q = t + (s.espera || 0) + i * (s.cada || 0), f = v * (s.forca === undefined ? 1 : s.forca), u = i * (s.sobe || 0);
@@ -9708,13 +9761,17 @@ function tocaReceita(som, t, v, m){   // m: as peças da página { pele, chiado,
 /* v40.0 — os dois arquivos na simulada. Primeiro a cópia de dentro; depois, a do site. Com a simulada ligada, os ritmos esperam ela desligar (os números mudariam no
    meio); os timbres entram na hora. A página procura de novo quando volta pra frente, no máximo uma vez por minuto. */
 const simArq = { ritmos: 'dentro', timbres: 'dentro', erroR: '', erroT: '', espera: null, quando: 0 };
-function simPoeRitmos(l){ SIM_DELE.splice(0, SIM_DELE.length, ...l.map(r => ({ nome: r.nome, T: r.tempos, sw: r.swing, tap: r.linhas.find(x => x.tap).id, l: r.linhas.map(x => [x.id, x.v]) }))); OFF_RITMO_DA_PAGINA = RITMO_FR_TIMBRE_ID.length + SIM_DELE.length; }
-function simLeRitmos(texto, onde){ const x = arqLerRitmos(texto); simArq.erroR = x.erro; if (x.erro) return; if (offline.ativo){ simArq.espera = [texto, onde]; return; } simPoeRitmos(x.ritmos); simArq.ritmos = onde; }
-function simLeTimbres(texto, onde){ const x = arqLerTimbres(texto); simArq.erroT = x.erro; if (x.erro) return; simTimbres = x; simArq.timbres = onde; }
+const simDeles = l => l.map(r => ({ nome: r.nome, T: r.tempos, sw: r.swing, tap: r.linhas.find(x => x.tap).id, l: r.linhas.map(x => [x.id, x.v]) }));   // v42.0: separada do simPoeRitmos
+function simPoeRitmos(l){ SIM_DELE.splice(0, SIM_DELE.length, ...simDeles(l)); OFF_RITMO_DA_PAGINA = RITMO_FR_TIMBRE_ID.length + SIM_DELE.length; }
+function simLeRitmos(texto, onde){ const x = arqLerRitmos(texto); simArq.erroR = x.erro; if (x.erro) return;
+  if (JSON.stringify(simDeles(x.ritmos)) === JSON.stringify(SIM_DELE)){ simArq.ritmos = onde; simArq.espera = null; return; }   // v42.0: os mesmos ritmos de agora não esperam nada (ATÉ A v41.3 aparecia "Chegaram ritmos novos")
+  if (offline.ativo){ simArq.espera = [texto, onde]; return; } simPoeRitmos(x.ritmos); simArq.ritmos = onde; }
+function simLeTimbres(texto, onde){ const x = arqLerTimbres(texto); simArq.erroT = x.erro; if (x.erro) return; if (onde === 'dentro') simArq.dentro = x; simTimbres = arqCompleta(x, simArq.dentro); simArq.timbres = onde; }   // v42.0: + o arqCompleta
 function simArqDesligou(){ if (simArq.espera){ const e = simArq.espera; simArq.espera = null; simLeRitmos(e[0], e[1]); simArqPinta(); } }
 function simArqPinta(){
   const e = $('#simArqNota'); if (!e) return; const de = x => x === 'site' ? 'do site' : 'de dentro da página', n = SIM_DELE.length;
   e.textContent = 'OS ARQUIVOS DA SIMULADA (página v40.0): ' + n + (n === 1 ? ' ritmo seu' : ' ritmos seus') + ', ' + de(simArq.ritmos) + ' (' + ARQ_RITMOS + '); timbres ' + de(simArq.timbres) + ' (' + ARQ_TIMBRES + ').'
+    + arqFaltam(simTimbres.faltam)   // v42.0
     + (simArq.espera ? ' Chegaram ritmos novos: eles entram quando você desligar a simulada.' : '');
   const x = $('#simArqErro'); x.textContent = (simArq.erroR ? 'ERRO no ' + ARQ_RITMOS + ' do site: ' + simArq.erroR + '. Fiquei com os ritmos de antes. ' : '') + (simArq.erroT ? 'ERRO no ' + ARQ_TIMBRES + ' do site: ' + simArq.erroT + '. Fiquei com os timbres de antes.' : ''); x.hidden = !x.textContent;
 }
@@ -10323,7 +10380,7 @@ rgRenderLista();
 const CHAVE_ORDEM_SECOES = 'sb_ordemSecoes';
 const NOMES_SECOES = { painel: 'Painel', favoritos: 'Favoritos', timbres: 'Timbres', presets: 'Presets',
   simulacao: 'Simulação do Pedal', modo: 'Modo da StompBox', ritmos: 'Gravação de ritmos', volumegeral: 'Volume geral', andamento: 'Andamento',
-  disparo: 'Disparo', instrumentos: 'Instrumentos', volumetimbre: 'Volume por timbre', console: 'Console e ajustes', cena: 'Cena', calibracao: 'Calibração do pad', pinos: 'Mapa de pinos' };
+  disparo: 'Disparo', volumetimbre: 'Volume por timbre', console: 'Console e ajustes', cena: 'Cena', calibracao: 'Calibração do pad', pinos: 'Mapa de pinos' };
 function chavesDasSecoesNoDOM(){
   const ks = [];
   for (const el of document.body.children){
@@ -10410,7 +10467,7 @@ const CHAVE_ABA = 'sb_aba', CHAVE_PAGINA_UNICA = 'sb_paginaUnica';
 const CHAVE_PESSOAL = 'sb_pessoal';   // v32.2
 const secoesValidas = l => (Array.isArray(l) ? l : []).filter((k, i, a) => ORDEM_PADRAO_SECOES.includes(k) && a.indexOf(k) === i);
 const ABAS = { pessoal: secoesValidas(lerJSON(CHAVE_PESSOAL, [])),
-               tocar: ['painel', 'favoritos', 'disparo', 'instrumentos', 'simulacao'], timbres: ['timbres', 'presets'], ritmo: ['modo', 'andamento', 'ritmos'],
+               tocar: ['painel', 'favoritos', 'disparo', 'simulacao'], timbres: ['timbres', 'presets'], ritmo: ['modo', 'andamento', 'ritmos'],
                volume: ['volumegeral', 'volumetimbre'], ajustes: ['pinos', 'cena', 'calibracao', 'console'] };
 let abaAtual = 'tocar', paginaUnica = PAGINA_UNICA_PADRAO;
 /* v38.2 — TODAS AS ABAS SÃO PERSONALIZÁVEIS. Saulo: "Vamos deixar todas as abas personalizaveis. Pode manter hoje como está." O ABAS continua sendo o de fábrica; a aba em que ele
@@ -10418,6 +10475,18 @@ let abaAtual = 'tocar', paginaUnica = PAGINA_UNICA_PADRAO;
    O Console não sai de Ajustes: é por ele que se arruma o resto. */
 const CHAVE_ABAS = 'sb_abas', minhasAbas = {};
 { const m = lerJSON(CHAVE_ABAS, {}) || {}; for (const a in ABAS) if (a !== 'pessoal' && Array.isArray(m[a])){ minhasAbas[a] = secoesValidas(m[a]); if (a === 'ajustes' && !minhasAbas[a].includes('console')) minhasAbas[a].push('console'); } }
+/* v42.0 — SEÇÃO NOVA NUMA ABA QUE ELE JÁ MUDOU: a lista dele não tem como saber dela, e ela ficava fora de todas as abas, sem aviso (foi assim com a Instrumentos, da v41.0 à v41.3; na
+   v42.0 ela virou parte da Disparo). Agora a página guarda quais seções este aparelho já viu (sb_secoesVistas, no backup); numa versão que traga uma nova, ela entra UMA vez na aba de
+   fábrica dela, embaixo da vizinha. Se ele tirar, não volta. A que ele já pôs em alguma aba, ou ocultou, fica como está. */
+const CHAVE_VISTAS = 'sb_secoesVistas';
+{ const g = lerJSON(CHAVE_VISTAS, null), vistas = Array.isArray(g) ? g : ORDEM_PADRAO_SECOES, novas = ORDEM_PADRAO_SECOES.filter(k => !vistas.includes(k)); let mudou = false;
+  novas.forEach(k => {
+    if (secoesOcultas.includes(k) || ABAS.pessoal.includes(k) || Object.values(minhasAbas).some(l => l.includes(k))) return;
+    const a = Object.keys(minhasAbas).find(x => ABAS[x].includes(k)); if (!a) return;   // a aba dela não foi mudada: já aparece
+    const l = minhasAbas[a], acima = ABAS[a].slice(0, ABAS[a].indexOf(k)).reverse().find(x => l.includes(x)); l.splice(acima ? l.indexOf(acima) + 1 : l.length, 0, k); mudou = true;
+  });
+  if (novas.length || !Array.isArray(g)) try { if (mudou) localStorage.setItem(CHAVE_ABAS, JSON.stringify(minhasAbas)); localStorage.setItem(CHAVE_VISTAS, JSON.stringify(ORDEM_PADRAO_SECOES)); } catch(e){}
+}
 const nomeDaAba = a => { const b = document.querySelector('#abas [data-ir="' + a + '"]'); return b ? b.textContent.trim() : a; };
 const listaPropria = a => a === 'pessoal' ? ABAS.pessoal : minhasAbas[a] || null, nomeDoRec = a => a === 'pessoal' || minhasAbas[a] ? a : 'geral';
 const abaDeFabrica = a => ordemSecoes.filter(k => ABAS[a].includes(k) && !secoesOcultas.includes(k));   // o que ela mostra sem ele mudar

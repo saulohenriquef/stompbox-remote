@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX PARTITURA — v3.3 (28/12/2026 13:33)   (a v1.0 é de 23/12/2026 18:59)
+ STOMPBOX PARTITURA — v3.4 (30/12/2026 02:44)   (a v1.0 é de 23/12/2026 18:59)
  ============================================================
  O HTML auxiliar da Gravação de ritmos. Mostra um ritmo do FR como partitura, uma pauta por instrumento, deixa editar nota por nota, toca com
  sons de mentira pra conferir, e entrega a tabela pronta pro ritmos_fr.h do firmware v68.0 em diante.
@@ -16,7 +16,8 @@
  v3.1 — O LASER GUN, o GUN RELOAD, o CHICOTE e o NEXTEL com os sons novos, os mesmos da Remote v40.3.
  v3.2 — O VIOLAO A e o VIOLAO B com os sons novos, os mesmos da Remote v40.4.
  v3.3 — OS BUMBOS e os PRATOS com a afinação de cada um, os mesmos sons da Remote v40.5.
- O changelog vai num arquivo próprio, o StompBox_Partitura_v3.3_CHANGELOG.md.
+ v3.4 — O arquivo dos ritmos cortado, ou sem uma chave, avisa em vez de entrar pela metade; o timbre que faltar no timbres.json toca com o som de dentro.
+ O changelog vai num arquivo próprio, o StompBox_Partitura_v3.4_CHANGELOG.md.
  ============================================================
 -->
 <html lang="pt-BR">
@@ -607,9 +608,24 @@ async function arqBusca(nome){   // o texto do arquivo do site; null = não veio
   const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
   try { const r = await fetch('./' + nome, { cache: 'no-cache', signal: c.signal }); return r.ok ? await r.text() : null; } catch(e){ return null; } finally { clearTimeout(t); }
 }
+/* A TABELA INTEIRA (Remote v42.0 e Partitura v3.4): as chaves abrem e fecham certo, cada ritmo tem a { dele, e o fim está lá. Antes, um arquivo cortado, ou com um ritmo colado sem a
+   primeira chave, entrava pela metade sem avisar. Recebe o texto do arqLimpa; devolve o erro, ou '' */
+const arqLimpa = texto => String(texto).replace(/"(?:[^"\\\n]|\\.)*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, x => x[0] === '"' ? x : ' ');
+function arqTabela(limpo){
+  const t = limpo.replace(/"[^"\n]*"/g, x => x.replace(/[{}]/g, '_')), m = /\bRITMOS_GRAVADOS\s*\[[^\]]*\]\s*=\s*\{/.exec(t); if (!m) return 'não achei o começo da tabela (RITMOS_GRAVADOS[] = {)';
+  const de = m.index + m[0].length, re = /"([^"\n]*)"\s*,\s*-?\d+\s*,\s*-?\d+\s*,|[{}]/g; let prof = 1, ultimo = '', x; re.lastIndex = de;
+  while (prof && (x = re.exec(t))){
+    if (x[0] === '{') prof++; else if (x[0] === '}') prof--;
+    else { if (prof !== 2) return (prof < 2 ? 'falta uma { (ou sobra uma }) antes do "' : 'falta uma } antes do "') + x[1] + '"'; ultimo = x[1]; }
+  }
+  if (prof) return 'a tabela não fecha: o arquivo está cortado, ou falta uma } ' + (ultimo ? 'depois do "' + ultimo + '"' : 'no fim');
+  if (!/\{\s*\}\s*,?\s*$/.test(t.slice(de, re.lastIndex - 1))) return (ultimo ? 'depois do "' + ultimo + '", ' : '') + 'sobra uma }, ou falta a linha {} do fim da tabela';
+  return /^\s*;/.test(t.slice(re.lastIndex)) ? '' : 'falta o ; depois da última }';
+}
 function arqLerRitmos(texto){   // o ritmos_fr.h inteiro -> { ritmos, erro }
-  const limpo = String(texto).replace(/"(?:[^"\\\n]|\\.)*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, x => x[0] === '"' ? x : ' '), falha = e => ({ ritmos: [], erro: e });
+  const limpo = arqLimpa(texto), falha = e => ({ ritmos: [], erro: e });
   if (!/\bRITMOS_GRAVADOS\b/.test(limpo)) return falha('não parece o arquivo dos ritmos');
+  { const e = arqTabela(limpo); if (e) return falha(e); }   // a tabela inteira
   const l = ritLerCodigo(texto), quantos = (limpo.match(/\{\s*"/g) || []).length;
   if (l.erros.length) return falha(l.erros[0]);
   if (l.ritmos.length !== quantos) return falha('são ' + quantos + ' ritmos, e só entendi ' + l.ritmos.length + ': confira as vírgulas e as chaves');
@@ -641,6 +657,10 @@ function arqLerTimbres(texto){   // o timbres.json -> { receitas, como, erro }, 
   }
   return { receitas: receitas, como: como, erro: '' };
 }
+function arqCompleta(x, dentro){   // Remote v42.0 e Partitura v3.4: o timbre que faltar no arquivo toca com o som que veio dentro da página, e o rodapé avisa (antes, ficava mudo)
+  x.faltam = []; if (dentro) dentro.receitas.forEach((s, i) => { if (x.receitas[i]) return; x.receitas[i] = s; if (dentro.como[i] != null) x.como[i] = dentro.como[i]; x.faltam.push(RIT_IDX[i]); }); return x;
+}
+const arqFaltam = l => l && l.length ? ' No ' + ARQ_TIMBRES + ' do site ' + (l.length === 1 ? 'falta o timbre ' : 'faltam os timbres ') + l.join(', ') + ': usei o som de dentro da página.' : '';
 function tocaReceita(som, t, v, m){   // m: as peças da página { pele, chiado, sino, triangulo } · v40.3: + o segura (segundos no volume cheio)
   for (const s of som || []) for (let i = 0; i < (s.vezes || 1); i++){
     const q = t + (s.espera || 0) + i * (s.cada || 0), f = v * (s.forca === undefined ? 1 : s.forca), u = i * (s.sobe || 0);
@@ -650,7 +670,7 @@ function tocaReceita(som, t, v, m){   // m: as peças da página { pele, chiado,
   }
 }
 /* ---------- A PARTITURA ---------- */
-const VERSAO = 'v3.3', CHAVE_DOC = 'sb_partitura', CHAVE_RITMOS = 'sb_ritmos';   // a sb_ritmos é a lista de guardados da Remote (no mesmo endereço, é a mesma)
+const VERSAO = 'v3.4', CHAVE_DOC = 'sb_partitura', CHAVE_RITMOS = 'sb_ritmos';   // a sb_ritmos é a lista de guardados da Remote (no mesmo endereço, é a mesma)
 const $ = s => document.querySelector(s), pad = (n, t) => String(n).padStart(t, '0');
 const NOMES = ['CAJON B', 'BUMBO 24', 'BUMBO 22', 'BUMBO 20', 'BUMBO 808', 'CARRILHAO', 'PANDEIROLA', 'COWBELL', 'AFOXE', 'ARO DE CAIXA', 'CHIMBAL', 'BLOCO L', 'BLOCO H', 'TRI ABERTO', 'TRI ABAFADO',
   'MARACA', 'SURDO', 'CRASH 16', 'SPLASH 10', 'CRASH 18', 'BUMBO FSA', 'VIOLAO B', 'VIOLAO A', 'CAIXA REVERB', 'CAIXA ZEZE', 'CARRILHAO 2', 'LASER GUN', 'GUN RELOAD', 'CHICOTE', 'NEXTEL', 'CAJON+CR16', 'CAJON+CR18',
@@ -910,7 +930,10 @@ function leTexto(t){
   t = String(t).replace(/\r/g, ''); if (/RV=\d/.test(t)){ const d = ritLerRV(t.split('\n')); if (d){ const u = ritUnir(d), p = ritTemposPalpite(d, u), r = ritMontar(u, { um: d.um * RIT.TIQUES, tempos: p ? p.n : 1, nome: 'DO LOOPER' }); if (r && ritPassos(r) <= 1024){ if (p) r.bpm = Math.round(p.bpm); return { ritmos: [r], erros: [] }; } } return { ritmos: [], erros: ['a leitura do LOOPER não está inteira: copie do RV= ao RV FIM'] }; }
   const x = ritLerCodigo(t); x.ritmos = comNotas(t, x.ritmos.filter(r => { const bom = ehRitmo(r); if (!bom) x.erros.push('"' + r.nome + '": as linhas têm tamanhos diferentes, ou os passos não dão certo nos tempos'); return bom; })); return x;
 }
-function abreTexto(t){ const x = leTexto(t); if (!x.ritmos.length){ avisa(x.erros.length ? 'Não abri: ' + x.erros.join('; ') + '.' : 'Não achei nenhum ritmo no texto.'); return false; } abre(x.ritmos, (x.ritmos.length === 1 ? 'Aberto: ' : 'Abertos: ') + x.ritmos.map(r => r.nome).join(', ') + (x.erros.length ? '. Não abri: ' + x.erros.join('; ') : '') + '.'); return true; }
+function abreTexto(t){ const x = leTexto(t), l = arqLimpa(t), mal = /\bRITMOS_GRAVADOS\b/.test(l) ? arqTabela(l) : ''; if (mal) x.erros.push('o arquivo está com defeito, e pode ter ficado ritmo de fora (' + mal + ')');   // v3.4: + o mal
+  if (!x.ritmos.length){ avisa(x.erros.length ? 'Não abri: ' + x.erros.join('; ') + '.' : 'Não achei nenhum ritmo no texto.'); return false; } abre(x.ritmos, (x.ritmos.length === 1 ? 'Aberto: ' : 'Abertos: ') + x.ritmos.map(r => r.nome).join(', ') + (x.erros.length ? '. ' + (mal && x.erros.length === 1 ? 'Atenção: ' : 'Não abri: ') + x.erros.join('; ') : '') + '.');
+  if (mal){ $('#aviso').className = 'aviso'; clearTimeout(avisoTimer); avisoTimer = setTimeout(mostraFaltas, 20000); }   // v3.4: com defeito, o aviso não é verde, e fica 20 s
+  return true; }
 function listaItens(cx, l, diz){ l.forEach(r => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span><small></small>'; b.firstChild.textContent = r.nome; b.lastChild.textContent = diz(r); b.onclick = () => { $('#dlgAbrir').close(); abre([r.r || r]); }; cx.appendChild(b); }); }
 $('#btAbrir').onclick = () => {
   let g = []; try { g = JSON.parse(localStorage.getItem(CHAVE_RITMOS) || '[]'); } catch(e){} g = (Array.isArray(g) ? g : []).filter(x => x && ehRitmo(x.r));
@@ -967,7 +990,7 @@ document.querySelectorAll('[data-fecha]').forEach(b => { b.onclick = () => b.clo
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 /* v3.0 — os dois arquivos do site (o ritmos_fr.h e o timbres.json), por cima da cópia de dentro. Na primeira vez, sem nada mexido, a mesa acompanha */
 let mesaNova = false; const arq = { ritmos: 'dentro', timbres: 'dentro', erroR: '', erroT: '' };
-function leTimbres(texto, onde){ const x = arqLerTimbres(texto); arq.erroT = x.erro; if (!x.erro){ timbres = x; arq.timbres = onde; } }
+function leTimbres(texto, onde){ const x = arqLerTimbres(texto); arq.erroT = x.erro; if (!x.erro){ if (onde === 'dentro') arq.dentro = x; timbres = arqCompleta(x, arq.dentro); arq.timbres = onde; } }   // v3.4: + o arqCompleta
 function leProntos(texto){
   const x = arqLerRitmos(texto); arq.erroR = x.erro; if (x.erro) return; arq.ritmos = 'site';
   const novos = comNotas(texto, x.ritmos); if (JSON.stringify(novos) === JSON.stringify(PRONTOS) || !novos.length) return;
@@ -975,13 +998,13 @@ function leProntos(texto){
   PRONTOS.splice(0, PRONTOS.length, ...novos); listaProntos(); PRONTOS.forEach(r => naRemote.comoVieram.add(chave(r)));
   if (intacta){ doc = { ritmos: copia(PRONTOS), atual: Math.min(doc.atual, PRONTOS.length - 1) }; desenha(); if (R().bpm) $('#bpm').value = R().bpm; }
 }
-function arqDiz(){ const de = x => x === 'site' ? 'do site' : 'de dentro da página'; $('#arqDiz').textContent = 'Ritmos prontos ' + de(arq.ritmos) + ' (' + ARQ_RITMOS + ') · sons ' + de(arq.timbres) + ' (' + ARQ_TIMBRES + ')' + (arq.erroR ? ' · ERRO no ' + ARQ_RITMOS + ': ' + arq.erroR : '') + (arq.erroT ? ' · ERRO no ' + ARQ_TIMBRES + ': ' + arq.erroT : ''); }
+function arqDiz(){ const de = x => x === 'site' ? 'do site' : 'de dentro da página'; $('#arqDiz').textContent = 'Ritmos prontos ' + de(arq.ritmos) + ' (' + ARQ_RITMOS + ') · sons ' + de(arq.timbres) + ' (' + ARQ_TIMBRES + ')' + (arq.erroR ? ' · ERRO no ' + ARQ_RITMOS + ': ' + arq.erroR : '') + (arq.erroT ? ' · ERRO no ' + ARQ_TIMBRES + ': ' + arq.erroT : '') + (timbres.faltam && timbres.faltam.length ? ' ·' + arqFaltam(timbres.faltam) : ''); }
 async function buscaArquivos(){ const [r, t] = await Promise.all([arqBusca(ARQ_RITMOS), arqBusca(ARQ_TIMBRES)]); if (r != null) leProntos(r); if (t != null) leTimbres(t, 'site'); arqDiz(); }
 /* ----- a abertura: o que estava na mesa (na primeira vez, os prontos) e, se veio um ritmo no endereço (da Remote), ele */
 function doEndereco(){ const m = location.hash.match(/^#ritmo=(.+)$/); if (!m) return; let t = ''; try { t = decodeURIComponent(m[1]); } catch(e){} history.replaceState(null, '', location.pathname + location.search); if (t) abreTexto(t); }
 { let d = null; try { d = JSON.parse(localStorage.getItem(CHAVE_DOC) || 'null'); } catch(e){} if (d && Array.isArray(d.ritmos)) d.ritmos = d.ritmos.filter(ehRitmo);
   doc = d && d.ritmos && d.ritmos.length ? { ritmos: d.ritmos, atual: Math.min(Math.max(0, d.atual | 0), d.ritmos.length - 1) } : { ritmos: copia(PRONTOS), atual: 0 }; mesaNova = !(d && d.ritmos && d.ritmos.length); }
-$('#versao').textContent = 'StompBox Partitura ' + VERSAO + ' · casada com o firmware v70.1 e a Remote v40.5 · nada sai deste aparelho: o que você faz aqui fica guardado nele';
+$('#versao').textContent = 'StompBox Partitura ' + VERSAO + ' · casada com o firmware v70.1 e a Remote v42.0 · nada sai deste aparelho: o que você faz aqui fica guardado nele';
 doc.ritmos.forEach(r => naRemote.comoVieram.add(chave(r)));   // v2.0
 desenha(); doEndereco(); if (R().bpm) $('#bpm').value = R().bpm; window.addEventListener('hashchange', doEndereco);
 fala({ tipo: 'pronta', versao: VERSAO });   // v2.0
