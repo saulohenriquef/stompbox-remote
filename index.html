@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v42.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v43.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -52,7 +52,8 @@
  um número para a Pele ("ZTR") e outro para o Aro ("ZTA"). Na v66 entram o TRI D (39), que é o triângulo da dinâmica no
  pad (o TRI ABERTO passa a ser um timbre comum), e o MUFFLE (42), que não tem som: acionado, abafa o que soa no slot
  vizinho (o 1 e o 2 são par, o 3 e o 4 também). O TRI S passa ao 40 e o CONGA U ao 41; o MUFFLE não vale no FR nem no
- sampler ("A42" dá "ERR") e não tem volume. Na v67 o SAMPLER ENTRA NA VOLTA do AT e do LOOPER: "AnnP" toca e conta (o
+ sampler ("A42" dá "ERR") e não tem volume. Na v71 o disparo da página ganha a FORÇA: "D1P3200" (pisou) e "D1=3200" (o "D1"), com a leitura do pad (1 a 4095).
+ Na v67 o SAMPLER ENTRA NA VOLTA do AT e do LOOPER: "AnnP" toca e conta (o
  "Ann" continua o toque solto), "AnnH" avisa que o dedo segue no timbre (o hold: larga a volta ou grava a camada),
  "AC1"/"AC0" cala / traz de volta o sampler e "CP" para a volta. O pedal diz quem está na levada que o verde entendeu na
  linha "LPE=1100001" (os slots 1 a 4, os auxiliares do 3 e do 4 e o sampler), como está o sampler na "LPA=1 0" (na
@@ -86,7 +87,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v42.0_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v43.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2183,6 +2184,36 @@ html.desenhoNovo .instrSlot{font:500 13px/1.15 var(--fC)}
 @media (min-width:640px){.instrPalco{gap:12px 14px;padding:14px 12px 12px}.instrNome{font-size:13px}.instrSlot{font-size:10.5px}}
 .f5Linha{justify-content:space-between;align-items:center;font-size:13px}.f5Linha #atualizarPagina{flex:none;width:auto;min-width:52px;min-height:40px;padding:0 14px;font-size:13px;font-weight:700}
 html.desenhoNovo .f5Linha{font-size:14px}
+/* v43.0 — DISPARO COM DINÂMICA: as seis barras, do mesmo tamanho, nos lugares da seção Disparo. --cor: a do slot; --f: a força do último toque (0 a 1) */
+.dinAviso{margin:0 0 10px}
+.dinPalco{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"i2 i3 i4 i1" "i2 i5 i6 i1";align-items:start;gap:14px 9px;padding:14px 10px 12px;border-radius:12px;background:radial-gradient(120% 90% at 50% 0,#474251,#211e28)}
+.dinItem.c1,.dinItem.c2{align-self:center}
+.dinItem{display:flex;flex-direction:column;align-items:center;min-width:0;--cor:var(--slot1)}.dinItem.c2{--cor:var(--slot2)}.dinItem.c3,.dinItem.c5{--cor:var(--slot3)}.dinItem.c4,.dinItem.c6{--cor:var(--slot4)}
+.dinBarra{position:relative;display:block;width:100%;max-width:150px;height:165px;margin:0;padding:0;border:0;border-radius:14px;overflow:hidden;touch-action:none;color:#fff;background:#0c0a10;box-shadow:inset 0 6px 14px rgba(0,0,0,.65);-webkit-user-select:none;user-select:none}
+.dinBarra::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--cor);opacity:.6;pointer-events:none}.dinBarra.aux::after{border-style:dashed}
+.dinBarra>*{pointer-events:none}
+.dinFundo{position:absolute;inset:0;background:linear-gradient(0deg,transparent,var(--cor));opacity:.32}
+.dinRiscos{position:absolute;inset:7% 0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.2) 0 1px,transparent 1px 12.5%);-webkit-mask:linear-gradient(90deg,#000 0 9px,transparent 9px calc(100% - 9px),#000 calc(100% - 9px));mask:linear-gradient(90deg,#000 0 9px,transparent 9px calc(100% - 9px),#000 calc(100% - 9px))}
+.dinCheio{position:absolute;left:0;right:0;bottom:0;height:0;opacity:0;background:linear-gradient(0deg,rgba(0,0,0,.6),transparent) var(--cor);transition:opacity .55s ease-out}
+.dinCheio::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#fff;box-shadow:0 0 12px 2px var(--cor)}
+.dinBarra.bateu .dinCheio{opacity:1;transition:none}
+.dinUltimo,.dinCorte{position:absolute;left:0;right:0;height:2px;margin-bottom:-1px;background:#fff;opacity:0}.dinBarra.ja .dinUltimo{opacity:.55}
+.dinCorte{height:0;border-top:2px dashed #fff;background:none;opacity:.8}
+.dinNum{position:absolute;inset:0;display:grid;place-items:center;font:700 38px/1 var(--fC,system-ui,sans-serif);text-shadow:0 1px 6px rgba(0,0,0,.75)}
+.dinBarra svg{position:absolute;left:3%;width:94%;top:50%;transform:translateY(-50%);aspect-ratio:8/7;height:auto;transition:transform .18s cubic-bezier(.3,1.9,.5,1)}
+.dinBarra.bateu svg{transform:translateY(calc(-50% + var(--f,1)*5px)) scale(calc(1 - var(--f,1)*.12));transition:none}.dinBarra.balanca.bateu svg{transform:translateY(calc(-50% + var(--f,1)*3px)) rotate(calc(var(--f,1)*-8deg)) scale(calc(1 - var(--f,1)*.05))}
+.din.instrumentos .dinNum{display:none}.din:not(.instrumentos) .dinBarra svg{display:none}.din.instrumentos .dinBarra.para .dinNum{display:grid}.dinBarra.para .dinNum{color:#ff8a8a}
+.dinPonta{position:absolute;left:0;right:0;text-align:center;font:500 12px/1 var(--fC,system-ui,sans-serif);color:rgba(255,255,255,.6)}.dinPonta.a{top:9px}.dinPonta.b{bottom:9px}
+.dinBarra.entendeu{box-shadow:0 0 0 2px var(--limao),0 0 14px var(--limao)}.dinBarra.segurando{box-shadow:0 0 0 2px #fff,0 0 16px var(--cor)}
+.dinItem.fora{opacity:.35;filter:grayscale(1)}
+.dinNome{font-size:12px;font-weight:700;color:#fff;max-width:100%;text-align:center;line-height:1.15;margin-top:7px;overflow-wrap:anywhere}
+.dinSlot{font-size:9.5px;color:#b9b3c4;max-width:100%;text-align:center;line-height:1.2;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.dinSlot::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--cor)}
+.dinItem:has(.segurando) .dinSlot{color:#fff;font-weight:700}.dinItem:has(.segurando) .dinSlot::before{content:'SEGURANDO · ';display:inline;width:auto;height:auto;margin:0;border-radius:0;background:none}
+.dinItem.para .dinSlot{color:#ff8a8a}.dinItem:has(.entendeu) .dinSlot{color:var(--limao)}
+html.desenhoNovo .dinPalco{border-radius:20px}html.desenhoNovo .dinNome{font:700 16px/1.1 var(--fC)}html.desenhoNovo .dinSlot{font:500 13px/1.15 var(--fC)}
+@media (min-width:640px){.dinPalco{gap:14px}.dinBarra{height:200px}.dinNome{font-size:13px}.dinSlot{font-size:10.5px}}
+@media (prefers-reduced-motion:reduce){.dinBarra svg,.dinCheio{transition:none}.dinBarra.bateu svg,.dinBarra.balanca.bateu svg{transform:translateY(-50%)}}
 @media (prefers-reduced-motion:reduce){.instrBtn svg,.instrBtn::before{transition:none}.instrBtn.pisado svg,.instrBtn.balanca.pisado svg{transform:none}}
 </style>
 <script>
@@ -2288,6 +2319,16 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <p class="note fireNota">O 8888 larga o metrônomo (ou reseta, com ele tocando) no MN — e no FR, com firmware anterior à v45. No FR da v45 ele é o TAP/Start do slot 2, como o D2. No 00 e no 10, dispara o Pedal 2.</p>
 <p class="note fireNota">OS DISPAROS (página v29.4) ficam como na StompBox: o pedal 2 na ponta esquerda, o slot 3 e o auxiliar dele numa coluna, o slot 4 e o dele na outra, e o pedal 1 na ponta direita. O espaço em volta dos botões redondos rola a página.</p>
 <p class="note fireNota">O HOLD PELA PÁGINA (firmware v62): os botões de disparo (estes, os de baixo dos cartões e os auxiliares) funcionam como o pé no pedal — o som sai quando o dedo desce, e segurar faz o que o hold do pé faz: no MN e no FR, os taps e o último segurado largam (1 s segurado zera); no AT e no LOOPER, com o verde aceso, segurar o último toque larga a volta e grava a camada; um slot em MUTE segurado também larga. Passados os 300 ms o botão mostra SEGURANDO. Quem decide é o pedal, com as mesmas regras do pé. Com firmware anterior à v62, o toque dispara como antes, sem hold. Desde a página v29.1, no SB (onde o pé não tem hold) e na LARGADA do MN o toque manda uma mensagem só, o "Dn" de sempre, e o som sai quando o dedo desce em qualquer firmware; o sampler também toca na descida do dedo. Desde a v29.2 o Sampler é seco: ligado, a página mostra só os cartões, os favoritos e os timbres, sem rolar (desligar volta tudo).</p>
+</details></div>
+
+<!-- v43.0 — os mesmos seis disparos, com a força pela altura do toque (firmware v71.0). A seção Disparo, a de cima, continua igual -->
+<h2 data-rec="dinamica">Disparo com dinâmica</h2>
+<p class="note dinAviso" id="dinAviso" hidden></p>
+<section class="din" id="din"></section>
+<div class="ajudaBox"><details class="ajuda"><summary>como funciona</summary>
+<p class="note fireNota">A FORÇA PELA ALTURA (página v43.0, firmware v71.0): em cima sai forte, embaixo sai fraco. O som sai quando o dedo desce, e a barra acende até onde ele tocou. Arrastar não dispara de novo: cada toque é uma batida. O risco claro marca a última, pra repetir a mesma força. Pra rolar a página, passe o dedo nos nomes ou entre as barras.</p>
+<p class="note fireNota">É A RÉGUA DO PAD: o pé da barra é a batida mais fraca da calibração, e o alto é o volume cheio. O 1, o 2, o 3 e o auxiliar dele usam a da Pele; o 4 e o auxiliar dele, a do Aro. No TRI D a força escolhe o som, como no pad: abaixo do risco tracejado, abafado; acima, aberto.</p>
+<p class="note fireNota">O TÍTULO ANDA EM TRÊS TOQUES, como o da seção Disparo: as barras, os instrumentos com a barra atrás e fechada. O hold, o verde-limão e o ■ da volta são os de lá. No AT e no LOOPER, cada nota entra na volta com a força que você tocou. No MN, o 1 e o 2 não têm som, e a altura não muda nada. No FR, os taps de um ritmo soam com a força do próprio ritmo; a altura vale no RETO e no pedal que toca por cima.</p>
 </details></div>
 
 <h2 data-rec="simulacao">Simulação do Pedal</h2>
@@ -2851,7 +2892,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <div class="row f5Linha"><span>Atualizar a página</span><button class="btn" id="atualizarPagina" title="Atualizar a página" aria-label="Atualizar a página">F5</button></div>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1; v41.1: pequeno (até a v41.0, da largura toda) -->
-    <p class="note versaoNota">StompBox Remote v42.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v43.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -3867,6 +3908,10 @@ function pedalV61(){ try { return versaoPedal >= VERSAO_MIN_V61 - 1e-9; } catch(
 // v29.0 — o firmware v62: o HOLD pela página ("DnP" quando o dedo desce no disparo, "DnS" quando sobe)
 const VERSAO_MIN_V62 = 62;
 function pedalV62(){ try { return versaoPedal >= VERSAO_MIN_V62 - 1e-9; } catch(e){ return false; } }
+// v43.0 — o firmware v71: a FORÇA no disparo da página ("DnPffff" e "Dn=ffff", a leitura do pad, de 1 a 4095)
+const VERSAO_MIN_V71 = 71;
+function pedalV71(){ try { return versaoPedal >= VERSAO_MIN_V71 - 1e-9; } catch(e){ return false; } }
+const DISPARO_COM_FORCA = /^(D[1-6])(?:P\d*|[= ]\d+)$/;   // o "DnP", com ou sem a força, e o "Dn=ffff": pro visor e pro LED da simulada contam como o "Dn"
 const CONJ_PADRAO = { 39: [35, 37] };
 function tabelaConjuntos(){ try { if (catPedal && catPedal.conj && Object.keys(catPedal.conj).length && catPedal.n >= OFF_NUM) return catPedal.conj; } catch(e){} let v = null; try { v = versaoPedal; } catch(e){} return (v == null || pedalV60()) ? CONJ_PADRAO : {}; }   // sem a versão lida: a lista embutida (a da v60)
 // o conjunto i (0-based): [a identidade que vai pro slot 3, a do slot 4]; null = não é conjunto
@@ -4215,7 +4260,8 @@ function send(cmd, cru, quieto){   // v34.5 — quieto: não vai pro registro (o
     log('não enviado: ' + cmd + ' — "Z" com número precisa do firmware v42 (no antigo ele trocaria timbre)', 'er');
     return queue;
   }
-  visorComando(/^D[1-6]P$/.test(cmd) ? cmd.slice(0, 2) : cmd);   // v5.0 — LARGADA / PISAR e os avisos de volume, pro visor simulado (v29.0: o "DnP" conta como o "Dn")
+  visorComando(cmd.replace(DISPARO_COM_FORCA, '$1'));   // v43.0: + a força (ATÉ A v42.0: /^D[1-6]P$/.test(cmd) ? cmd.slice(0, 2) : cmd)
+    // v5.0 — LARGADA / PISAR e os avisos de volume, pro visor simulado (v29.0: o "DnP" conta como o "Dn")
   { const mps = /^PS\d{1,2}[\s=:]*\d{8}[\s:]+(.+)$/i.exec(String(cmd).trim()); if (mps) psNomeVisor = mps[1].trim().toUpperCase().slice(0, 10).trim(); }   // v27.0
   queue = queue.then(async () => {
     const fio = cru ? cmd : trocarNumerosDoComando(cmd, numVisor);   // v17.0 — a identidade vira o número do visor do pedal
@@ -4721,14 +4767,14 @@ function disparoSemHold(n){
   if (n === 3 && calib.pad) return true;   // v29.5 — com o pad, o pedal não segura o 3 (o pedal de zona é o chimbal)
   return false;
 }
-function disparoPisar(n, id, antigo){   // v29.1: + antigo (o "Dn" de sempre, onde não há hold)
+function disparoPisar(n, id, antigo, forca){   // v29.1: + antigo (o "Dn" de sempre, onde não há hold); v43.0: + a força (sem ela, tudo como antes)
   if (dedoNoDisparo[n]) disparoSoltar(n);
   const sem = !!antigo && disparoSemHold(n);
   const d = { id: id, t0: Date.now(), timer: null, segurando: false, sem: sem };
   dedoNoDisparo[n] = d;
   if (sem){ antigo(); marcarDisparos(); return; }   // v29.1: sem hold, sem o SEGURANDO e sem o "DnP"
   d.timer = setTimeout(() => { if (dedoNoDisparo[n] === d){ d.segurando = true; marcarDisparos(); } }, HOLD_PAGINA_MS);
-  send('D' + n + 'P');
+  send('D' + n + 'P' + (forca || ''));
   marcarDisparos();
 }
 function disparoSoltar(n){
@@ -4762,6 +4808,59 @@ function ligarDisparo(b, n, antigo){
   const d = dedoNoDisparo[n];
   b.classList.toggle('pisado', !!d); b.classList.toggle('segurando', !!(d && d.segurando));
   b.classList.toggle('entendeu', !b.classList.contains('para') && disparoEntendido(n));   // v34.0 — na levada que o pedal entendeu
+}
+
+/* ---------- v43.0 — O DISPARO COM DINÂMICA (firmware v71.0) ----------
+   Saulo: "Pensei em ter uma barra (...) Mais alto mais forte, mais baixo mais fraco." e "Seria uma nova seção. Disparo com dinâmica (...) o disparo sem dinâmica hoje tem que ficar como está."
+   A altura do toque na barra vira a leitura do pad, da batida mais fraca (o pé da barra) à mais forte (o alto) da calibração da zona; o pedal faz a conta do volume, a mesma da batida. O
+   resto é do disparo de sempre: o hold e o soltar são os do disparoPisar, e o nome, o texto, o que não vale e o ■ se leem da seção Disparo, depois de cada renderFire. */
+const DIN_FOLGA = .07;                 // em cima e embaixo: dá pra acertar o mínimo e o máximo
+const dinItens = {}; let dinPediuCalib = false;
+function dinRegua(n){   // [a mais fraca, a mais forte, o corte do TRI D] da zona do disparo n
+  const z = n === 4 || n === 6 ? 'A' : 'P', v = calib.val, N = v[z + 'N'] != null ? v[z + 'N'] : 500, X = v[z + 'X'] != null ? v[z + 'X'] : 3000;
+  return [N, Math.max(N + 1, X), z === 'A' && v.TA != null ? v.TA : v.TR != null ? v.TR : 2300];
+}
+const dinForca = (n, f) => { const [N, X] = dinRegua(n); return Math.max(1, Math.min(4095, Math.round(N + f * (X - N)))); };   // f: de 0 a 1
+const dinSemForca = n => modoPedal === '01' && n <= 2;   // no MN, o tap e a largada
+function dinBater(n, y, id){   // y: a altura do toque, de 0 (o pé da barra) a 1
+  const o = dinItens[n], f = Math.max(0, Math.min(1, (y - DIN_FOLGA) / (1 - 2 * DIN_FOLGA))), h = (Math.max(.02, Math.min(1, y)) * 100).toFixed(1) + '%', forca = dinSemForca(n) ? 0 : dinForca(n, f);
+  disparoPisar(n, id, forca ? () => send('D' + n + '=' + forca) : n <= 4 ? () => dispararSlot(n) : () => send('D' + n), forca);
+  o.cheio.style.height = h; o.ultimo.style.bottom = h; o.b.style.setProperty('--f', f.toFixed(2)); o.b.classList.add('bateu', 'ja'); o.id = id; o.t0 = Date.now();
+}
+function dinSoltar(id){ for (const n in dinItens){ const o = dinItens[n]; if (o.id !== id) continue; o.id = null; setTimeout(() => { if (o.id == null) o.b.classList.remove('bateu'); }, Math.max(0, 130 - (Date.now() - o.t0))); } }
+window.addEventListener('pointerup', e => dinSoltar(e.pointerId), true); window.addEventListener('pointercancel', e => dinSoltar(e.pointerId), true);
+window.addEventListener('blur', () => { for (const n in dinItens) if (dinItens[n].id != null) dinSoltar(dinItens[n].id); });
+function dinMontar(){
+  const palco = document.createElement('div'); palco.className = 'dinPalco';
+  [2, 3, 5, 4, 6, 1].forEach(n => {
+    const it = document.createElement('div'), b = document.createElement('button'), nome = document.createElement('span'), slot = document.createElement('span');
+    it.className = 'dinItem c' + n; it.style.gridArea = 'i' + n; b.type = 'button'; b.className = 'dinBarra' + (n > 4 ? ' aux' : ''); b.dataset.disparo = n;
+    b.innerHTML = '<span class="dinFundo"></span><span class="dinRiscos"></span><span class="dinCheio"></span><span class="dinUltimo"></span><span class="dinCorte" hidden></span><span class="dinNum"></span><svg viewBox="0 0 160 140" aria-hidden="true"></svg><span class="dinPonta a">forte</span><span class="dinPonta b">fraco</span>';
+    nome.className = 'dinNome'; slot.className = 'dinSlot'; it.append(b, nome, slot); palco.appendChild(it);
+    const q = s => b.querySelector(s); dinItens[n] = { it, b, nome, slot, cheio: q('.dinCheio'), ultimo: q('.dinUltimo'), corte: q('.dinCorte'), num: q('.dinNum'), svg: q('svg'), des: null, id: null, t0: 0 };
+    b.addEventListener('pointerdown', e => { if (b.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault(); const r = b.getBoundingClientRect(); dinBater(n, 1 - (e.clientY - r.top) / r.height, e.pointerId); });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat){ e.preventDefault(); dinBater(n, .75, 'tecla'); } });   // no teclado, uma batida firme
+    b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); soltarDedo('tecla'); dinSoltar('tecla'); } });
+  });
+  $('#din').appendChild(palco);
+}
+function renderDinamica(){
+  if (!dinItens[1]) dinMontar();
+  const poe = (el, t) => { if (el.textContent !== t) el.textContent = t; }, velho = !!rx && versaoPedal != null && !pedalV71(), av = $('#dinAviso');
+  av.hidden = !velho; if (velho) poe(av, 'A força no disparo precisa do firmware v71.0' + (versaoPedalTxt ? ', e o pedal está com o v' + versaoPedalTxt : '') + '. A seção Disparo continua funcionando.');
+  for (let n = 1; n <= 6; n++){
+    const o = dinItens[n], v = document.querySelector('#fire .fireBtn.d' + n), i = inBotoes[n]; if (!v || !i) continue; const para = v.classList.contains('para'), fora = v.disabled || velho;
+    poe(o.nome, i.nm.textContent); poe(o.slot, i.sl.textContent); poe(o.num, para ? '■' : n > 4 ? 'A' + (n - 2) : String(n));
+    if (o.des !== i.des){ o.des = i.des; o.svg.innerHTML = i.svg.innerHTML; o.b.classList.toggle('balanca', IN_BALANCA.includes(i.des)); }
+    o.b.disabled = fora; o.b.setAttribute('aria-label', (v.getAttribute('aria-label') || '') + (para || dinSemForca(n) ? '' : ', com a força pela altura do toque'));
+    o.it.classList.toggle('fora', fora); o.it.classList.toggle('para', para); o.b.classList.toggle('para', para); o.b.classList.toggle('entendeu', !para && disparoEntendido(n));
+    const d = n <= 4 && !para && !(n === 1 && oneVale() && one.slot !== 1) && !frRitmo() ? state.slots[n] : null, tri = !!d && d.n === ID_TRI_D + 1; o.corte.hidden = !tri;   // no TRI D, onde o abafado vira aberto
+    if (tri){ const [N, X, C] = dinRegua(n); o.corte.style.bottom = ((DIN_FOLGA + Math.max(0, Math.min(1, (C - N) / (X - N))) * (1 - 2 * DIN_FOLGA)) * 100).toFixed(1) + '%'; }
+  }
+  // a régua do pedal, uma vez por conexão: sem ela valem os números de fábrica
+  if (rx && !offline.ativo && pedalV71() && !dinPediuCalib){ dinPediuCalib = true; if (calib.val.PN == null) setTimeout(() => { if (rx && calib.val.PN == null) send('Z?'); }, 1500); }
+  if (!rx) dinPediuCalib = false;
 }
 
 /* v32.1 — O NOME GRANDE NOS CARTÕES. O CSS divide a largura do cartão pela largura do nome mais comprido dos quatro (--w, em
@@ -5914,6 +6013,7 @@ function renderFire(){
   l.onclick = () => send('8888');
   wrap.appendChild(l);
   renderInstr();   // v41.0
+  renderDinamica();   // v43.0
 }
 /* ---------- v41.0 — OS INSTRUMENTOS ----------
    Os seis disparos com o instrumento desenhado. (v42.0: na mesma seção dos botões, no segundo toque do título; ver disparoInstr.) Os botões redondos continuam sendo os que decidem: depois de cada renderFire, daqui se lê o nome, o texto do slot, o que não
@@ -6015,7 +6115,7 @@ function desenhoDoDisparo(n){
 }
 function inMontar(){
   const wrap = $('#instr'), palco = document.createElement('div');
-  wrap.innerHTML = IN_DESENHOS.svg; palco.className = 'instrPalco';
+  document.body.insertAdjacentHTML('beforeend', IN_DESENHOS.svg); palco.className = 'instrPalco';   // v43.0: no corpo da página (ATÉ A v42.0, dentro do #instr): dentro de uma seção escondida, as tintas não valem pra outra
   [3, 4, 5, 6, 2, 1].forEach(n => {
     const it = document.createElement('div'), b = document.createElement('button'), nm = document.createElement('span'), sl = document.createElement('span');
     it.className = 'instrItem c' + n; it.style.gridArea = 'i' + n;
@@ -6589,7 +6689,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v42.0';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v43.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -7946,7 +8046,7 @@ function oledTelaFR2(t, e){
     const rr = e.ritmos ? e.ritmos[i] : null;   // v23.0 — firmware v59: o ritmo é o escolhido ("RF"), não sai do timbre
     const ritmo = (rr != null ? RITMOS_FR[rr] : null) || ritmoDoTimbre(idx) || 'RETO', larg = ritmo.length * 6, xr = x0 + Math.trunc((METADE - larg) / 2);
     t.tam = 1; t.cursor(xr, 55); t.imprimir(ritmo);
-    if (e.frDono === i + 1) t.inverter(xr - 2, 54, larg + 3, 9);
+    if (e.frDono === i + 1){ const cx = e.moldura && xr - 2 < 1 && pedalV71() ? 1 : xr - 2; t.inverter(cx, 54, xr + larg + 1 - cx, 9); }   // v43.0 (firmware v71.0): o nome de 10 letras no lado 1 não apaga mais a moldura
   });
 }
 function oledTelaAT(t, e){                            // desenharTelaAuto()
@@ -8648,6 +8748,8 @@ function offLuz(p){
   p.luz = luz;
   return ['LUZ=' + luz];
 }
+// v43.0 — o forcaDoComando() do firmware v71.0: "D1P3200", "D1=3200" ou "D1 3200" -> a força (1 a 4095); 0 = não é um deles
+function offForca(c){ const m = /^D[1-6][P= ](\d{1,4})$/.exec(c), v = m ? +m[1] : 0; return v >= 1 && v <= 4095 ? v : 0; }
 // v18.0 — o comandoBleValido() do firmware v53.0: o comando tem a forma de algum comando do pedal?
 function offComandoValido(p, c){
   const EXATOS = ['PING', 'E?', 'VER?', 'K?', 'AUD?', 'TAPTEMPO', 'RST', 'C?', 'CL', 'CG', 'CP', 'AC0', 'AC1', 'CS', 'CX', 'CS?', 'C00', 'C01', 'C10', 'C11',   // v34.0: + CP, AC0 e AC1
@@ -8656,6 +8758,7 @@ function offComandoValido(p, c){
     'M+', 'M-', 'M?', 'V+', 'V-', 'V++', 'V--', 'V?', 'VS', 'VX', 'W?', 'WS', 'WX', 'W+', 'W-', 'WR0', 'WR1', 'WR?',
     'Z?', 'ZS', 'ZX', 'ZP', 'ZD0', 'ZD1', 'ZD?', 'ZM0', 'ZM1', 'RL?', 'RV?'];   // v35.0: + RL? e RV?
   if (EXATOS.includes(c) || /^PIN( |$)/.test(c)) return true;
+  if (offForca(c)) return true;   // v43.0 (firmware v71.0): o disparo com força
   if (c === 'AUDX' || c === 'LS?') return true;   // v19.0 (firmware v54.0)
   if (/^RF(\?|[12][+-])$/.test(c)) return true;   // v23.0 (firmware v59.0): o ritmo do FR
   if (/^RVM=/.test(c)) return true;               // v35.0 (firmware v68.0): quem confere os números é a resposta
@@ -8809,7 +8912,8 @@ function pedalFalsoRespondeId(p, bruto){
   // A mentira não mede taps nem tem looper: o hold mesmo (largar, gravar a camada, zerar) só o pedal faz.
   if (c0 === 'D' && /^D[1-6]S$/.test(c)) return [];
   if (c0 === 'D'){                                      // disparo: não responde (o visor e o LED já acompanham)
-    if (c1 >= '1' && c1 <= '6') simSom.disparo(p, +c1);   // v39.0
+    const forca = offForca(c); if (!forca && !/^D([1-6]P?)?$/.test(c)) return [];   // v43.0 — a força; e um D malformado ("D1P0", "D1X") não dispara, como no pedal: só o ERR
+    if (c1 >= '1' && c1 <= '6') simSom.disparo(p, +c1, forca);   // v39.0; v43.0: + a força
     if (c1 === '5' || c1 === '6') p.ultimoSlot = c1 === '5' ? 3 : 4;   // v29.5 — como o pedal: o "D5" é do slot 3, o "D6" do 4
     if (c1 >= '1' && c1 <= '4'){
       p.ultimoSlot = +c1;
@@ -9013,23 +9117,27 @@ const simSom = (() => {
     const p = offline.pedal, som = simTimbres.receitas[simTimbres.como[id] != null ? simTimbres.como[id] : id]; if (!som) return;   // v40.0: do timbres.json
     alvo = para; const f = v * (p.ajuste[id] || OFF_VOL[id] || 256) / (OFF_VOL[id] || 256); tocaReceita(som, t, f, PECAS);
   }
-  function timbre(id, onde, slot, t, para){   // o que está no slot: comum, mix, smart (um passo por toque), CONGA U ou TRI D
+  // v43.0 — a velocidadeDaBatida() do firmware v71.0: a leitura do pad -> o volume (0 a 1), pela régua da zona
+  const daForca = (p, forca, aro) => { const z = aro ? 'A' : 'P', N = p.calib[z + 'N'], X = Math.max(N + 1, p.calib[z + 'X']), V = p.calib[z + 'V']; return Math.min(256, V + Math.floor(Math.max(0, Math.min(X - N, forca - N)) * (256 - V) / (X - N))) / 256; };
+  function timbre(id, onde, slot, t, para, forca, aro){   // v43.0: + a força do disparo e se a régua é a do Aro   // o que está no slot: comum, mix, smart (um passo por toque), CONGA U ou TRI D
     if (id == null || id === OFF_MUTE || id === ID_MUFFLE) return;
     const cj = conjuntoDe(id), sm = SIM_SMART[id]; let ids = tabelaPecas()[id] || [id];
-    if (cj) ids = [slot === 4 ? cj[1] : cj[0]]; else if (id === ID_TRI_D) ids = [13];
+    const p = offline.pedal, v = !forca || id === ID_TRI_D ? 1 : daForca(p, forca, aro);   // v43.0
+    if (cj) ids = [slot === 4 ? cj[1] : cj[0]]; else if (id === ID_TRI_D) ids = [forca && forca < (aro ? p.calib.TA : p.calib.TR) ? 14 : 13];   // v43.0: no TRI D a força escolhe o abafado ou o aberto
     else if (sm){ let e = passo[onde]; if (!e || e.id !== id || (id === 34 && t - e.t > 1)) e = passo[onde] = { id: id, n: 0 }; ids = [sm[e.n % sm.length]]; e.n++; e.t = t; }   // o TRI SMART volta ao 1º passo depois de 1 s parado
-    ids.forEach(i => peca(i, .85, t, para));
+    ids.forEach(i => peca(i, .85 * v, t, para));
   }
   const doSlot = s => canal[s] || (canal[s] = ganho(1, saida));
   // o disparo ao vivo, ANTES de a simulada mudar de estado. No MN não sai timbre; no FR, o toque com TAP SOM ou POLI e, com o ritmo tocando, o pedal que não é o dono
-  function disparo(p, n){
+  function disparo(p, n, forca){   // v43.0: + a força
     if (offline.pedal !== p || p.modo === '01' || !acorda()) return; const t = c.currentTime + .003;
     if (p.modo === '11'){ const outro = tapTempos.length && p.tapT === tapTempos[0] && n !== p.tapDe;   // v39.1
-      if (n <= 2 && (p.frDono ? n !== p.frDono : !(p.bpm > 0) && (outro ? tapTempos.length < 3 : p.tapSom))) timbre(n === 2 ? p.metro2 : p.metro, 'f' + n, 0, t, saida); return; }
+      if (n <= 2 && (p.frDono ? n !== p.frDono : !(p.bpm > 0) && (outro ? tapTempos.length < 3 : p.tapSom))) timbre(n === 2 ? p.metro2 : p.metro, 'f' + n, 0, t, saida, p.frDono || !p.ritmoFR[n - 1] ? forca : 0); return; }   // v43.0: no tap de um ritmo, a força é a do ritmo
+ 
     let s = n, id;
     if (n > 4){ s = n - 2; const a = timbreDoAux(s); id = a == null || a === TIMBRE_MUTE_N ? null : a - 1; } else { if (n === 1 && oneVale()) s = one.slot; id = p.slots[s]; }
     if (id === ID_MUFFLE){ const viz = ((s - 1) ^ 1) + 1; if (canal[viz]){ canal[viz].gain.setTargetAtTime(0, c.currentTime, .013); canal[viz] = null; } return; }   // 1 e 2, 3 e 4: abafa em uns 40 ms
-    timbre(id, 's' + s, s, t, doSlot(s));
+    timbre(id, 's' + s, s, t, doSlot(s), forca, n === 4 || n === 6);   // v43.0: a régua é a do disparo (com o ONE no 4, o pedal 1 usa a da Pele)
   }
   function amostra(p, id){ if (offline.pedal === p && acorda()) timbre(id, 'a', 0, c.currentTime + .003, saida); }   // o Sampler
   function click(t){ let para = saida; if (offline.pedal.rota === 2 && c.createStereoPanner){ para = c.createStereoPanner(); para.pan.value = -1; para.connect(alvo); alvo = para; } sino(t, .5, [hi ? 1600 : 1000], .03, 'square'); hi = false; }   // o primeiro é o click Hi; CLICK L sai só na esquerda
@@ -9077,7 +9185,7 @@ $('#simSomBtn').onclick = simSom.alterna;
    Depois, a tela do pedal pronto, ainda sem o Bluetooth, e a página conecta:
    BLUETOOTH CONECTADO e o resto como na v6.1. As contas são em float, como
    no ESP32 (Math.fround), pra barra e o LED virarem no mesmo quadro. */
-const OFF_FIRMWARE = 'v70.1';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
+const OFF_FIRMWARE = 'v71.0';                         // a versão que a StompBox de mentira imita (aparece no splash) · v27.0: a v60.0
 const BOAS_VINDAS_MS = 3000, BOAS_VINDAS_FPS_MS = 50;  // BOAS_VINDAS_DURACAO_MS e BOAS_VINDAS_FPS_MS do firmware
 const OFF_CONECTA_MS = 800;                           // do pedal pronto até a página conectar
 // ABERTURA do firmware, por pino: {LED_PIN, LED2_PIN, LED3_PIN} — na montagem do Saulo, {azul, vermelho, verde}
@@ -9255,7 +9363,7 @@ function ligarOffline(){
                        masterDb: state.masterDb, boot: state.boot, modoPedal, modoExtra, ultimoNivelGeral,
                        presetsLista: JSON.parse(JSON.stringify(presetsLista)), ritmos: RITMOS_FR.slice(), ritmoFR: [ritmoFR[1], ritmoFR[2]],   // v39.1: + os ritmos
                        one: { conhecido: one.conhecido, ativo: one.ativo, slot: one.slot } };   // v8.0 / v16.0
-  if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v70.1 (42 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
+  if (simuladaComCatalogoEmbutido()) log('— a simulada imita o firmware v71.0 (42 timbres): o catálogo salvo era de um firmware mais velho —');   // v27.1
   offline.pedal = pedalFalsoNovo();
   offline.ativo = true; offline.fase = 'splash'; offline.t0 = performance.now();
   simSom.acorda();   // v39.0 — dentro do toque de ligar
@@ -9347,6 +9455,12 @@ function aplicarDisparoInstr(h, fechado){
   h.classList.toggle('compacto', !fechado && !disparoInstr); h.classList.toggle('completo', !fechado && disparoInstr);
   h.title = fechado ? 'Tocar abre os botões' : disparoInstr ? 'Tocar fecha' : 'Tocar mostra os instrumentos';
 }
+// v43.0 — a Disparo com dinâmica anda igual: as barras -> os instrumentos com a barra atrás -> fechada (sb_dinamicaInstr, por aba, no backup)
+let dinamicaInstr = false; try { dinamicaInstr = localStorage.getItem('sb_dinamicaInstr') === '1'; } catch(e){}
+function aplicarDinamicaInstr(h, fechado){
+  $('#din').classList.toggle('instrumentos', dinamicaInstr); h.classList.toggle('compacto', !fechado && !dinamicaInstr); h.classList.toggle('completo', !fechado && dinamicaInstr);
+  h.title = fechado ? 'Tocar abre as barras' : dinamicaInstr ? 'Tocar fecha' : 'Tocar mostra os instrumentos';
+}
 const CHAVE_RECOLHIDOS = 'sb_recolhidos';
 let recolhidos = [];
 try { recolhidos = JSON.parse(localStorage.getItem(CHAVE_RECOLHIDOS) || '[]') || []; } catch(e){ recolhidos = []; }
@@ -9381,17 +9495,18 @@ try { timbresOpcoes = localStorage.getItem(CHAVE_TIMBRES_OPCOES) === '1'; } catc
 /* v38.2 — TODA ABA MUDADA POR ELE TEM O RECOLHIDO DELA, como a Pessoal: a mesma seção pode estar em várias. As abas de fábrica continuam com a lista de sempre ('geral').
    (ATÉ A v38.1 eram duas: a de sempre e a da Pessoal.) */
 let recNome = 'geral'; const recs = {};   // recs: as listas que esperam; a da aba aberta está em recolhidos, timbresOpcoes e recolhidosMN
-const recChaves = n => n === 'geral' ? [CHAVE_RECOLHIDOS, CHAVE_TIMBRES_OPCOES, 'sb_disparoInstr'] : n === 'pessoal' ? ['sb_recolhidosPessoal', 'sb_timbresOpcoesPessoal', 'sb_disparoInstrPessoal'] : ['sb_recolhidos_' + n, 'sb_timbresOpcoes_' + n, 'sb_disparoInstr_' + n];   // v42.0: + o disparoInstr (o di dos recs)
-function gravarRec(n, r){ const [a, b, c] = recChaves(n); try { localStorage.setItem(a, JSON.stringify(r.rec)); localStorage.setItem(b, r.op ? '1' : '0'); localStorage.setItem(c, r.di ? '1' : '0'); } catch(_){} }
+const recChaves = n => n === 'geral' ? [CHAVE_RECOLHIDOS, CHAVE_TIMBRES_OPCOES, 'sb_disparoInstr', 'sb_dinamicaInstr'] : n === 'pessoal' ? ['sb_recolhidosPessoal', 'sb_timbresOpcoesPessoal', 'sb_disparoInstrPessoal', 'sb_dinamicaInstrPessoal'] : ['sb_recolhidos_' + n, 'sb_timbresOpcoes_' + n, 'sb_disparoInstr_' + n, 'sb_dinamicaInstr_' + n];   // v43.0: + o dinamicaInstr (o dn dos recs)
+    // v42.0: + o disparoInstr (o di dos recs)
+function gravarRec(n, r){ const [a, b, c, e] = recChaves(n); try { localStorage.setItem(a, JSON.stringify(r.rec)); localStorage.setItem(b, r.op ? '1' : '0'); localStorage.setItem(c, r.di ? '1' : '0'); localStorage.setItem(e, r.dn ? '1' : '0'); } catch(_){} }
 function lerRec(n){   // a primeira vez de uma aba começa igual a como ela estava
-  if (recs[n]) return recs[n]; const g = recNome === 'geral' ? { rec: recolhidos, op: timbresOpcoes, di: disparoInstr } : recs.geral || { rec: recolhidos, op: timbresOpcoes, di: disparoInstr }, r = { rec: g.rec.slice(), op: g.op, di: g.di, mn: recolhidosMN ? new Map(RECOLHE_NO_MN.map(k => [k, true])) : null }, [a, b, c] = recChaves(n);
-  try { const l = JSON.parse(localStorage.getItem(a) || 'null'), o = localStorage.getItem(b), i = localStorage.getItem(c); if (Array.isArray(l)) r.rec = l; if (o != null) r.op = o === '1'; if (i != null) r.di = i === '1'; if (!Array.isArray(l) || o == null || i == null) gravarRec(n, r); } catch(_){}
+  if (recs[n]) return recs[n]; const g = recNome === 'geral' ? { rec: recolhidos, op: timbresOpcoes, di: disparoInstr, dn: dinamicaInstr } : recs.geral || { rec: recolhidos, op: timbresOpcoes, di: disparoInstr, dn: dinamicaInstr }, r = { rec: g.rec.slice(), op: g.op, di: g.di, dn: g.dn, mn: recolhidosMN ? new Map(RECOLHE_NO_MN.map(k => [k, true])) : null }, [a, b, c, e] = recChaves(n);
+  try { const l = JSON.parse(localStorage.getItem(a) || 'null'), o = localStorage.getItem(b), i = localStorage.getItem(c), dn = localStorage.getItem(e); if (Array.isArray(l)) r.rec = l; if (o != null) r.op = o === '1'; if (i != null) r.di = i === '1'; if (dn != null) r.dn = dn === '1'; if (!Array.isArray(l) || o == null || i == null || dn == null) gravarRec(n, r); } catch(_){}
   return recs[n] = r;
 }
-function guardarRecolhidos(){ gravarRec(recNome, { rec: recolhidos, op: timbresOpcoes, di: disparoInstr }); }
+function guardarRecolhidos(){ gravarRec(recNome, { rec: recolhidos, op: timbresOpcoes, di: disparoInstr, dn: dinamicaInstr }); }
 function trocarRecolhidos(n){
   if (n === recNome) return; const r = lerRec(n);
-  recs[recNome] = { rec: recolhidos, op: timbresOpcoes, di: disparoInstr, mn: recolhidosMN }; recolhidos = r.rec; timbresOpcoes = r.op; disparoInstr = r.di; recolhidosMN = r.mn; recNome = n; delete recs[n];
+  recs[recNome] = { rec: recolhidos, op: timbresOpcoes, di: disparoInstr, dn: dinamicaInstr, mn: recolhidosMN }; recolhidos = r.rec; timbresOpcoes = r.op; disparoInstr = r.di; dinamicaInstr = r.dn; recolhidosMN = r.mn; recNome = n; delete recs[n];
   document.querySelectorAll('h2[data-rec]').forEach(aplicarRecolhido);
 }
 function esquecerRec(n){ if (recNome === n) trocarRecolhidos('geral'); delete recs[n]; try { recChaves(n).forEach(k => localStorage.removeItem(k)); } catch(_){} }   // a aba voltou a ser a de fábrica
@@ -9423,6 +9538,7 @@ function aplicarRecolhido(h){
   if (k === 'simulacao' && !fechado) agendarVisor();   // v5.0 — abriu: pinta o visor
   if (k === 'timbres') aplicarOpcoesTimbres(h, fechado);   // v26.1 — só a grade, ou tudo
   if (k === 'disparo') aplicarDisparoInstr(h, fechado);   // v42.0 — os botões, ou os instrumentos
+  if (k === 'dinamica') aplicarDinamicaInstr(h, fechado);   // v43.0
 }
 document.querySelectorAll('h2[data-rec]').forEach(h => {
   const seta = document.createElement('span');
@@ -9446,8 +9562,9 @@ document.querySelectorAll('h2[data-rec]').forEach(h => {
       aplicarRecolhido(h);
       return;
     }
-    if (k === 'disparo'){   // v42.0 — três toques: fechada -> os botões -> os instrumentos -> fechada
-      const fechado = h.classList.contains('fechado'), fechar = !fechado && disparoInstr; disparoInstr = !fechado && !disparoInstr;
+    if (k === 'disparo' || k === 'dinamica'){   // v42.0 — três toques: fechada -> os botões -> os instrumentos -> fechada; v43.0: + a dinâmica (as barras no lugar dos botões)
+      const fechado = h.classList.contains('fechado'), dn = k === 'dinamica', fechar = !fechado && (dn ? dinamicaInstr : disparoInstr);
+      if (dn) dinamicaInstr = !fechado && !dinamicaInstr; else disparoInstr = !fechado && !disparoInstr;
       if (fechado || fechar) recolhidos = recolhidos.filter(x => x !== k).concat(fechar ? [k] : []);
       guardarRecolhidos(); aplicarRecolhido(h); return;
     }
@@ -10380,7 +10497,7 @@ rgRenderLista();
 const CHAVE_ORDEM_SECOES = 'sb_ordemSecoes';
 const NOMES_SECOES = { painel: 'Painel', favoritos: 'Favoritos', timbres: 'Timbres', presets: 'Presets',
   simulacao: 'Simulação do Pedal', modo: 'Modo da StompBox', ritmos: 'Gravação de ritmos', volumegeral: 'Volume geral', andamento: 'Andamento',
-  disparo: 'Disparo', volumetimbre: 'Volume por timbre', console: 'Console e ajustes', cena: 'Cena', calibracao: 'Calibração do pad', pinos: 'Mapa de pinos' };
+  disparo: 'Disparo', dinamica: 'Disparo com dinâmica', volumetimbre: 'Volume por timbre', console: 'Console e ajustes', cena: 'Cena', calibracao: 'Calibração do pad', pinos: 'Mapa de pinos' };
 function chavesDasSecoesNoDOM(){
   const ks = [];
   for (const el of document.body.children){
@@ -10467,7 +10584,7 @@ const CHAVE_ABA = 'sb_aba', CHAVE_PAGINA_UNICA = 'sb_paginaUnica';
 const CHAVE_PESSOAL = 'sb_pessoal';   // v32.2
 const secoesValidas = l => (Array.isArray(l) ? l : []).filter((k, i, a) => ORDEM_PADRAO_SECOES.includes(k) && a.indexOf(k) === i);
 const ABAS = { pessoal: secoesValidas(lerJSON(CHAVE_PESSOAL, [])),
-               tocar: ['painel', 'favoritos', 'disparo', 'simulacao'], timbres: ['timbres', 'presets'], ritmo: ['modo', 'andamento', 'ritmos'],
+               tocar: ['painel', 'favoritos', 'disparo', 'dinamica', 'simulacao'], timbres: ['timbres', 'presets'], ritmo: ['modo', 'andamento', 'ritmos'],
                volume: ['volumegeral', 'volumetimbre'], ajustes: ['pinos', 'cena', 'calibracao', 'console'] };
 let abaAtual = 'tocar', paginaUnica = PAGINA_UNICA_PADRAO;
 /* v38.2 — TODAS AS ABAS SÃO PERSONALIZÁVEIS. Saulo: "Vamos deixar todas as abas personalizaveis. Pode manter hoje como está." O ABAS continua sendo o de fábrica; a aba em que ele
@@ -10479,7 +10596,7 @@ const CHAVE_ABAS = 'sb_abas', minhasAbas = {};
    v42.0 ela virou parte da Disparo). Agora a página guarda quais seções este aparelho já viu (sb_secoesVistas, no backup); numa versão que traga uma nova, ela entra UMA vez na aba de
    fábrica dela, embaixo da vizinha. Se ele tirar, não volta. A que ele já pôs em alguma aba, ou ocultou, fica como está. */
 const CHAVE_VISTAS = 'sb_secoesVistas';
-{ const g = lerJSON(CHAVE_VISTAS, null), vistas = Array.isArray(g) ? g : ORDEM_PADRAO_SECOES, novas = ORDEM_PADRAO_SECOES.filter(k => !vistas.includes(k)); let mudou = false;
+{ const g = lerJSON(CHAVE_VISTAS, null), vistas = Array.isArray(g) ? g : ORDEM_PADRAO_SECOES.filter(k => k !== 'dinamica'), novas = ORDEM_PADRAO_SECOES.filter(k => !vistas.includes(k)); let mudou = false;
   novas.forEach(k => {
     if (secoesOcultas.includes(k) || ABAS.pessoal.includes(k) || Object.values(minhasAbas).some(l => l.includes(k))) return;
     const a = Object.keys(minhasAbas).find(x => ABAS[x].includes(k)); if (!a) return;   // a aba dela não foi mudada: já aparece
@@ -11516,7 +11633,7 @@ function linhaDaCalib(line){
   let m;
   if ((m = line.match(/^Z([A-Z]{2})=(\d+)\s+(\d+)\s+([CGM])$/))){
     calib.val[m[1]] = +m[2]; calib.padrao[m[1]] = +m[3]; calib.estado[m[1]] = m[4];
-    renderCalib(); return true;
+    renderCalib(); if (dinItens[1]) renderDinamica(); return true;   // v43.0: + a régua das barras
   }
   if ((m = line.match(/^ZPAD=([01])$/))){
     clearTimeout(padToggleTimer); padToggleTimer = null;
