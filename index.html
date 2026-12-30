@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
  ============================================================
- STOMPBOX REMOTE — v44.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
+ STOMPBOX REMOTE — v45.0 "Mixing Station + Repertório + Swing + Cena + Cena no Pedal + Sampler + Modo offline + Backup + ONE PEDAL + PAD ON/OFF + Calibração do pad + Looper + Ordem do pedal + PIN + Painel + Congas + Gravação de Ritmos"
  ============================================================
  Página de controle BLE da StompBox pelo navegador (Web Bluetooth,
  Nordic UART). Roda no Chrome do Android via GitHub Pages; instalável
@@ -87,7 +87,7 @@
  ------------------------------------------------------------
  Desde a v19.0 o changelog não fica mais dentro da página (pedido do Saulo, 08/12/2026: "Na
  página realmente merece a gente separar o código e o changelog."). O de cada versão vai num
- arquivo próprio, junto da página (StompBox_Remote_v44.0_CHANGELOG.md, o desta), e o de todas
+ arquivo próprio, junto da página (StompBox_Remote_v45.0_CHANGELOG.md, o desta), e o de todas
  as versões, da v1.0 em diante, fica no mestre CHANGELOG_PAGINA_ATUAL.md. A v18.0 é a última
  página com o changelog inteiro aqui dentro.
 
@@ -2215,6 +2215,9 @@ html.desenhoNovo .dinPalco{border-radius:20px}html.desenhoNovo .dinNome{font:700
 @media (min-width:640px){.dinPalco{gap:14px}.dinBarra{height:200px}.dinNome{font-size:13px}.dinSlot{font-size:10.5px}}
 @media (prefers-reduced-motion:reduce){.dinBarra svg,.dinCheio{transition:none}.dinBarra.bateu svg,.dinBarra.balanca.bateu svg{transform:translateY(-50%)}}
 @media (prefers-reduced-motion:reduce){.instrBtn svg,.instrBtn::before{transition:none}.instrBtn.pisado svg,.instrBtn.balanca.pisado svg{transform:none}}
+/* v45.0 — a frase do topo, inteira, por cima da página: tocar nela abre, tocar em qualquer lugar fecha */
+.bar{position:relative}#status{cursor:pointer}
+.statusTodo{position:absolute;left:0;right:0;top:100%;z-index:60;padding:12px 14px;border-radius:12px;font:500 16px/1.35 system-ui,sans-serif;color:#fff;background:#2b2734;border:1px solid #6a6378;box-shadow:0 10px 26px rgba(0,0,0,.55);overflow-wrap:anywhere;cursor:pointer}
 </style>
 <script>
 /* v4.3 — tema antes de pintar ("escuro" é o padrão).
@@ -2241,10 +2244,11 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <div class="topStack">
   <header class="bar">
     <span class="dot" id="dot"></span>
-    <span id="status">Desconectado</span>
+    <span id="status" role="button" tabindex="0" aria-expanded="false" aria-controls="statusTodo" title="Tocar mostra a frase inteira">Desconectado</span>
     <button class="temaBtn" id="btnTema" aria-label="Alternar modo claro e escuro" title="Modo claro / escuro">◐</button>
     <span class="sbar" id="sbar"><span class="chip mono" id="sbModo">--</span><span class="chip mono" id="sbOne" hidden>ONE</span><span class="chip mono" id="sbVol" role="button" tabindex="0" title="Volume geral" aria-label="Volume geral: tocar abre o fader">V--</span><span class="chip mono bt" id="sbBt" hidden>BT</span><span class="chip mono off" id="sbOff" hidden>OFFLINE</span></span>
     <button class="btn primary" id="btnConn">Conectar</button>
+    <div class="statusTodo" id="statusTodo" role="status" hidden></div>   <!-- v45.0 -->
   </header>
   <section class="slots" id="slots"></section>
   <section class="slotFire" id="slotFire"></section>
@@ -2892,7 +2896,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
     <label class="opcaoLinha"><input type="checkbox" id="optSemInstr"> Ocultar as instruções da página</label>
     <button class="btn" id="secoesAbrir" style="width:100%">Seções: a ordem e as ocultas</button>
     <div class="row f5Linha"><span>Atualizar a página</span><button class="btn" id="atualizarPagina" title="Atualizar a página" aria-label="Atualizar a página">F5</button></div>   <!-- v32.2: o que o puxar pra baixo fazia até a v31.1; v41.1: pequeno (até a v41.0, da largura toda) -->
-    <p class="note versaoNota">StompBox Remote v44.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
+    <p class="note versaoNota">StompBox Remote v45.0 · Mixing Station UI v2 · protocolo v29.0 (+ BOOT= v32, E? v33, MUTE e Vnn v34, Ann v36, S± v39.1, T do botão v40, ONE v41, VER? K? e Z v42, CL T6 e ZP v45, CS e CX v48, ZD e W v49, LPR v50, P?/PS/PD/PX v51, WR v51.2, KO e os números do visor v52, PIN, ERR, FLASH=ESPERA e AUDT/AUDA/AUDR v53; AUDX, LS, AUDU e AUDP v54 e v56; o traço do ritmo no visor v57; RF, KX e o volume do mix e do smart pelas peças v59; as congas, o CONGA U e o KJ v60; o CONGA U no slot e o D5/D6 (os auxiliares) v61; a volta do outro slot ao sair do CONGA U v61.1; o colchete do link no visor v61.2; o hold pelos disparos, D1P a D6S, v62; os toques rápidos da página, v62.1; calar um slot da volta e o LPM, v63; o auxiliar pela tabela e o triângulo numa voz só, v63.1; o slot calado livre, regravando a camada, v63.2; trocar o timbre de um slot da volta, tocando, v64; a cena que acompanha as gravações, com as linhas CENA=, e o TA, o triângulo no Aro, v65.1; o TRI D e o MUFFLE, v66; o sampler na volta, o que o pedal entendeu e a luz, v67; a RAM no AUD?, v67.1; 5 camadas, v67.2; os buracos no som, v67.3; os seus ritmos no FR e a volta do LOOPER, com o RL, o RV e o RVM, v68; o 1 no lugar depois do RETO e do MN, v68.1; um ritmo daqui tocando no FR e no LOOPER, com o RP, v69.0; só no LOOPER, v69.1; o TAP POLI, v70)</p>
   </div>
 </section>
 
@@ -2901,6 +2905,7 @@ try { aplicarTema((localStorage.getItem("sb_tema") || "escuro") === "escuro"); }
 <p class="abaVazia" id="abaVazia" hidden>Esta aba está vazia. Toque em "Mudar as seções desta aba", aqui em cima.</p>   <!-- v32.0 -->
 <p class="secoesAviso" id="secoesAviso" hidden><span id="secoesAvisoTxt"></span><button type="button" id="secoesAvisoBtn">mostrar ou organizar</button></p>   <!-- v26.0 -->
 <div class="opcaoLinha fimPagina desenhoLinha"><span id="desenhoRot">Desenho da página</span><span class="desenhoBtns" id="desenhoBtns" role="radiogroup" aria-labelledby="desenhoRot"><button type="button" role="radio" data-desenho="classico" aria-checked="true">Clássico</button><button type="button" role="radio" data-desenho="novo" aria-checked="false">Novo</button></span></div>   <!-- v32.1 -->
+<label class="opcaoLinha fimPagina"><input type="checkbox" id="optConectaDireto"> Conectar direto na StompBox, sem a tela de escolher (quando o navegador lembra dela)</label>   <!-- v45.0 -->
 <label class="opcaoLinha fimPagina"><input type="checkbox" id="optSlotTimbres"> Tocar num slot, lá em cima, abre a aba Timbres</label>   <!-- v44.0 -->
 <label class="opcaoLinha fimPagina"><input type="checkbox" id="optSemTitulos"> Ocultar os títulos das seções (as fechadas somem; e a ordem e as colunas dos Timbres, e o botão de mudar as seções da aba)</label>   <!-- v26.1 -->
 <label class="opcaoLinha fimPagina"><input type="checkbox" id="optUmaPagina"> Tudo numa página só, sem as abas (como até a v31.1)</label>   <!-- v32.0 -->
@@ -3429,6 +3434,9 @@ function pedirPin(txt){
 }
 let devComOuvinte = null;    // v3.14 — em qual dispositivo o gattserverdisconnected já está preso
 let reconectando = false;    // v3.14 — trava: um laço de reconexão de cada vez
+// v45.0 — a StompBox que o navegador já lembrava ao abrir a página (getDevices), até a primeira conexão dela; e o que para a procura
+let devLembrado = null, pararProcura = null;
+const PROCURA_MS = 12000;
 let abrindo = null;          // v3.14 — openGatt em andamento (pedidos juntos viram um só)
 let TIMBRES = [];
 let PRESETS = {};   // { 3:'SAMBA', ... } — digitados ou aprendidos pela TX
@@ -3839,6 +3847,13 @@ function pintarStatus(txt, kind){
   const e = $('#statusEco'); if (e) e.textContent = txt;
   const de = $('#dotEco'); if (de) de.className = 'dot' + (kind ? ' ' + kind : '');
 }
+/* v45.0 — A FRASE INTEIRA. Saulo: "Podia ter uma forma de eu clicar e aí aparecer a frase toda." Fica a frase que estava lá na hora do toque, mesmo que o topo já tenha passado pra outra */
+{
+  const st = $('#status'), todo = $('#statusTodo');
+  const abre = sim => { if (sim) todo.textContent = st.textContent; todo.hidden = !sim; st.setAttribute('aria-expanded', sim ? 'true' : 'false'); };
+  document.addEventListener('click', e => abre(todo.hidden && st.contains(e.target)), true);
+  st.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); abre(todo.hidden); } else if (e.key === 'Escape') abre(false); });
+}
 // v3.19 — barra de status: modo, volume geral e BT
 const MODOS = { '00': ['SB', 'StompBox'], '01': ['MN', 'Metrônomo'], '10': ['AT', 'Automático'], '11': ['FR', 'Free Run'] };   // v3.20.2: MN = 01, FR = 11
 let modoPedal = null, modoPedido = null, modoTimer = null;
@@ -4081,9 +4096,27 @@ function cancelarConexao(){
   wantConnected = false; cancelouConexao = true;
   clearTimeout(timerReconexao); timerReconexao = null; reconectando = false;
   try { if (dev) dev.gatt.disconnect(); } catch(e){}   // com a tentativa no ar, é isto que a aborta
+  if (pararProcura) pararProcura();   // v45.0
   if (offline.ativo) offStatus(); else setStatus('Desconectado');
   log('— conexão cancelada —');
   pintarBtnConn();
+}
+// v45.0 — a caixinha de Ajustes. Saulo: "Tem como colocar nas configuração lá conectar automaticamente para mudar para o normal". Marcada (de fábrica): o Conectar vai direto na StompBox
+// que o navegador lembra. Desmarcada: abre a tela de escolher, como sempre foi
+const CHAVE_CONECTA_DIRETO = 'sb_conectaDireto'; let conectaDireto = true;
+try { conectaDireto = localStorage.getItem(CHAVE_CONECTA_DIRETO) !== '0'; } catch(e){}
+$('#optConectaDireto').checked = conectaDireto;
+$('#optConectaDireto').onchange = e => {
+  conectaDireto = e.target.checked; try { localStorage.setItem(CHAVE_CONECTA_DIRETO, conectaDireto ? '1' : '0'); } catch(_){}
+  if (conectaDireto) lembrarStompBox();
+  else if (dev && dev === devLembrado && !wantConnected){ dev = devLembrado = null; if (!offline.ativo) setStatus('Desconectado'); }
+};
+function lembrarStompBox(){   // a StompBox que o navegador já autorizou, se ele guarda isso
+  if (!conectaDireto || dev || !navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+  navigator.bluetooth.getDevices().then(ds => {
+    const d = ds.find(x => x.name && x.name.startsWith('StompBox'));
+    if (d && !dev && conectaDireto){ dev = devLembrado = d; if (!offline.ativo) setStatus('StompBox já autorizada — toque em Conectar'); }
+  }).catch(()=>{});
 }
 async function connect(){
   if (!navigator.bluetooth){
@@ -4102,9 +4135,20 @@ async function connect(){
     if (cancelouConexao && abrindo) await Promise.race([abrindo.catch(() => {}), new Promise(ok => setTimeout(ok, 3000))]);
     cancelouConexao = false;
     wantConnected = true; retries = 0;
-    await openGatt();
+    try { await openGatt(); }
+    catch(err){   // v45.0 — este navegador lembra, mas não sabe procurar: a tela de escolher, no mesmo toque
+      if (!(err && err.semProcura) || !wantConnected) throw err;
+      log('não deu para procurar a StompBox sozinha (' + (err.message || err) + '): escolha na lista', 'er');
+      dev = null; setStatus('Escolha a StompBox na lista…', 'busy');
+      dev = await navigator.bluetooth.requestDevice({ filters:[{namePrefix:'StompBox'}], optionalServices:[SVC] });
+      await openGatt();
+    }
   }catch(err){
-    if (err && err.name === 'NotFoundError') setStatus('Nenhum dispositivo escolhido');
+    if (err && err.naoAchou && wantConnected){   // v45.0
+      wantConnected = false; dev = null; pintarBtnConn();
+      setStatus('Não achei a StompBox. Veja se ela está ligada — Conectar abre a lista', 'err'); log('a StompBox lembrada não apareceu no ar', 'er');
+    }
+    else if (err && (err.name === 'NotFoundError' || err.name === 'SecurityError') && !dev){ wantConnected = false; if (devLembrado) dev = devLembrado; setStatus(err.name === 'NotFoundError' ? 'Nenhum dispositivo escolhido' : 'Toque em Conectar de novo e escolha a StompBox'); if (err.name === 'SecurityError'){ dev = null; devLembrado = null; } }   // v45.0: na próxima, tenta a lembrada de novo
     else if (!wantConnected && !offline.ativo) setStatus('Desconectado');   // v31.1 — foi cancelada
     else { setStatus('Falhou: ' + (err.message||err), 'err'); log('ERRO ' + (err.message||err), 'er'); }
     if (offline.ativo) setTimeout(offStatus, 2500);   // v6.1 — não conectou: segue no offline (v6.2: na fase em que estiver)
@@ -4119,10 +4163,37 @@ function openGatt(){
   return abrindo;
 }
 
+/* v45.0 — PROCURA NO AR A STOMPBOX QUE O NAVEGADOR JÁ LEMBRA. Saulo: "Eu quero que seja ao apertar o conectar. Mas sem precisar abrir aquela tela e selecionar a stompbox."
+   Volta quando ela aparece; se não aparecer em 12 s (desligada, longe ou com outro aparelho), o erro diz naoAchou, e o próximo toque em Conectar abre a tela de escolher. */
+async function procurarLembrada(){
+  const d = dev, naoAchou = txt => Object.assign(new Error(txt), { naoAchou: true });
+  if (!d.watchAdvertisements) throw Object.assign(naoAchou('o navegador não procura'), { semProcura: true });
+  setStatus('Procurando a StompBox…', 'busy');
+  const ac = new AbortController(); let relogio = null, ouviu = null;
+  try {
+    await new Promise((ok, erro) => {
+      ouviu = () => ok(); pararProcura = () => erro(new Error('conexão cancelada'));
+      relogio = setTimeout(() => erro(naoAchou('não apareceu')), PROCURA_MS);
+      d.addEventListener('advertisementreceived', ouviu);
+      d.watchAdvertisements({ signal: ac.signal }).catch(e => erro(Object.assign(naoAchou(e.message || String(e)), { semProcura: true })));
+    });
+  } finally { clearTimeout(relogio); pararProcura = null; d.removeEventListener('advertisementreceived', ouviu); ac.abort(); }
+}
+
 async function abrirGatt(){
   setStatus('Conectando…', 'busy');
   const cancelada = () => { if (!wantConnected){ try { dev.gatt.disconnect(); } catch(e){} throw new Error('conexão cancelada'); } };   // v31.1
-  const server = await dev.gatt.connect();
+  let server;
+  try { server = await dev.gatt.connect(); }
+  catch(err){   // v45.0 — a lembrada: depois de reabrir a página, o Chrome não a conecta sem antes ouvi-la no ar ("Bluetooth Device is no longer in range")
+    cancelada();
+    if (dev !== devLembrado) throw err;
+    await procurarLembrada();
+    cancelada(); setStatus('Conectando…', 'busy');
+    try { server = await dev.gatt.connect(); }
+    catch(_){ cancelada(); await new Promise(ok => setTimeout(ok, 500)); cancelada(); server = await dev.gatt.connect(); }   // achou: mais uma vez, e chega
+  }
+  devLembrado = null;   // daqui em diante é uma conexão como as outras
   cancelada();   // v31.1
   const svc = await server.getPrimaryService(SVC);
   const novoRx = await svc.getCharacteristic(CH_RX);
@@ -6691,7 +6762,7 @@ $('#cenaSalvar').onclick = salvarCena;
    volta: confere o arquivo, pergunta, troca as configurações da página pelas
    do arquivo e recarrega. O que outras páginas do mesmo site guardam (o site
    é um só pra todas) fica de fora nos dois sentidos. */
-const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v44.0';
+const BACKUP_FORMATO = 1, VERSAO_PAGINA = 'v45.0';
 const CHAVE_ULTIMO_BACKUP = 'sb_ultimoBackup';   // só deste celular: não vai no arquivo
 const chaveDoBackup = k => (k.startsWith('sb_') && k !== CHAVE_ULTIMO_BACKUP) || k === CHAVE_REPERTORIO;
 function chavesDaPagina(){
@@ -11979,12 +12050,7 @@ renderCatalogoPedal(); renderCalib();   // v9.0
 
 if (!navigator.bluetooth){
   setStatus('Abra no Chrome do Android, em HTTPS', 'err');
-} else if (navigator.bluetooth.getDevices){
-  navigator.bluetooth.getDevices().then(ds => {
-    const d = ds.find(x => x.name && x.name.startsWith('StompBox'));
-    if (d && !dev){ dev = d; setStatus('StompBox já autorizada — toque em Conectar'); }
-  }).catch(()=>{});
-}
+} else lembrarStompBox();   // v45.0: virou função, porque a caixinha de Ajustes também chama
 
 if ('serviceWorker' in navigator){
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
